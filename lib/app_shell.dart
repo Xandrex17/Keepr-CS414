@@ -18,10 +18,7 @@ class _AppShellState extends State<AppShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Padding(
-          padding: const EdgeInsets.only(top: 10),
-          child: Text(_index == 0 ? 'Keepr' : 'Wallets'),
-        ),
+        title: Text(_index == 0 ? 'Keepr' : 'Wallets'),
       ),
       body: IndexedStack(index: _index, children: _screens),
       floatingActionButton: _index == 0
