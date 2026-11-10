@@ -79,7 +79,7 @@ class HomeCard extends StatelessWidget {
                           child: Text(
                             "₱ 838.00",
                             style: TextStyle(
-                              fontSize: 72 * s,
+                              fontSize: 66 * s,
                               fontWeight: FontWeight.w500,
                               color: Colors.black,
                               height: 1.1,

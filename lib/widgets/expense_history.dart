@@ -27,7 +27,20 @@ class ExpenseHistory extends StatelessWidget {
             Expanded(
               child: entries.isEmpty
                   ? const _EmptyState()
-                  : const SizedBox.shrink(),
+                  : ListView.builder(
+                      padding: const EdgeInsets.only(top: 8, bottom: 66),
+                      itemCount: entries.length,
+                      itemBuilder: (context, i) {
+                        final e = entries[i];
+                        return ExpenseRow(
+                          name: e.name,
+                          date: e.date,
+                          amount: e.amount,
+                          typeLabel: e.typeLabel,
+                          isExpense: e.isExpense,
+                        );
+                      },
+                    ),
             ),
           ],
         ),
@@ -59,7 +72,7 @@ class _EmptyState extends StatelessWidget {
           Text(
             'Tap + to add your first',
             style: TextStyle(fontSize: 14, color: Color(0xFF9E9E9E)),
-          )
+          ),
         ],
       ),
     );
