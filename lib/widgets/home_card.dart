@@ -3,6 +3,8 @@ import 'package:keepr/theme/app_theme.dart';
 import 'package:keepr/widgets/wallet_selector.dart';
 import 'package:keepr/models/wallet.dart';
 import 'package:keepr/utils/wallet_icons.dart';
+import 'package:keepr/utils/totals.dart';
+import 'package:keepr/utils/format.dart';
 
 class HomeCard extends StatelessWidget {
   const HomeCard({
@@ -10,11 +12,13 @@ class HomeCard extends StatelessWidget {
     required this.wallets,
     required this.selectedId,
     required this.onChanged,
+    required this.totals
   });
 
   final List<Wallet> wallets;
   final int? selectedId;
   final ValueChanged<int?> onChanged;
+  final Totals totals;
 
   static const double ratio = 1.8;
 
@@ -49,8 +53,8 @@ class HomeCard extends StatelessWidget {
                 children: [
                   // Layer 1: Background Circle design
                   Positioned(
-                    top: -circle * 0.35,
-                    right: -circle * 0.3,
+                    top: -circle * 0.40,
+                    right: -circle * 0.35,
                     child: Container(
                       width: circle,
                       height: circle,
@@ -93,7 +97,7 @@ class HomeCard extends StatelessWidget {
                         FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
-                            "₱ 838.00",
+                            formatPesoSigned(totals.balance),
                             style: TextStyle(
                               fontSize: 66 * s,
                               fontWeight: FontWeight.w500,
@@ -137,7 +141,7 @@ class HomeCard extends StatelessWidget {
                             Row(
                               children: [
                                 _StatItem(
-                                  value: "₱ 662.00",
+                                  value: formatPesoSigned(totals.expenses),
                                   label: 'Total Expenses',
                                   color: const Color(0xFFC62828),
                                   scale: s,
@@ -148,7 +152,7 @@ class HomeCard extends StatelessWidget {
                                 ), //Spacer between two status
 
                                 _StatItem(
-                                  value: "₱ 1,500.00",
+                                  value: formatPesoSigned(totals.income),
                                   label: "Total Income",
                                   color: const Color(0xFF388E3C),
                                   scale: s,

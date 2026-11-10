@@ -3,6 +3,7 @@ import 'package:keepr/widgets/home_card.dart';
 import 'package:keepr/widgets/expense_history.dart';
 import 'package:keepr/models/tx.dart';
 import 'package:keepr/models/wallet.dart';
+import 'package:keepr/utils/totals.dart';
 
 const _wallets = [
   Wallet(id: 1, name: 'Personal', icon: 'wallet'),
@@ -17,6 +18,7 @@ final _sampleEntries = [
      type: TxType.income, createdAt: DateTime(2026, 10, 30)),
   Tx(id: 3, walletId: 2, name: 'Grocery', amount: 15000,
      type: TxType.expense, createdAt: DateTime(2026, 10, 29)),
+  
   // add a few more of your own
 ];
 
@@ -38,6 +40,8 @@ class _HomeScreenState extends State<HomeScreen> {
       ? _sampleEntries
       : _sampleEntries.where((t) => t.walletId == _selectedId).toList();
 
+      final totals = totalsOf(visible);
+
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -45,6 +49,7 @@ class _HomeScreenState extends State<HomeScreen> {
           HomeCard(
             wallets: _wallets,
             selectedId: _selectedId,
+            totals: totals,
             onChanged: (id) => setState(() => _selectedId = id),
           ),
           const SizedBox(height: 16),
