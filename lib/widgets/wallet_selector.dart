@@ -1,29 +1,20 @@
 import 'package:flutter/material.dart';
-
-class WalletOption {
-  const WalletOption(this.name, this.icon);
-  final String name;
-  final IconData icon;
-}
-
-// Temporary sample data. Later this comes from your database.
-const walletOptions = [
-  WalletOption('All Wallets', Icons.public),
-  WalletOption('Personal', Icons.account_balance_wallet_outlined),
-  WalletOption('School', Icons.school_outlined),
-  WalletOption('Trip fund', Icons.groups_outlined),
-];
+import 'package:keepr/models/wallet.dart';
+import 'package:keepr/utils/wallet_icons.dart';
 
 class WalletSelector extends StatefulWidget {
   const WalletSelector({
+    super.key,
     required this.scale,
-    required this.selected,
+    required this.wallets,
+    required this.selectedId,
     required this.onChanged,
   });
 
   final double scale;
-  final int selected;
-  final ValueChanged<int> onChanged;
+  final List<Wallet> wallets;
+  final int? selectedId;
+  final ValueChanged<int?> onChanged;
 
   @override
   State<WalletSelector> createState() => WalletSelectorState();
@@ -32,9 +23,33 @@ class WalletSelector extends StatefulWidget {
 class WalletSelectorState extends State<WalletSelector> {
   bool _open = false;
 
+  String get _label {
+    for (final w in widget.wallets) {
+      if (w.id == widget.selectedId) return w.name;
+    }
+    return 'All Wallets';
+  }
+
+  MenuItemButton _item(int? id, String name, IconData icon, {bool isGroup = false}){
+    final selected = id == widget.selectedId;
+    return MenuItemButton(
+      leadingIcon: Icon(icon),
+      trailingIcon: isGroup ? const _GroupTag() :  null,
+      style: ButtonStyle(
+        backgroundColor: WidgetStatePropertyAll(
+          selected ? const Color(0xFFE8EAF6) : null,
+        ),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        ),
+      ),
+      onPressed: () => widget.onChanged(id),
+      child: Text(name),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    const navy = Color(0xFF1A237E);
     final s = widget.scale;
 
     return MenuAnchor(
@@ -53,35 +68,24 @@ class WalletSelectorState extends State<WalletSelector> {
 
       // The popup rows
       menuChildren: [
-        for (var i = 0; i < walletOptions.length; i++)
-          MenuItemButton(
-            leadingIcon: Icon(walletOptions[i].icon),
-            trailingIcon: i == widget.selected ? const Icon(Icons.check, size: 18) : null,
-            style: ButtonStyle(
-              backgroundColor: WidgetStatePropertyAll(
-                i == widget.selected ? const Color(0xFFE8EAF6) : null,
-              ),
-              shape: WidgetStatePropertyAll(
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-              ),
-            ),
-            onPressed: () => widget.onChanged(i),
-            child: Text(walletOptions[i].name),
-          ),
+        _item(null, 'All Wallets', Icons.public),
+        for (final w in widget.wallets) 
+          _item(w.id, w.name, iconFor(w.icon), isGroup: w.isGroup),
       ],
 
       // The tappable label on the card
       builder: (context, controller, child) {
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: () => controller.isOpen ? controller.close() : controller.open(),
+          onTap: () => 
+            controller.isOpen ? controller.close() : controller.open(),
           child: Padding(
             padding: EdgeInsets.only(top: 4 * s, left: 4 * s, bottom: 4 * s),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  walletOptions[widget.selected].name,
+                  _label,
                   style: TextStyle(
                     fontSize: 18 * s,
                     fontWeight: FontWeight.bold,
@@ -100,6 +104,29 @@ class WalletSelectorState extends State<WalletSelector> {
           ),
         );
       },
+    );
+  }
+}
+
+class _GroupTag extends StatelessWidget {
+  const _GroupTag();
+
+  @override
+  Widget build(BuildContext context){
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: const Color(0xFFC5CAE9),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: const Text(
+        'Group',
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFF1A237E),
+        ),
+      ),
     );
   }
 }

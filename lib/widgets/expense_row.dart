@@ -1,25 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:keepr/models/tx.dart';
+import 'package:keepr/utils/format.dart';
 
 class ExpenseRow extends StatelessWidget {
-  const new({
-    super.key,
-    required this.name,
-    required this.date,
-    required this.amount,
-    required this.typeLabel,
-    required this.isExpense,
-  });
+  const ExpenseRow({super.key, required this.tx});
 
-  final String name;
-  final String date;
-  final String amount;
-  final String typeLabel;
-  final bool isExpense;
+  final Tx tx;
 
   @override
   Widget build(BuildContext context) {
     final amountColor =
-    isExpense ? const Color(0xFFC62828) : const Color(0xFF2E7D32);
+    tx.isExpense ? const Color(0xFFC62828) : const Color(0xFF2E7D32);
+    final sign = tx.isExpense ? '-' : '+';
 
     return Column(
       children: [
@@ -33,7 +25,7 @@ class ExpenseRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    name,
+                    tx.name,
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -41,7 +33,7 @@ class ExpenseRow extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    date,
+                    formatDay(tx.createdAt),
                     style: const TextStyle(
                       fontSize: 14,
                       color: Color(0xFF757575),
@@ -55,7 +47,7 @@ class ExpenseRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    amount,
+                    '$sign${formatPeso(tx.amount)}',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
@@ -63,7 +55,7 @@ class ExpenseRow extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    typeLabel,
+                    tx.typeLabel,
                     style: const TextStyle(
                       fontSize: 14,
                       color: Color(0xFF757575),

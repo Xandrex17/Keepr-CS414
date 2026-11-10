@@ -1,18 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:keepr/widgets/home_card.dart';
 import 'package:keepr/widgets/expense_history.dart';
+import 'package:keepr/models/tx.dart';
+import 'package:keepr/models/wallet.dart';
 
-const _sampleEntries = [
-  SampleEntry(name: 'Transport', date: 'October 30', amount: '-1500.00', typeLabel: 'Expenses', isExpense: true),
-  SampleEntry(name: 'Transport', date: 'October 30', amount: '-20.00', typeLabel: 'Expenses', isExpense: true),
-  SampleEntry(name: 'Allowance', date: 'October 30', amount: '+1,500.00', typeLabel: 'Income', isExpense: false),
-  SampleEntry(name: 'Grocery', date: 'October 29', amount: '-150.00', typeLabel: 'Expenses', isExpense: true),
-  SampleEntry(name: 'Foods', date: 'October 29', amount: '-50.00', typeLabel: 'Expenses', isExpense: true),
-  SampleEntry(name: 'Exams', date: 'October 28', amount: '-5.00', typeLabel: 'Expenses', isExpense: true),
-  SampleEntry(name: 'Transport', date: 'October 28', amount: '-20.00', typeLabel: 'Expenses', isExpense: true),
-  SampleEntry(name: 'Foods', date: 'October 27', amount: '-50.00', typeLabel: 'Expenses', isExpense: true),
-  SampleEntry(name: 'Transport', date: 'October 27', amount: '-15.00', typeLabel: 'Expenses', isExpense: true),
-  SampleEntry(name: 'Foods', date: 'October 26', amount: '-50.00', typeLabel: 'Expenses', isExpense: true),
+const _wallets = [
+  Wallet(id: 1, name: 'Personal', icon: 'wallet'),
+  Wallet(id: 2, name: 'School', icon: 'school'),
+  Wallet(id: 3, name: 'Trip fund', icon: 'group', isGroup: true, memberCount: 4),
+];
+
+final _sampleEntries = [
+  Tx(id: 1, walletId: 1, name: 'Foods', amount: 5000,
+     type: TxType.expense, createdAt: DateTime(2026, 10, 30)),
+  Tx(id: 2, walletId: 1, name: 'Allowance', amount: 150000,
+     type: TxType.income, createdAt: DateTime(2026, 10, 30)),
+  Tx(id: 3, walletId: 2, name: 'Grocery', amount: 15000,
+     type: TxType.expense, createdAt: DateTime(2026, 10, 29)),
+  // add a few more of your own
 ];
 
 class HomeScreen extends StatefulWidget {
@@ -24,20 +29,26 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int _selected = 0;
+  int? _selectedId;
 
   @override
   Widget build(BuildContext context) {
+
+    final visible = _selectedId == null
+      ? _sampleEntries
+      : _sampleEntries.where((t) => t.walletId == _selectedId).toList();
+
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
           HomeCard(
-            selected: _selected,
-            onChanged: (i) => setState(() => _selected = i),
+            wallets: _wallets,
+            selectedId: _selectedId,
+            onChanged: (id) => setState(() => _selectedId = id),
           ),
           const SizedBox(height: 16),
-          Expanded(child: ExpenseHistory(entries: const[])),
+          Expanded(child: ExpenseHistory(entries: visible)),
         ],
       ),
     );

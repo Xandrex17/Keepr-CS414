@@ -1,14 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:keepr/theme/app_theme.dart';
 import 'package:keepr/widgets/wallet_selector.dart';
+import 'package:keepr/models/wallet.dart';
+import 'package:keepr/utils/wallet_icons.dart';
 
 class HomeCard extends StatelessWidget {
-  const HomeCard({super.key, required this.selected, required this.onChanged});
+  const HomeCard({
+    super.key, 
+    required this.wallets,
+    required this.selectedId,
+    required this.onChanged,
+  });
 
-  final int selected;
-  final ValueChanged<int> onChanged;
+  final List<Wallet> wallets;
+  final int? selectedId;
+  final ValueChanged<int?> onChanged;
 
   static const double ratio = 1.8;
+
+  IconData get _icon {
+    for (final w in wallets) {
+      if (w.id == selectedId) return iconFor(w.icon);
+    }
+    return Icons.public;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -66,8 +81,9 @@ class HomeCard extends StatelessWidget {
                             ),
                             WalletSelector(
                               scale: s,
-                              selected: selected,
-                              onChanged: onChanged,
+                              wallets: wallets,
+                              selectedId: selectedId,
+                              onChanged: onChanged
                             ),
                           ],
                         ),
@@ -111,8 +127,8 @@ class HomeCard extends StatelessWidget {
                                       ),
                                     )),
                                 child: Icon(
-                                  walletOptions[selected].icon,
-                                  key: ValueKey(selected),
+                                  _icon,
+                                  key: ValueKey(selectedId),
                                   size: 32 * s,
                                   color: Colors.black,
                                 ),

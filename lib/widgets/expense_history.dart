@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:keepr/widgets/expense_row.dart';
+import 'package:keepr/models/tx.dart';
 
 class ExpenseHistory extends StatelessWidget {
   const new({super.key, required this.entries});
 
-  final List<SampleEntry> entries;
+  final List<Tx> entries;
 
   @override
   Widget build(BuildContext context) {
@@ -31,13 +32,8 @@ class ExpenseHistory extends StatelessWidget {
                       padding: const EdgeInsets.only(top: 8, bottom: 66),
                       itemCount: entries.length,
                       itemBuilder: (context, i) {
-                        final e = entries[i];
                         return ExpenseRow(
-                          name: e.name,
-                          date: e.date,
-                          amount: e.amount,
-                          typeLabel: e.typeLabel,
-                          isExpense: e.isExpense,
+                          tx: entries[i]
                         );
                       },
                     ),
@@ -79,19 +75,3 @@ class _EmptyState extends StatelessWidget {
   }
 }
 
-// TEMPORARY: a stand-in for the real Tx class we'll write later.
-class SampleEntry {
-  const SampleEntry({
-    required this.name,
-    required this.date,
-    required this.amount,
-    required this.typeLabel,
-    required this.isExpense,
-  });
-
-  final String name;
-  final String date;
-  final String amount;
-  final String typeLabel;
-  final bool isExpense;
-}
