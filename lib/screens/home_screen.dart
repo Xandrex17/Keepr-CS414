@@ -1,63 +1,58 @@
 import 'package:flutter/material.dart';
-import 'package:keepr/widgets/home_card.dart';
-import 'package:keepr/widgets/expense_history.dart';
+import 'package:provider/provider.dart';
 import 'package:keepr/models/tx.dart';
-import 'package:keepr/models/wallet.dart';
-import 'package:keepr/utils/totals.dart';
+import 'package:keepr/state/keepr_state.dart';
+import 'package:keepr/widgets/expense_history.dart';
+import 'package:keepr/widgets/home_card.dart';
+import 'package:keepr/widgets/transaction_form.dart';
 
-const _wallets = [
-  Wallet(id: 1, name: 'Personal', icon: 'wallet'),
-  Wallet(id: 2, name: 'School', icon: 'school'),
-  Wallet(id: 3, name: 'Trip fund', icon: 'group', isGroup: true, memberCount: 4),
-];
-
-final _sampleEntries = [
-  Tx(id: 1, walletId: 1, name: 'Foods', amount: 5000,
-     type: TxType.expense, createdAt: DateTime(2026, 10, 30)),
-  Tx(id: 2, walletId: 1, name: 'Allowance', amount: 150000,
-     type: TxType.income, createdAt: DateTime(2026, 10, 30)),
-  Tx(id: 3, walletId: 2, name: 'Grocery', amount: 15000,
-     type: TxType.expense, createdAt: DateTime(2026, 10, 29)),
-  
-  // add a few more of your own
-];
-
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
-  @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  Future<void> _edit(BuildContext context, Tx tx) async {
+    final state = context.read<KeeprState>();
 
-}
+    final input = await showTransactionForm(
+      context,
+      wallets: state.wallets,
+      existing: tx,
+      onDelete: () => state.deleteTransaction(tx.id),
+    );
 
-class _HomeScreenState extends State<HomeScreen> {
-  int? _selectedId;
+    if (input == null) return; // discarded or deleted
+    state.updateTransaction(
+      tx.id,
+      walletId: input.walletId,
+      name: input.name,
+      amount: input.amount,
+      type: input.type,
+      createdAt: input.createdAt,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-
-    final visible = _selectedId == null
-      ? _sampleEntries
-      : _sampleEntries.where((t) => t.walletId == _selectedId).toList();
-
-      final totals = totalsOf(visible);
+    final state = context.watch<KeeprState>();
 
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
           HomeCard(
-            wallets: _wallets,
-            selectedId: _selectedId,
-            totals: totals,
-            onChanged: (id) => setState(() => _selectedId = id),
+            wallets: state.wallets,
+            selectedId: state.selectedId,
+            totals: state.totals,
+            onChanged: state.select,
           ),
           const SizedBox(height: 16),
-          Expanded(child: ExpenseHistory(entries: visible)),
+          Expanded(
+            child: ExpenseHistory(
+              entries: state.visible,
+              onTapEntry: (tx) => _edit(context, tx),
+            ),
+          ),
         ],
       ),
     );
   }
 }
-
-

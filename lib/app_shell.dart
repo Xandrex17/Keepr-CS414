@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
+
 import 'screens/home_screen.dart';
 import 'screens/wallets_screen.dart';
+
+import 'package:keepr/widgets/transaction_form.dart';
+import 'package:provider/provider.dart';
+import 'package:keepr/state/keepr_state.dart';
+import 'package:keepr/widgets/transaction_form.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -17,14 +23,28 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_index == 0 ? 'Keepr' : 'Wallets'),
-      ),
+      appBar: AppBar(title: Text(_index == 0 ? 'Keepr' : 'Wallets')),
       body: IndexedStack(index: _index, children: _screens),
       floatingActionButton: _index == 0
           ? FloatingActionButton(
-              onPressed: () {/* open add/remove menu */},
-              child: const Icon(Icons.add),
+              onPressed: () async {
+                final state = context.read<KeeprState>();
+                final input = await showTransactionForm(
+                  context,
+                  wallets: state.wallets,
+                  initialWalletId: state.selectedId,
+                );
+                if (input != null) {
+                  state.addTransaction(
+                    walletId: input.walletId,
+                    name: input.name,
+                    amount: input.amount,
+                    type: input.type,
+                    createdAt: input.createdAt,
+                  );
+                }
+              },
+              child: const Icon(Icons.add)
             )
           : null,
       bottomNavigationBar: NavigationBar(

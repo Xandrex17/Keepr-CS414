@@ -1,44 +1,49 @@
 import 'package:flutter/material.dart';
-import 'package:keepr/widgets/expense_row.dart';
 import 'package:keepr/models/tx.dart';
+import 'package:keepr/widgets/expense_row.dart';
 
 class ExpenseHistory extends StatelessWidget {
-  const new({super.key, required this.entries});
+  const ExpenseHistory({super.key, required this.entries, this.onTapEntry});
 
   final List<Tx> entries;
+  final ValueChanged<Tx>? onTapEntry;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       width: double.infinity,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
+      child: Material(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-      ),
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(20, 20, 20, 0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Expense History',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
-            ),
-            Expanded(
-              child: entries.isEmpty
-                  ? const _EmptyState()
-                  : ListView.builder(
-                      padding: const EdgeInsets.only(top: 8, bottom: 66),
-                      itemCount: entries.length,
-                      itemBuilder: (context, i) {
-                        return ExpenseRow(
-                          tx: entries[i]
-                        );
-                      },
-                    ),
-            ),
-          ],
+        clipBehavior: Clip.antiAlias, // clips rows at the rounded corners
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Expense History',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+              ),
+              Expanded(
+                child: entries.isEmpty
+                    ? const _EmptyState()
+                    : ListView.builder(
+                        padding: const EdgeInsets.only(top: 8, bottom: 88),
+                        itemCount: entries.length,
+                        itemBuilder: (context, i) {
+                          final tx = entries[i];
+                          return ExpenseRow(
+                            tx: tx,
+                            onTap: onTapEntry == null
+                                ? null
+                                : () => onTapEntry!(tx),
+                          );
+                        },
+                      ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -74,4 +79,3 @@ class _EmptyState extends StatelessWidget {
     );
   }
 }
-

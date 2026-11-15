@@ -8,11 +8,11 @@ import 'package:keepr/utils/format.dart';
 
 class HomeCard extends StatelessWidget {
   const HomeCard({
-    super.key, 
+    super.key,
     required this.wallets,
     required this.selectedId,
     required this.onChanged,
-    required this.totals
+    required this.totals,
   });
 
   final List<Wallet> wallets;
@@ -29,6 +29,16 @@ class HomeCard extends StatelessWidget {
     return Icons.public;
   }
 
+  Color get _cardColor =>
+      _selectedWallet?.walletColor ?? AppTheme.homeCardColor;
+
+  Wallet? get _selectedWallet {
+    for (final w in wallets) {
+      if (w.id == selectedId) return w;
+    }
+    return null; // "All Wallets"
+  }
+
   @override
   Widget build(BuildContext context) {
     return ConstrainedBox(
@@ -36,9 +46,9 @@ class HomeCard extends StatelessWidget {
       child: AspectRatio(
         aspectRatio: ratio,
         child: Container(
-          clipBehavior: Clip.antiAlias, //add a clip behevior to make the clipping work with circular edges
+          clipBehavior: Clip.antiAlias, // makes the clipping follow the rounded corners
           decoration: BoxDecoration(
-            color: AppTheme.homeCardColor,
+            color: _cardColor,
             borderRadius: BorderRadius.circular(24),
           ),
           child: LayoutBuilder(
@@ -47,6 +57,12 @@ class HomeCard extends StatelessWidget {
                   .clamp(0.85, 1.4)
                   .toDouble(); // calculate the padding
               final circle = box.maxWidth * 0.50;
+
+              final balanceText = formatPesoSigned(totals.balance);
+              final expensesText = formatPesoSigned(totals.expenses);
+              final incomeText = formatPesoSigned(totals.income);
+              final w = _selectedWallet;
+              final isGroup = w != null && w.isGroup;
 
               return Stack(
                 fit: StackFit.expand,
@@ -76,7 +92,7 @@ class HomeCard extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              "Balance",
+                              isGroup ? "Total fund" : "Balance",
                               style: TextStyle(
                                 fontSize: 18 * s,
                                 fontWeight: FontWeight.w600,
@@ -87,31 +103,64 @@ class HomeCard extends StatelessWidget {
                               scale: s,
                               wallets: wallets,
                               selectedId: selectedId,
-                              onChanged: onChanged
+                              onChanged: onChanged,
                             ),
                           ],
                         ),
 
                         SizedBox(height: 2 * s), // Small gap
-                        // Balance Number
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            formatPesoSigned(totals.balance),
-                            style: TextStyle(
-                              fontSize: 66 * s,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.black,
-                              height: 1.1,
+
+                        // Balance number (and the per-person line for groups)
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  AnimatedDefaultTextStyle(
+                                    duration: const Duration(milliseconds: 300),
+                                    curve: Curves.easeOut,
+                                    style: DefaultTextStyle.of(context).style
+                                        .copyWith(
+                                          fontSize:
+                                              _balanceSize(balanceText) * s,
+                                          fontWeight: FontWeight.w500,
+                                          color: totals.balance < 0
+                                              ? const Color(0xFFC62828)
+                                              : Colors.black,
+                                          height: 1.1,
+                                        ),
+                                    child: Text(balanceText),
+                                  ),
+                                  if (w != null && w.isGroup)
+                                    Text(
+                                      "${formatPesoSigned(totals.balance ~/ w.memberCount)} per person · ${w.memberCount} members",
+                                      style: TextStyle(
+                                        fontSize: 16 * s,
+                                        fontWeight: FontWeight.w600,
+                                        color: const Color(0xFF1A237E),
+                                      ),
+                                    ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
 
-                        const Spacer(),
+                        // Gap above the bottom row (only for group wallets)
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.easeOut,
+                          height: (isGroup ? 12 : 0) * s,
+                        ),
 
+                        // Bottom row: icon on the left, totals on the right
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.end,
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Container(
                               width: 48 * s,
@@ -138,26 +187,17 @@ class HomeCard extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            Row(
-                              children: [
-                                _StatItem(
-                                  value: formatPesoSigned(totals.expenses),
-                                  label: 'Total Expenses',
-                                  color: const Color(0xFFC62828),
-                                  scale: s,
-                                ),
 
-                                SizedBox(
-                                  width: 26 * s,
-                                ), //Spacer between two status
+                            SizedBox(width: 12 * s),
 
-                                _StatItem(
-                                  value: formatPesoSigned(totals.income),
-                                  label: "Total Income",
-                                  color: const Color(0xFF388E3C),
-                                  scale: s,
-                                ),
-                              ],
+                            // CHANGED: one widget now decides how the two
+                            // stats share the available width.
+                            Expanded(
+                              child: _StatsPair(
+                                expenses: expensesText,
+                                income: incomeText,
+                                scale: s,
+                              ),
                             ),
                           ],
                         ),
@@ -170,6 +210,95 @@ class HomeCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+// CHANGED (new): measures both stats, then shares the width fairly.
+class _StatsPair extends StatelessWidget {
+  const _StatsPair({
+    required this.expenses,
+    required this.income,
+    required this.scale,
+  });
+
+  final String expenses;
+  final String income;
+  final double scale;
+
+  // How wide a stat is at full size: its value or its label, whichever is wider.
+  double _naturalWidth(BuildContext context, String value, String label) {
+    final base = DefaultTextStyle.of(context).style;
+    final scaler = MediaQuery.textScalerOf(context);
+
+    double measure(String text, TextStyle style) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: base.merge(style)),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      final width = painter.width;
+      painter.dispose();
+      return width;
+    }
+
+    final v = measure(value, _statValueStyle(scale, Colors.black));
+    final l = measure(label, _statLabelStyle(scale));
+    return v > l ? v : l;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        final gap = 16 * scale;
+        final a = _naturalWidth(context, expenses, 'Total Expenses');
+        final b = _naturalWidth(context, income, 'Total Income');
+        final room = box.maxWidth > gap ? box.maxWidth - gap : 0.0;
+
+        var wa = a; // width given to expenses
+        var wb = b; // width given to income
+
+        if (a + b > room) {
+          // Not enough room for both at full size.
+          final half = room / 2;
+          if (a <= half) {
+            wb = room - a; // expenses keeps full size, income takes the rest
+          } else if (b <= half) {
+            wa = room - b; // income keeps full size, expenses takes the rest
+          } else {
+            wa = half; // both are big: share equally
+            wb = half;
+          }
+        }
+
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            SizedBox(
+              width: wa,
+              child: _StatItem(
+                value: expenses,
+                label: 'Total Expenses',
+                color: const Color(0xFFC62828),
+                scale: scale,
+              ),
+            ),
+            SizedBox(width: gap),
+            SizedBox(
+              width: wb,
+              child: _StatItem(
+                value: income,
+                label: 'Total Income',
+                color: const Color(0xFF388E3C),
+                scale: scale,
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -189,29 +318,42 @@ class _StatItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 20 * scale,
-            fontWeight: FontWeight.bold,
-            color: color,
-            height: 1.1,
-          ),
-        ),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 14 * scale,
-            fontWeight: FontWeight.w600,
-            color: Colors.black,
-            height: 1.1,
-          ),
-        ),
-      ],
+    // FittedBox shrinks the value and its label together
+    // when the width it was given is too small.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerRight,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Text(value, style: _statValueStyle(scale, color)),
+          Text(label, style: _statLabelStyle(scale)),
+        ],
+      ),
     );
   }
+}
+
+// CHANGED (new): shared styles, so what we measure is what we draw.
+TextStyle _statValueStyle(double scale, Color color) => TextStyle(
+      fontSize: 20 * scale,
+      fontWeight: FontWeight.bold,
+      color: color,
+      height: 1.1,
+    );
+
+TextStyle _statLabelStyle(double scale) => TextStyle(
+      fontSize: 14 * scale,
+      fontWeight: FontWeight.w600,
+      color: Colors.black,
+      height: 1.1,
+    );
+
+double _balanceSize(String text) {
+  final n = text.length;
+  if (n <= 10) return 66; // "₱ 1,300.00"
+  if (n <= 12) return 54; // "₱ 123,456.00"
+  if (n <= 14) return 46; // "₱ 1,234,567.00"
+  return 38; // anything longer
 }
