@@ -1,0 +1,450 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:keepr/models/wallet.dart';
+import 'package:keepr/utils/totals.dart';
+import 'package:keepr/utils/wallet_colors.dart';
+import 'package:keepr/utils/wallet_icons.dart';
+import 'package:keepr/widgets/form_parts.dart';
+import 'package:keepr/widgets/popup_shell.dart';
+import 'package:keepr/widgets/wallet_card.dart';
+
+const _labelWidth = 86.0;
+
+/// What the form hands back on Save.
+class WalletInput {
+  const WalletInput({
+    required this.name,
+    required this.icon,
+    required this.color,
+    required this.isGroup,
+    required this.memberCount,
+  });
+
+  final String name;
+  final String icon;
+  final Color color;
+  final bool isGroup;
+  final int memberCount;
+}
+
+/// Opens the wallet form. Pass [existing] to edit.
+/// Reset and delete are reported through the callbacks, and the caller
+/// performs them after the form has closed.
+Future<WalletInput?> showWalletForm(
+  BuildContext context, {
+  Wallet? existing,
+  Totals totals = const Totals(income: 0, expenses: 0),
+  int entryCount = 0,
+  VoidCallback? onReset,
+  VoidCallback? onDelete,
+}) {
+  return showGeneralDialog<WalletInput>(
+    context: context,
+    barrierDismissible: false,
+    barrierLabel: 'Close',
+    barrierColor: Colors.transparent,
+    transitionDuration: Duration.zero,
+    pageBuilder: (context, _, _) => WalletForm(
+      existing: existing,
+      totals: totals,
+      entryCount: entryCount,
+      onReset: onReset,
+      onDelete: onDelete,
+    ),
+  );
+}
+
+class WalletForm extends StatefulWidget {
+  const WalletForm({
+    super.key,
+    this.existing,
+    required this.totals,
+    required this.entryCount,
+    this.onReset,
+    this.onDelete,
+  });
+
+  final Wallet? existing;
+  final Totals totals;
+  final int entryCount;
+  final VoidCallback? onReset;
+  final VoidCallback? onDelete;
+
+  @override
+  State<WalletForm> createState() => _WalletFormState();
+}
+
+class _WalletFormState extends State<WalletForm> {
+  final _formKey = GlobalKey<FormState>();
+  final _shell = GlobalKey<PopupShellState>();
+  final _name = TextEditingController();
+  final _members = TextEditingController(text: '2');
+
+  String _icon = 'wallet';
+  Color _color = walletColorOptions.first.color;
+  bool _isGroup = false;
+
+  bool get _isEdit => widget.existing != null;
+  int get _memberCount => int.tryParse(_members.text) ?? 2;
+
+  // The live preview shown at the top of the form
+  Wallet get _preview => Wallet(
+    id: widget.existing?.id ?? 0,
+    name: _name.text.trim().isEmpty ? 'Wallet name' : _name.text.trim(),
+    icon: _icon,
+    isGroup: _isGroup,
+    memberCount: _isGroup ? _memberCount.clamp(2, 99).toInt() : 1,
+    walletColor: _color,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    final e = widget.existing;
+    if (e != null) {
+      _name.text = e.name;
+      _icon = e.icon;
+      _color =
+          colorOptionFor(e.walletColor)?.color ??
+          walletColorOptions.first.color;
+      _isGroup = e.isGroup;
+      if (e.isGroup) _members.text = '${e.memberCount}';
+    }
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _members.dispose();
+    super.dispose();
+  }
+
+  void _close([WalletInput? result]) => _shell.currentState?.close(result);
+
+  void _save() {
+    if (!_formKey.currentState!.validate()) return;
+    _close(
+      WalletInput(
+        name: _name.text.trim(),
+        icon: _icon,
+        color: _color,
+        isGroup: _isGroup,
+        memberCount: _isGroup ? _memberCount : 1,
+      ),
+    );
+  }
+
+  Future<void> _confirm({
+    required String title,
+    required String message,
+    required String action,
+    required VoidCallback? onConfirm,
+  }) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: TextButton.styleFrom(foregroundColor: formRed),
+            child: Text(action),
+          ),
+        ],
+      ),
+    );
+    if (ok == true && mounted) {
+      onConfirm?.call();
+      _close();
+    }
+  }
+
+  String get _entries =>
+      '${widget.entryCount} ${widget.entryCount == 1 ? 'entry' : 'entries'}';
+
+  void _reset() => _confirm(
+    title: 'Reset "${widget.existing!.name}"?',
+    message: 'All $_entries will be deleted. The wallet stays.',
+    action: 'Reset',
+    onConfirm: widget.onReset,
+  );
+
+  void _delete() => _confirm(
+    title: 'Delete "${widget.existing!.name}"?',
+    message:
+        'The wallet and its $_entries will be deleted. '
+        'This can\'t be undone.',
+    action: 'Delete',
+    onConfirm: widget.onDelete,
+  );
+
+  @override
+  Widget build(BuildContext context) => PopupShell(key: _shell, child: _card());
+
+  Widget _card() {
+    return Dialog(
+      elevation: 0,
+      backgroundColor: const Color(0xFFF4F5FB),
+      surfaceTintColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Live preview
+            WalletCard(wallet: _preview, totals: widget.totals),
+            const SizedBox(height: 16),
+
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Title, with reset and delete when editing
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            _isEdit ? 'Edit Wallet' : 'Create Wallet',
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        if (_isEdit && widget.entryCount > 0)
+                          IconButton(
+                            tooltip: 'Reset wallet',
+                            visualDensity: VisualDensity.compact,
+                            icon: const Icon(
+                              Icons.restart_alt,
+                              color: formIndigo,
+                            ),
+                            onPressed: _reset,
+                          ),
+                        if (_isEdit)
+                          IconButton(
+                            tooltip: 'Delete wallet',
+                            visualDensity: VisualDensity.compact,
+                            icon: const Icon(
+                              Icons.delete_outline,
+                              color: formRed,
+                            ),
+                            onPressed: _delete,
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Name
+                    LabeledRow(
+                      'Name:',
+                      labelWidth: _labelWidth,
+                      TextFormField(
+                        controller: _name,
+                        textCapitalization: TextCapitalization.words,
+                        inputFormatters: [LengthLimitingTextInputFormatter(20)],
+                        decoration: pillDecoration(),
+                        onChanged: (_) => setState(() {}),
+                        validator: (v) => (v == null || v.trim().isEmpty)
+                            ? 'Enter a name'
+                            : null,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Icon
+                    LabeledRow(
+                      'Icon:',
+                      labelWidth: _labelWidth,
+                      DropdownMenu<String>(
+                        initialSelection: _icon,
+                        expandedInsets: EdgeInsets.zero,
+                        requestFocusOnTap: false,
+                        menuHeight: 220,
+                        leadingIcon: Icon(iconFor(_icon)),
+                        textStyle: const TextStyle(fontSize: 14),
+                        inputDecorationTheme: dropdownTheme,
+                        menuStyle: dropdownMenuStyle,
+                        dropdownMenuEntries: [
+                          for (final o in walletIconOptions)
+                            DropdownMenuEntry(
+                              value: o.key,
+                              label: o.label,
+                              leadingIcon: Icon(o.icon),
+                            ),
+                        ],
+                        onSelected: (v) => setState(() => _icon = v ?? _icon),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Color
+                    LabeledRow(
+                      'Color:',
+                      labelWidth: _labelWidth,
+                      DropdownMenu<Color>(
+                        initialSelection: _color,
+                        expandedInsets: EdgeInsets.zero,
+                        requestFocusOnTap: false,
+                        menuHeight: 220,
+                        leadingIcon: Icon(Icons.circle, color: _color),
+                        textStyle: const TextStyle(fontSize: 14),
+                        inputDecorationTheme: dropdownTheme,
+                        menuStyle: dropdownMenuStyle,
+                        dropdownMenuEntries: [
+                          for (final o in walletColorOptions)
+                            DropdownMenuEntry(
+                              value: o.color,
+                              label: o.name,
+                              leadingIcon: _Swatch(o.color),
+                            ),
+                        ],
+                        onSelected: (v) => setState(() => _color = v ?? _color),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Solo or group
+                    LabeledRow(
+                      'Type:',
+                      labelWidth: _labelWidth,
+                      SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<bool>(
+                          showSelectedIcon: false,
+                          segments: const [
+                            ButtonSegment(value: false, label: Text('Solo')),
+                            ButtonSegment(value: true, label: Text('Group')),
+                          ],
+                          selected: {_isGroup},
+                          onSelectionChanged: (s) =>
+                              setState(() => _isGroup = s.first),
+                          style: SegmentedButton.styleFrom(
+                            visualDensity: VisualDensity.compact,
+                            selectedBackgroundColor: fieldColor,
+                            selectedForegroundColor: Colors.black,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    // Members, for group wallets only
+                    AnimatedSize(
+                      duration: const Duration(milliseconds: 200),
+                      alignment: Alignment.topCenter,
+                      child: _isGroup
+                          ? Padding(
+                              padding: const EdgeInsets.only(top: 12),
+                              child: LabeledRow(
+                                'Members:',
+                                labelWidth: _labelWidth,
+                                TextFormField(
+                                  controller: _members,
+                                  keyboardType: TextInputType.number,
+                                  inputFormatters: [
+                                    FilteringTextInputFormatter.digitsOnly,
+                                    LengthLimitingTextInputFormatter(2),
+                                  ],
+                                  decoration: pillDecoration(hint: '2 or more'),
+                                  onChanged: (_) => setState(() {}),
+                                  validator: (v) {
+                                    final n = int.tryParse(v ?? '');
+                                    return (n == null || n < 2)
+                                        ? 'At least 2 members'
+                                        : null;
+                                  },
+                                ),
+                              ),
+                            )
+                          : const SizedBox(width: double.infinity),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton(
+                    onPressed: () => _close(),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: formRed,
+                      minimumSize: const Size.fromHeight(44),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    child: const Text(
+                      'Exit',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: FilledButton(
+                    onPressed: _save,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: formIndigo,
+                      minimumSize: const Size.fromHeight(44),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    child: const Text(
+                      'Save',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Swatch extends StatelessWidget {
+  const _Swatch(this.color);
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 20,
+      height: 20,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: Colors.black26),
+      ),
+    );
+  }
+}

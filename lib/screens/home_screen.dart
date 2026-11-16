@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:keepr/models/tx.dart';
 import 'package:keepr/state/keepr_state.dart';
+import 'package:keepr/utils/snack.dart';
 import 'package:keepr/widgets/expense_history.dart';
 import 'package:keepr/widgets/home_card.dart';
 import 'package:keepr/widgets/transaction_form.dart';
@@ -11,15 +12,29 @@ class HomeScreen extends StatelessWidget {
 
   Future<void> _edit(BuildContext context, Tx tx) async {
     final state = context.read<KeeprState>();
+    final messenger = ScaffoldMessenger.of(context);
 
+    var deleteRequested = false;
     final input = await showTransactionForm(
       context,
       wallets: state.wallets,
       existing: tx,
-      onDelete: () => state.deleteTransaction(tx.id),
+      onDelete: () => deleteRequested = true,
     );
 
-    if (input == null) return; // discarded or deleted
+    if (deleteRequested) {
+      state.deleteTransaction(tx.id);
+      showKeeprSnack(
+        messenger,
+        'Deleted "${tx.name}"',
+        actionLabel: 'Undo',
+        onAction: () => state.restoreTransaction(tx),
+      );
+      return;
+    }
+
+    if (input == null) return; // discarded
+
     state.updateTransaction(
       tx.id,
       walletId: input.walletId,
@@ -27,6 +42,14 @@ class HomeScreen extends StatelessWidget {
       amount: input.amount,
       type: input.type,
       createdAt: input.createdAt,
+    );
+
+    final moved = input.walletId != tx.walletId;
+    showKeeprSnack(
+      messenger,
+      moved
+          ? 'Moved to ${state.walletName(input.walletId)}'
+          : 'Changes saved',
     );
   }
 

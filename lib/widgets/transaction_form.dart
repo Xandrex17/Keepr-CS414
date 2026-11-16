@@ -1,14 +1,11 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:keepr/models/tx.dart';
 import 'package:keepr/models/wallet.dart';
 import 'package:keepr/utils/format.dart';
+import 'package:keepr/widgets/form_parts.dart';
+import 'package:keepr/widgets/popup_shell.dart';
 
-const _fieldColor = Color(0xFFC5CAE9);
-const _indigo = Color(0xFF3F51B5);
-const _red = Color(0xFFD32F2F);
 const _quickNames = ['Food', 'Travels', 'Payment', 'Groceries'];
 
 /// What the form hands back when the user taps Save.
@@ -43,7 +40,7 @@ Future<TxInput?> showTransactionForm(
     barrierLabel: 'Close',
     barrierColor: Colors.transparent, // the form draws its own dim
     transitionDuration: Duration.zero, // the form animates itself
-    pageBuilder: (context, _, __) => TransactionForm(
+    pageBuilder: (context, _, _) => TransactionForm(
       wallets: wallets,
       initialWalletId: initialWalletId,
       existing: existing,
@@ -52,44 +49,6 @@ Future<TxInput?> showTransactionForm(
   );
 }
 
-// The shared "pill" look for text fields.
-InputDecoration _pill({String? hint, Widget? prefixIcon, Widget? suffixIcon}) {
-  return InputDecoration(
-    hintText: hint,
-    hintStyle: const TextStyle(color: Colors.black54),
-    prefixIcon: prefixIcon,
-    prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
-    suffixIcon: suffixIcon,
-    filled: true,
-    fillColor: _fieldColor,
-    isDense: true,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
-      borderSide: BorderSide.none,
-    ),
-  );
-}
-
-// The same look, for the two DropdownMenus.
-final _dropdownTheme = InputDecorationTheme(
-  filled: true,
-  fillColor: _fieldColor,
-  isDense: true,
-  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-  border: OutlineInputBorder(
-    borderRadius: BorderRadius.circular(14),
-    borderSide: BorderSide.none,
-  ),
-);
-
-final _dropdownMenuStyle = MenuStyle(
-  backgroundColor: const WidgetStatePropertyAll(Colors.white),
-  surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
-  shape: WidgetStatePropertyAll(
-    RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-  ),
-);
 
 /// Banking-terminal input: digits enter from the right.
 /// 5 -> ".05", 55 -> ".55", 550 -> "5.50", 5505 -> "55.05"
@@ -132,22 +91,12 @@ class TransactionForm extends StatefulWidget {
   State<TransactionForm> createState() => _TransactionFormState();
 }
 
-class _TransactionFormState extends State<TransactionForm>
-    with SingleTickerProviderStateMixin {
+class _TransactionFormState extends State<TransactionForm> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _amount = TextEditingController();
 
-  // The entrance / exit animation (0 = hidden, 1 = fully open)
-  late final AnimationController _anim = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 250),
-  );
-  late final CurvedAnimation _scale = CurvedAnimation(
-    parent: _anim,
-    curve: Curves.easeOutBack,
-  );
-  bool _closing = false;
+  final _shell = GlobalKey<PopupShellState>();
 
   int? _walletId;
   String? _walletError;
@@ -173,19 +122,12 @@ class _TransactionFormState extends State<TransactionForm>
     } else {
       _walletId = widget.initialWalletId;
     }
-
-    // Let the first frame build the form (invisible), then start animating.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _anim.forward();
-    });
   }
 
   @override
   void dispose() {
     _name.dispose();
     _amount.dispose();
-    _scale.dispose();
-    _anim.dispose();
     super.dispose();
   }
 
@@ -234,83 +176,20 @@ class _TransactionFormState extends State<TransactionForm>
     );
   }
 
-  // Ask first, then delete and close.
-  Future<void> _confirmDelete() async {
-    final e = widget.existing!;
-
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.transparent,
-        title: const Text('Delete transaction?'),
-        content: Text(
-          '"${e.name}" (${formatPesoSigned(e.amount)}) will be removed.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: TextButton.styleFrom(foregroundColor: _red),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
-
-    if (ok == true && mounted) {
-      widget.onDelete?.call();
-      _close();
-    }
+  // The caller deletes the entry and shows the Undo message
+  // once this form has closed.
+  void _delete() {
+    widget.onDelete?.call();
+    _close();
   }
 
   // Play the closing animation first, then actually pop.
-  Future<void> _close([TxInput? result]) async {
-    if (_closing) return;
-    _closing = true;
-    await _anim.reverse();
-    if (mounted) Navigator.pop(context, result);
-  }
+void _close([TxInput? result]) => _shell.currentState?.close(result);
 
   // 1) The animation wrapper: dim + blur + scale around the card
   @override
-  Widget build(BuildContext context) {
-    return PopScope(
-      canPop: false, // the Android back button plays the closing animation too
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _close();
-      },
-      child: AnimatedBuilder(
-        animation: _anim,
-        // the form is built once and reused on every animation tick
-        child: ScaleTransition(
-          scale: _scale,
-          child: RepaintBoundary(child: _card()),
-        ),
-        builder: (context, child) {
-          final t = _anim.value.clamp(0.0, 1.0); // 0 -> 1
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              Positioned.fill(
-                child: BackdropFilter(
-                  enabled: t > 0.01,
-                  filter: ImageFilter.blur(sigmaX: 8 * t, sigmaY: 8 * t),
-                  child: ColoredBox(
-                    color: Colors.black.withValues(alpha: 0.25 * t),
-                  ),
-                ),
-              ),
-              child!,
-            ],
-          );
-        },
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      PopupShell(key: _shell, child: _card());
 
   // 2) The card itself: the actual form
   Widget _card() {
@@ -344,15 +223,15 @@ class _TransactionFormState extends State<TransactionForm>
                     IconButton(
                       tooltip: 'Delete',
                       visualDensity: VisualDensity.compact,
-                      icon: const Icon(Icons.delete_outline, color: _red),
-                      onPressed: _confirmDelete,
+                      icon: const Icon(Icons.delete_outline, color: formRed),
+                      onPressed: _delete,
                     ),
                 ],
               ),
               const SizedBox(height: 20),
 
               // Wallet
-              _LabeledRow(
+              LabeledRow(
                 'Wallet:',
                 DropdownMenu<int>(
                   initialSelection: _walletId,
@@ -361,8 +240,8 @@ class _TransactionFormState extends State<TransactionForm>
                   hintText: 'Choose a wallet',
                   errorText: _walletError,
                   textStyle: const TextStyle(fontSize: 14),
-                  inputDecorationTheme: _dropdownTheme,
-                  menuStyle: _dropdownMenuStyle,
+                  inputDecorationTheme: dropdownTheme,
+                  menuStyle: dropdownMenuStyle,
                   dropdownMenuEntries: [
                     for (final w in widget.wallets)
                       DropdownMenuEntry(value: w.id, label: w.name),
@@ -376,15 +255,15 @@ class _TransactionFormState extends State<TransactionForm>
               const SizedBox(height: 12),
 
               // Type
-              _LabeledRow(
+              LabeledRow(
                 'Type:',
                 DropdownMenu<TxType>(
                   initialSelection: _type,
                   expandedInsets: EdgeInsets.zero,
                   requestFocusOnTap: false,
                   textStyle: const TextStyle(fontSize: 14),
-                  inputDecorationTheme: _dropdownTheme,
-                  menuStyle: _dropdownMenuStyle,
+                  inputDecorationTheme: dropdownTheme,
+                  menuStyle: dropdownMenuStyle,
                   dropdownMenuEntries: const [
                     DropdownMenuEntry(value: TxType.expense, label: 'Expenses'),
                     DropdownMenuEntry(value: TxType.income, label: 'Income'),
@@ -403,13 +282,13 @@ class _TransactionFormState extends State<TransactionForm>
                 ),
                 child: Column(
                   children: [
-                    _LabeledRow(
+                    LabeledRow(
                       'Name:',
                       TextFormField(
                         controller: _name,
                         textCapitalization: TextCapitalization.sentences,
                         inputFormatters: [LengthLimitingTextInputFormatter(30)],
-                        decoration: _pill(),
+                        decoration: pillDecoration(),
                         validator: (v) => (v == null || v.trim().isEmpty)
                             ? 'Enter a name'
                             : null,
@@ -424,7 +303,7 @@ class _TransactionFormState extends State<TransactionForm>
                           ActionChip(
                             label: Text(n),
                             labelStyle: const TextStyle(fontSize: 12),
-                            backgroundColor: _fieldColor,
+                            backgroundColor: fieldColor,
                             side: BorderSide.none,
                             visualDensity: VisualDensity.compact,
                             shape: RoundedRectangleBorder(
@@ -440,7 +319,7 @@ class _TransactionFormState extends State<TransactionForm>
                       ],
                     ),
                     const SizedBox(height: 10),
-                    _LabeledRow(
+                    LabeledRow(
                       'Amount:',
                       TextFormField(
                         controller: _amount,
@@ -448,7 +327,7 @@ class _TransactionFormState extends State<TransactionForm>
                         textAlign: TextAlign.right,
                         enableInteractiveSelection: false,
                         inputFormatters: const [_CentsFormatter()],
-                        decoration: _pill(
+                        decoration: pillDecoration(
                           hint: '.00',
                           prefixIcon: const Padding(
                             padding: EdgeInsets.only(left: 14, right: 6),
@@ -460,13 +339,13 @@ class _TransactionFormState extends State<TransactionForm>
                       ),
                     ),
                     const SizedBox(height: 10),
-                    _LabeledRow(
+                    LabeledRow(
                       'Date:',
                       InkWell(
                         borderRadius: BorderRadius.circular(14),
                         onTap: _pickDate,
                         child: InputDecorator(
-                          decoration: _pill(
+                          decoration: pillDecoration(
                             suffixIcon: _when == null
                                 ? const Icon(Icons.arrow_drop_down)
                                 : IconButton(
@@ -491,7 +370,7 @@ class _TransactionFormState extends State<TransactionForm>
                     child: FilledButton(
                       onPressed: () => _close(),
                       style: FilledButton.styleFrom(
-                        backgroundColor: _red,
+                        backgroundColor: formRed,
                         minimumSize: const Size.fromHeight(44),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -511,7 +390,7 @@ class _TransactionFormState extends State<TransactionForm>
                     child: FilledButton(
                       onPressed: _save,
                       style: FilledButton.styleFrom(
-                        backgroundColor: _indigo,
+                        backgroundColor: formIndigo,
                         minimumSize: const Size.fromHeight(44),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -536,31 +415,3 @@ class _TransactionFormState extends State<TransactionForm>
   }
 }
 
-// A label with a fixed width beside a field, so every field lines up.
-// This is layout glue only: Flutter has no built-in widget for it.
-class _LabeledRow extends StatelessWidget {
-  const _LabeledRow(this.label, this.child);
-
-  final String label;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 78,
-          child: Padding(
-            padding: const EdgeInsets.only(top: 11),
-            child: Text(
-              label,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-            ),
-          ),
-        ),
-        Expanded(child: child),
-      ],
-    );
-  }
-}

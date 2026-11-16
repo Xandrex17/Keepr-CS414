@@ -29,6 +29,9 @@ class ExpenseHistory extends StatelessWidget {
                 child: entries.isEmpty
                     ? const _EmptyState()
                     : ListView.builder(
+                        physics: BouncingScrollPhysics(
+                          parent: AlwaysScrollableScrollPhysics(),
+                        ),
                         padding: const EdgeInsets.only(top: 8, bottom: 88),
                         itemCount: entries.length,
                         itemBuilder: (context, i) {
