@@ -1,40 +1,41 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:keepr/data/keepr_database.dart';
 import 'package:keepr/models/tx.dart';
 import 'package:keepr/models/wallet.dart';
 import 'package:keepr/utils/totals.dart';
 
 class KeeprState extends ChangeNotifier {
-  // Sample data for now. The database replaces this later.
-  final List<Wallet> _wallets = [
-    const Wallet(id: 1, name: 'Personal', icon: 'wallet', walletColor: Color(0xFFB2DFDB)),
-    const Wallet(id: 2, name: 'School', icon: 'school',
-        walletColor: Color(0xFFFFE0B2)),
-    const Wallet(id: 3, name: 'Trip fund', icon: 'group',
-        isGroup: true, memberCount: 4, walletColor: Color(0xFFB2DFDB)),
-    const Wallet(id: 4, name: 'Dorm Expenses', icon: 'calendar',
-        walletColor: Color(0xFFF3C8E8)),
-    const Wallet(id: 5, name: 'Groceries', icon: 'location',
-        walletColor: Color(0xFFEEEBCD)),
-  ];
+  KeeprState(this._prefs, this._db);
 
-  final List<Tx> _transactions = [
-    Tx(id: 1, walletId: 1, name: 'Foods', amount: 5000,
-        type: TxType.expense, createdAt: DateTime(2026, 10, 30)),
-    Tx(id: 2, walletId: 1, name: 'Allowance', amount: 150000,
-        type: TxType.income, createdAt: DateTime(2026, 10, 30)),
-    Tx(id: 3, walletId: 2, name: 'Grocery', amount: 15000,
-        type: TxType.expense, createdAt: DateTime(2026, 10, 29)),
-    Tx(id: 10, walletId: 3, name: 'Contributions', amount: 600000,
-        type: TxType.income, createdAt: DateTime(2026, 10, 28)),
-    Tx(id: 11, walletId: 3, name: 'Hotel deposit', amount: 100000,
-        type: TxType.expense, createdAt: DateTime(2026, 10, 29)),
-    Tx(id: 12, walletId: 4, name: 'Allowance', amount: 500000,
-        type: TxType.income, createdAt: DateTime(2026, 10, 27)),
-    Tx(id: 13, walletId: 5, name: 'Budget', amount: 150000,
-        type: TxType.income, createdAt: DateTime(2026, 10, 27)),
-  ];
+  static const _selectedKey = 'selectedWalletId';
 
+  final SharedPreferences _prefs;
+  final KeeprDatabase _db;
+
+  final List<Wallet> _wallets = [];
+  final List<Tx> _transactions = [];
   int? _selectedId; // null = All Wallets
+
+  /// Reads everything from the database. Call once, before runApp.
+  Future<void> load() async {
+    _wallets
+      ..clear()
+      ..addAll(await _db.wallets());
+    _transactions
+      ..clear()
+      ..addAll(await _db.transactions());
+
+    // Restore the last selection, if that wallet still exists.
+    final saved = _prefs.getInt(_selectedKey);
+    if (saved != null) {
+      if (_wallets.any((w) => w.id == saved)) {
+        _selectedId = saved;
+      } else {
+        _prefs.remove(_selectedKey); // stale: don't let it match a new wallet later
+      }
+    }
+  }
 
   // ---------- What the screens can read ----------
 
@@ -56,7 +57,6 @@ class KeeprState extends ChangeNotifier {
 
   Totals get totals => totalsOf(visible);
 
-  // Totals and entry count for one specific wallet
   Totals totalsFor(int walletId) => totalsOf(
         _transactions.where((t) => t.walletId == walletId).toList(),
       );
@@ -71,28 +71,46 @@ class KeeprState extends ChangeNotifier {
     return 'wallet';
   }
 
+  bool nameTaken(String name, {int? exceptId}) {
+    final n = name.trim().toLowerCase();
+    return _wallets.any(
+      (w) => w.id != exceptId && w.name.trim().toLowerCase() == n,
+    );
+  }
+
   // ---------- Selection ----------
 
   void select(int? id) {
     _selectedId = id;
-    notifyListeners(); // every widget watching rebuilds
+    if (id == null) {
+      _prefs.remove(_selectedKey);
+    } else {
+      _prefs.setInt(_selectedKey, id);
+    }
+    notifyListeners();
   }
 
   // ---------- Transactions ----------
 
-  void addTransaction({
+  Future<void> addTransaction({
     required int walletId,
     required String name,
     required int amount,
     required TxType type,
     required DateTime createdAt,
-  }) {
-    // Temporary id: one higher than the largest. The database assigns it later.
-    final nextId =
-        _transactions.fold<int>(0, (m, t) => t.id > m ? t.id : m) + 1;
+  }) async {
+    // The database hands back the new id.
+    final id = await _db.insertTransaction(Tx(
+      id: 0,
+      walletId: walletId,
+      name: name,
+      amount: amount,
+      type: type,
+      createdAt: createdAt,
+    ));
 
     _transactions.add(Tx(
-      id: nextId,
+      id: id,
       walletId: walletId,
       name: name,
       amount: amount,
@@ -102,18 +120,15 @@ class KeeprState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void updateTransaction(
+  Future<void> updateTransaction(
     int id, {
     required int walletId,
     required String name,
     required int amount,
     required TxType type,
     required DateTime createdAt,
-  }) {
-    final i = _transactions.indexWhere((t) => t.id == id);
-    if (i == -1) return;
-
-    _transactions[i] = Tx(
+  }) async {
+    final updated = Tx(
       id: id,
       walletId: walletId,
       name: name,
@@ -121,55 +136,67 @@ class KeeprState extends ChangeNotifier {
       type: type,
       createdAt: createdAt,
     );
+    await _db.updateTransaction(updated);
+
+    final i = _transactions.indexWhere((t) => t.id == id);
+    if (i == -1) return;
+    _transactions[i] = updated;
     notifyListeners();
   }
 
-  void deleteTransaction(int id) {
+  Future<void> deleteTransaction(int id) async {
+    await _db.deleteTransaction(id);
     _transactions.removeWhere((t) => t.id == id);
     notifyListeners();
   }
 
-  void restoreTransaction(Tx tx) {
+  Future<void> restoreTransaction(Tx tx) async {
     if (_transactions.any((t) => t.id == tx.id)) return; // already there
+    await _db.restoreTransaction(tx);
     _transactions.add(tx);
     notifyListeners();
   }
 
   // ---------- Wallets ----------
 
-  int _nextWalletId() =>
-      _wallets.fold<int>(0, (m, w) => w.id > m ? w.id : m) + 1;
-
-  void addWallet({
+  Future<void> addWallet({
     required String name,
     required String icon,
     required Color color,
     required bool isGroup,
     required int memberCount,
-  }) {
-    _wallets.add(Wallet(
-      id: _nextWalletId(),
+  }) async {
+    final members = isGroup ? memberCount : 1;
+
+    final id = await _db.insertWallet(Wallet(
+      id: 0,
       name: name,
       icon: icon,
       isGroup: isGroup,
-      memberCount: isGroup ? memberCount : 1,
+      memberCount: members,
+      walletColor: color,
+    ));
+
+    _wallets.add(Wallet(
+      id: id,
+      name: name,
+      icon: icon,
+      isGroup: isGroup,
+      memberCount: members,
       walletColor: color,
     ));
     notifyListeners();
   }
 
-  void updateWallet(
+  Future<void> updateWallet(
     int id, {
     required String name,
     required String icon,
     required Color color,
     required bool isGroup,
     required int memberCount,
-  }) {
-    final i = _wallets.indexWhere((w) => w.id == id);
-    if (i == -1) return;
-
-    _wallets[i] = Wallet(
+  }) async {
+    final updated = Wallet(
       id: id,
       name: name,
       icon: icon,
@@ -177,20 +204,31 @@ class KeeprState extends ChangeNotifier {
       memberCount: isGroup ? memberCount : 1,
       walletColor: color,
     );
+    await _db.updateWallet(updated);
+
+    final i = _wallets.indexWhere((w) => w.id == id);
+    if (i == -1) return;
+    _wallets[i] = updated;
     notifyListeners();
   }
 
   // Remove every entry of the wallet but keep the wallet itself.
-  void resetWallet(int id) {
+  Future<void> resetWallet(int id) async {
+    await _db.deleteTransactionsOf(id);
     _transactions.removeWhere((t) => t.walletId == id);
     notifyListeners();
   }
 
   // Remove the wallet and all of its entries.
-  void deleteWallet(int id) {
+  Future<void> deleteWallet(int id) async {
+    await _db.deleteWallet(id); // its entries go too (ON DELETE CASCADE)
     _transactions.removeWhere((t) => t.walletId == id);
     _wallets.removeWhere((w) => w.id == id);
-    if (_selectedId == id) _selectedId = null; // fall back to All Wallets
+
+    if (_selectedId == id) {
+      _selectedId = null;
+      _prefs.remove(_selectedKey);
+    }
     notifyListeners();
   }
 }

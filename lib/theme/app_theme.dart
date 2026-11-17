@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 class AppTheme {
   
   static const Color homeCardColor = Color(0xFFC5CAE9);
+  static const Color primaryColor = Color(0xFF3F51B5);
 
   static final light = ThemeData(
     useMaterial3: true,

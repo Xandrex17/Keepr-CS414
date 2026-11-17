@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:keepr/theme/app_theme.dart';
 
 class WalletColorOption {
   const WalletColorOption(this.name, this.color);

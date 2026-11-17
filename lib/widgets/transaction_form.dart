@@ -6,7 +6,7 @@ import 'package:keepr/utils/format.dart';
 import 'package:keepr/widgets/form_parts.dart';
 import 'package:keepr/widgets/popup_shell.dart';
 
-const _quickNames = ['Food', 'Travels', 'Payment', 'Groceries'];
+const _quickNames = ['Food', 'Travels', 'Payment', 'Groceries', 'Allowance', 'Income'];
 
 /// What the form hands back when the user taps Save.
 class TxInput {

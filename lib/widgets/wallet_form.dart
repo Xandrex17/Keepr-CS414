@@ -37,6 +37,7 @@ Future<WalletInput?> showWalletForm(
   int entryCount = 0,
   VoidCallback? onReset,
   VoidCallback? onDelete,
+  bool Function(String name)? isNameTaken,
 }) {
   return showGeneralDialog<WalletInput>(
     context: context,
@@ -50,6 +51,7 @@ Future<WalletInput?> showWalletForm(
       entryCount: entryCount,
       onReset: onReset,
       onDelete: onDelete,
+      isNameTaken: isNameTaken,
     ),
   );
 }
@@ -62,6 +64,7 @@ class WalletForm extends StatefulWidget {
     required this.entryCount,
     this.onReset,
     this.onDelete,
+    this.isNameTaken,
   });
 
   final Wallet? existing;
@@ -69,6 +72,7 @@ class WalletForm extends StatefulWidget {
   final int entryCount;
   final VoidCallback? onReset;
   final VoidCallback? onDelete;
+  final bool Function(String name)? isNameTaken;
 
   @override
   State<WalletForm> createState() => _WalletFormState();
@@ -257,13 +261,19 @@ class _WalletFormState extends State<WalletForm> {
                       labelWidth: _labelWidth,
                       TextFormField(
                         controller: _name,
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
                         textCapitalization: TextCapitalization.words,
                         inputFormatters: [LengthLimitingTextInputFormatter(20)],
                         decoration: pillDecoration(),
                         onChanged: (_) => setState(() {}),
-                        validator: (v) => (v == null || v.trim().isEmpty)
-                            ? 'Enter a name'
-                            : null,
+                        validator: (v) {
+                          final name = v?.trim() ?? '';
+                          if (name.isEmpty) return 'Enter a name';
+                          if (widget.isNameTaken?.call(name) ?? false) {
+                            return 'A wallet with this name already exists';
+                          }
+                          return null;
+                        },
                       ),
                     ),
                     const SizedBox(height: 12),

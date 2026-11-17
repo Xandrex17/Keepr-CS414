@@ -73,10 +73,10 @@ Future<void> createWallet(BuildContext context) async {
   final state = context.read<KeeprState>();
   final messenger = ScaffoldMessenger.of(context);
 
-  final input = await showWalletForm(context);
+  final input = await showWalletForm(context, isNameTaken: (n) => state.nameTaken(n));
   if (input == null) return;
 
-  state.addWallet(
+  await state.addWallet(
     name: input.name,
     icon: input.icon,
     color: input.color,
@@ -100,21 +100,22 @@ Future<void> editWallet(BuildContext context, Wallet w) async {
     entryCount: state.entryCount(w.id),
     onReset: () => wantsReset = true,
     onDelete: () => wantsDelete = true,
+    isNameTaken: (n) => state.nameTaken(n, exceptId: w.id),
   );
 
   if (wantsDelete) {
-    state.deleteWallet(w.id);
+    await state.deleteWallet(w.id);
     showKeeprSnack(messenger, 'Deleted "${w.name}"');
     return;
   }
   if (wantsReset) {
-    state.resetWallet(w.id);
+    await state.resetWallet(w.id);
     showKeeprSnack(messenger, '"${w.name}" was reset');
     return;
   }
   if (input == null) return;
 
-  state.updateWallet(
+  await state.updateWallet(
     w.id,
     name: input.name,
     icon: input.icon,

@@ -23,7 +23,7 @@ class HomeScreen extends StatelessWidget {
     );
 
     if (deleteRequested) {
-      state.deleteTransaction(tx.id);
+      await state.deleteTransaction(tx.id);
       showKeeprSnack(
         messenger,
         'Deleted "${tx.name}"',
@@ -35,7 +35,7 @@ class HomeScreen extends StatelessWidget {
 
     if (input == null) return; // discarded
 
-    state.updateTransaction(
+    await state.updateTransaction(
       tx.id,
       walletId: input.walletId,
       name: input.name,

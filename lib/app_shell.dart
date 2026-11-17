@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:keepr/theme/app_theme.dart';
 
 import 'screens/home_screen.dart';
 import 'screens/wallets_screen.dart';
@@ -16,7 +17,7 @@ class AppShell extends StatefulWidget {
 }
 
 class _AppShellState extends State<AppShell> {
-  int _index = 1;
+  int _index = 0;
 
   static const _screens = [HomeScreen(), WalletsScreen()];
 
@@ -37,6 +38,16 @@ class _AppShellState extends State<AppShell> {
                 final state = context.read<KeeprState>();
                 final messenger = ScaffoldMessenger.of(context);
 
+                if (_index == 0 && state.wallets.isEmpty){
+                  showKeeprSnack(
+                    messenger,
+                    'Create a wallet first',
+                    actionLabel: 'Create',
+                    onAction: () => createWallet(context),
+                  );
+                  return;
+                }
+
                 final input = await showTransactionForm(
                   context,
                   wallets: state.wallets,
@@ -44,7 +55,7 @@ class _AppShellState extends State<AppShell> {
                 );
                 if (input == null) return;
 
-                state.addTransaction(
+                await state.addTransaction(
                   walletId: input.walletId,
                   name: input.name,
                   amount: input.amount,
@@ -59,17 +70,30 @@ class _AppShellState extends State<AppShell> {
               child: const Icon(Icons.add),
             ),
       bottomNavigationBar: NavigationBar(
+        backgroundColor: Colors.white,
+        indicatorColor: AppTheme.primaryColor,
+        indicatorShape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: const [
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
+            icon: Icon(Icons.home_rounded, color: AppTheme.primaryColor),
+            selectedIcon: Icon(Icons.home_rounded, color: Colors.white),
             label: 'Home',
           ),
           NavigationDestination(
-            icon: Icon(Icons.account_balance_wallet_outlined),
-            selectedIcon: Icon(Icons.account_balance_wallet),
+            icon: Image.asset(
+              'assets/Icons/icon_not_selected.png',
+              width: 24,
+              height: 24,
+            ),
+            selectedIcon: Image.asset(
+              'assets/Icons/icon_selected.png',
+              width: 24,
+              height: 24,
+            ),
             label: 'Wallets',
           ),
         ],
