@@ -13,12 +13,16 @@ class HomeCard extends StatelessWidget {
     required this.selectedId,
     required this.onChanged,
     required this.totals,
+    required this.hidden,
+    required this.onToggleHidden,
   });
 
   final List<Wallet> wallets;
   final int? selectedId;
   final ValueChanged<int?> onChanged;
   final Totals totals;
+  final bool hidden;
+  final VoidCallback onToggleHidden;
 
   static const double ratio = 1.8;
 
@@ -29,8 +33,8 @@ class HomeCard extends StatelessWidget {
     return Icons.public;
   }
 
-  Color get _cardColor =>
-      _selectedWallet?.walletColor ?? AppTheme.homeCardColor;
+  Color _cardColor(AppColors colors) =>
+      _selectedWallet?.walletColor ?? colors.defaultHomeCardColor;
 
   Wallet? get _selectedWallet {
     for (final w in wallets) {
@@ -46,9 +50,10 @@ class HomeCard extends StatelessWidget {
       child: AspectRatio(
         aspectRatio: ratio,
         child: Container(
-          clipBehavior: Clip.antiAlias, // makes the clipping follow the rounded corners
+          clipBehavior:
+              Clip.antiAlias, // makes the clipping follow the rounded corners
           decoration: BoxDecoration(
-            color: _cardColor,
+            color: _cardColor(context.appColors),
             borderRadius: BorderRadius.circular(24),
           ),
           child: LayoutBuilder(
@@ -58,7 +63,9 @@ class HomeCard extends StatelessWidget {
                   .toDouble(); // calculate the padding
               final circle = box.maxWidth * 0.50;
 
-              final balanceText = formatPesoSigned(totals.balance);
+              final balanceText = hidden
+                  ? '₱ ••••••'
+                  : formatPesoSigned(totals.balance);
               final expensesText = formatPesoSigned(totals.expenses);
               final incomeText = formatPesoSigned(totals.income);
               final w = _selectedWallet;
@@ -91,13 +98,38 @@ class HomeCard extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              isGroup ? "Total fund" : "Balance",
-                              style: TextStyle(
-                                fontSize: 18 * s,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.black,
-                              ),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  isGroup ? "Total fund" : "Balance",
+                                  style: TextStyle(
+                                    fontSize: 18 * s,
+                                    fontWeight: FontWeight.w600,
+                                    color: context.appColors.primaryTextColor,
+                                  ),
+                                ),
+                                SizedBox(width: 4 * s),
+                                IconButton(
+                                  tooltip: hidden
+                                      ? 'Show balance'
+                                      : 'Hide balance',
+                                  visualDensity: VisualDensity.compact,
+                                  padding: EdgeInsets.zero,
+                                  constraints: BoxConstraints(
+                                    minWidth: 32 * s,
+                                    minHeight: 32 * s,
+                                  ),
+                                  iconSize: 20 * s,
+                                  color: context.appColors.primaryTextColor,
+                                  icon: Icon(
+                                    hidden
+                                        ? Icons.visibility_off_outlined
+                                        : Icons.visibility_outlined,
+                                  ),
+                                  onPressed: onToggleHidden,
+                                ),
+                              ],
                             ),
                             WalletSelector(
                               scale: s,
@@ -109,7 +141,6 @@ class HomeCard extends StatelessWidget {
                         ),
 
                         SizedBox(height: 2 * s), // Small gap
-
                         // Balance number (and the per-person line for groups)
                         Expanded(
                           child: Align(
@@ -130,19 +161,23 @@ class HomeCard extends StatelessWidget {
                                               _balanceSize(balanceText) * s,
                                           fontWeight: FontWeight.w500,
                                           color: totals.balance < 0
-                                              ? const Color(0xFFC62828)
-                                              : Colors.black,
+                                              ? context
+                                                    .appColors
+                                                    .negativeAmountColor
+                                              : context
+                                                    .appColors
+                                                    .primaryTextColor,
                                           height: 1.1,
                                         ),
                                     child: Text(balanceText),
                                   ),
                                   if (w != null && w.isGroup)
                                     Text(
-                                      "${formatPesoSigned(totals.balance ~/ w.memberCount)} per person · ${w.memberCount} members",
+                                      "${hidden ? '₱ ••••' : formatPesoSigned(totals.balance ~/ w.memberCount)} per person · ${w.memberCount} members",
                                       style: TextStyle(
                                         fontSize: 16 * s,
                                         fontWeight: FontWeight.w600,
-                                        color: const Color(0xFF1A237E),
+                                        color: context.appColors.groupTextColor,
                                       ),
                                     ),
                                 ],
@@ -165,8 +200,8 @@ class HomeCard extends StatelessWidget {
                             Container(
                               width: 48 * s,
                               height: 48 * s,
-                              decoration: const BoxDecoration(
-                                color: Colors.white,
+                              decoration: BoxDecoration(
+                                color: context.appColors.surfaceColor,
                                 shape: BoxShape.circle,
                               ),
                               child: AnimatedSwitcher(
@@ -183,7 +218,7 @@ class HomeCard extends StatelessWidget {
                                   _icon,
                                   key: ValueKey(selectedId),
                                   size: 32 * s,
-                                  color: Colors.black,
+                                  color: context.appColors.primaryTextColor,
                                 ),
                               ),
                             ),
@@ -227,7 +262,12 @@ class _StatsPair extends StatelessWidget {
   final double scale;
 
   // How wide a stat is at full size: its value or its label, whichever is wider.
-  double _naturalWidth(BuildContext context, String value, String label) {
+  double _naturalWidth(
+    BuildContext context,
+    String value,
+    String label,
+    AppColors colors,
+  ) {
     final base = DefaultTextStyle.of(context).style;
     final scaler = MediaQuery.textScalerOf(context);
 
@@ -243,8 +283,11 @@ class _StatsPair extends StatelessWidget {
       return width;
     }
 
-    final v = measure(value, _statValueStyle(scale, Colors.black));
-    final l = measure(label, _statLabelStyle(scale));
+    final v = measure(
+      value,
+      _statValueStyle(scale, context.appColors.primaryTextColor),
+    );
+    final l = measure(label, _statLabelStyle(scale, colors));
     return v > l ? v : l;
   }
 
@@ -253,8 +296,18 @@ class _StatsPair extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         final gap = 16 * scale;
-        final a = _naturalWidth(context, expenses, 'Total Expenses');
-        final b = _naturalWidth(context, income, 'Total Income');
+        final a = _naturalWidth(
+          context,
+          expenses,
+          'Total Expenses',
+          context.appColors,
+        );
+        final b = _naturalWidth(
+          context,
+          income,
+          'Total Income',
+          context.appColors,
+        );
         final room = box.maxWidth > gap ? box.maxWidth - gap : 0.0;
 
         var wa = a; // width given to expenses
@@ -282,7 +335,7 @@ class _StatsPair extends StatelessWidget {
               child: _StatItem(
                 value: expenses,
                 label: 'Total Expenses',
-                color: const Color(0xFFC62828),
+                color: context.appColors.negativeAmountColor,
                 scale: scale,
               ),
             ),
@@ -292,7 +345,7 @@ class _StatsPair extends StatelessWidget {
               child: _StatItem(
                 value: income,
                 label: 'Total Income',
-                color: const Color(0xFF388E3C),
+                color: context.appColors.totalIncomeColor,
                 scale: scale,
               ),
             ),
@@ -328,7 +381,7 @@ class _StatItem extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Text(value, style: _statValueStyle(scale, color)),
-          Text(label, style: _statLabelStyle(scale)),
+          Text(label, style: _statLabelStyle(scale, context.appColors)),
         ],
       ),
     );
@@ -337,18 +390,18 @@ class _StatItem extends StatelessWidget {
 
 // CHANGED (new): shared styles, so what we measure is what we draw.
 TextStyle _statValueStyle(double scale, Color color) => TextStyle(
-      fontSize: 20 * scale,
-      fontWeight: FontWeight.bold,
-      color: color,
-      height: 1.1,
-    );
+  fontSize: 20 * scale,
+  fontWeight: FontWeight.bold,
+  color: color,
+  height: 1.1,
+);
 
-TextStyle _statLabelStyle(double scale) => TextStyle(
-      fontSize: 14 * scale,
-      fontWeight: FontWeight.w600,
-      color: Colors.black,
-      height: 1.1,
-    );
+TextStyle _statLabelStyle(double scale, AppColors colors) => TextStyle(
+  fontSize: 14 * scale,
+  fontWeight: FontWeight.w600,
+  color: colors.primaryTextColor,
+  height: 1.1,
+);
 
 double _balanceSize(String text) {
   final n = text.length;

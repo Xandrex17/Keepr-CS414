@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:keepr/state/keepr_state.dart';
 import 'package:keepr/widgets/wallet_card.dart';
 import 'package:keepr/models/wallet.dart';
+import 'package:keepr/theme/app_theme.dart';
 import 'package:keepr/utils/snack.dart';
 import 'package:keepr/widgets/wallet_form.dart';
 
@@ -43,25 +44,31 @@ class _NoWallets extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.account_balance_wallet_outlined,
-              size: 48, color: Color(0xFFBDBDBD)),
+          Icon(
+            Icons.account_balance_wallet_outlined,
+            size: 48,
+            color: context.appColors.disabledIconColor,
+          ),
           SizedBox(height: 12),
           Text(
             'No wallets yet',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF757575),
+              color: context.appColors.secondaryTextColor,
             ),
           ),
           SizedBox(height: 4),
           Text(
             'Tap + to create your first wallet',
-            style: TextStyle(fontSize: 14, color: Color(0xFF9E9E9E)),
+            style: TextStyle(
+              fontSize: 14,
+              color: context.appColors.tertiaryTextColor,
+            ),
           ),
         ],
       ),
@@ -73,7 +80,10 @@ Future<void> createWallet(BuildContext context) async {
   final state = context.read<KeeprState>();
   final messenger = ScaffoldMessenger.of(context);
 
-  final input = await showWalletForm(context, isNameTaken: (n) => state.nameTaken(n));
+  final input = await showWalletForm(
+    context,
+    isNameTaken: (n) => state.nameTaken(n),
+  );
   if (input == null) return;
 
   await state.addWallet(

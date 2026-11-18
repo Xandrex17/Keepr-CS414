@@ -14,12 +14,7 @@ Future<void> main() async {
   final state = KeeprState(prefs, db);
   await state.load(); // everything is in memory before the first screen
 
-  runApp(
-    ChangeNotifierProvider.value(
-      value: state,
-      child: const KeeprApp(),
-    ),
-  );
+  runApp(ChangeNotifierProvider.value(value: state, child: const KeeprApp()));
 }
 
 class KeeprApp extends StatelessWidget {
@@ -27,8 +22,10 @@ class KeeprApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'Keepr',
-        theme: AppTheme.light,
-        home: const AppShell(),
-      );
+    title: 'Keepr',
+    theme: AppTheme.light,
+    darkTheme: AppTheme.dark,
+    themeMode: ThemeMode.system,
+    home: const AppShell(),
+  );
 }

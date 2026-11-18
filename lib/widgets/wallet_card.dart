@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:keepr/models/wallet.dart';
+import 'package:keepr/theme/app_theme.dart';
 import 'package:keepr/utils/format.dart';
 import 'package:keepr/utils/totals.dart';
 import 'package:keepr/utils/wallet_icons.dart';
@@ -50,7 +51,7 @@ class WalletCard extends StatelessWidget {
                         width: cloud,
                         height: cloud,
                         decoration: ShapeDecoration(
-                          color: Colors.white,
+                          color: context.appColors.surfaceColor,
                           shape: StarBorder(
                             points: 9,
                             innerRadiusRatio: 0.80,
@@ -71,7 +72,7 @@ class WalletCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 24 * s,
                           fontWeight: FontWeight.w700,
-                          color: const Color(0xFF3F51B5),
+                          color: context.appColors.primaryColor,
                         ),
                       ),
                     ),
@@ -93,14 +94,14 @@ class WalletCard extends StatelessWidget {
                                 Container(
                                   width: 30 * s,
                                   height: 30 * s,
-                                  decoration: const BoxDecoration(
-                                    color: Colors.white,
+                                  decoration: BoxDecoration(
+                                    color: context.appColors.surfaceColor,
                                     shape: BoxShape.circle,
                                   ),
                                   child: Icon(
                                     iconFor(wallet.icon),
                                     size: 20 * s,
-                                    color: Colors.black,
+                                    color: context.appColors.primaryTextColor,
                                   ),
                                 ),
                                 SizedBox(width: 8 * s),
@@ -112,7 +113,7 @@ class WalletCard extends StatelessWidget {
                                     style: TextStyle(
                                       fontSize: 15 * s,
                                       fontWeight: FontWeight.w700,
-                                      color: Colors.black,
+                                      color: context.appColors.primaryTextColor,
                                     ),
                                   ),
                                 ),
@@ -127,7 +128,7 @@ class WalletCard extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 16 * s,
                               fontWeight: FontWeight.w500,
-                              color: Colors.black,
+                              color: context.appColors.primaryTextColor,
                             ),
                           ),
 
@@ -145,8 +146,8 @@ class WalletCard extends StatelessWidget {
                                     fontSize: 65 * s,
                                     fontWeight: FontWeight.w500,
                                     color: balance < 0
-                                        ? const Color(0xFFC62828)
-                                        : Colors.black,
+                                        ? context.appColors.negativeAmountColor
+                                        : context.appColors.primaryTextColor,
                                     height: 1.1,
                                   ),
                                 ),
@@ -156,7 +157,7 @@ class WalletCard extends StatelessWidget {
                                     style: TextStyle(
                                       fontSize: 15 * s,
                                       fontWeight: FontWeight.w600,
-                                      color: const Color(0xFF1A237E),
+                                      color: context.appColors.groupTextColor,
                                     ),
                                   ),
                               ],

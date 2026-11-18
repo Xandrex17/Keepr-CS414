@@ -22,6 +22,11 @@ const walletIconOptions = [
   WalletIconOption('food', 'Food', Icons.restaurant_outlined),
   WalletIconOption('home', 'Home', Icons.home_outlined),
   WalletIconOption('shopping', 'Shopping', Icons.shopping_bag_outlined),
+  WalletIconOption('books', 'Books', Icons.book_outlined),
+  WalletIconOption('bills', 'Bills', Icons.receipt_long_outlined),
+  WalletIconOption('emergency', 'Emergency', Icons.emergency_outlined),
+  WalletIconOption('utilities', "Ultilities", Icons.electric_bolt_outlined),
+  WalletIconOption('pet', "Pet", Icons.pets_outlined),
 ];
 
 IconData iconFor(String key) {

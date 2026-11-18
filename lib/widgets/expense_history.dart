@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:keepr/models/tx.dart';
+import 'package:keepr/theme/app_theme.dart';
 import 'package:keepr/widgets/expense_row.dart';
 
 class ExpenseHistory extends StatelessWidget {
@@ -13,7 +14,7 @@ class ExpenseHistory extends StatelessWidget {
     return SizedBox(
       width: double.infinity,
       child: Material(
-        color: Colors.white,
+        color: context.appColors.surfaceColor,
         borderRadius: BorderRadius.circular(20),
         clipBehavior: Clip.antiAlias, // clips rows at the rounded corners
         child: Padding(
@@ -21,9 +22,9 @@ class ExpenseHistory extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+                Text(
                 'Expense History',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20, color: context.appColors.primaryTextColor),
               ),
               Expanded(
                 child: entries.isEmpty
@@ -58,24 +59,31 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.receipt_long_outlined, size: 40, color: Color(0xFFBDBDBD)),
+          Icon(
+            Icons.receipt_long_outlined,
+            size: 40,
+            color: context.appColors.disabledIconColor,
+          ),
           SizedBox(height: 12),
           Text(
             'No Transaction yet',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF757575),
+              color: context.appColors.secondaryTextColor,
             ),
           ),
           SizedBox(height: 4),
           Text(
             'Tap + to add your first',
-            style: TextStyle(fontSize: 14, color: Color(0xFF9E9E9E)),
+            style: TextStyle(
+              fontSize: 14,
+              color: context.appColors.tertiaryTextColor,
+            ),
           ),
         ],
       ),

@@ -3,10 +3,18 @@ import 'package:flutter/services.dart';
 import 'package:keepr/models/tx.dart';
 import 'package:keepr/models/wallet.dart';
 import 'package:keepr/utils/format.dart';
+import 'package:keepr/theme/app_theme.dart';
 import 'package:keepr/widgets/form_parts.dart';
 import 'package:keepr/widgets/popup_shell.dart';
 
-const _quickNames = ['Food', 'Travels', 'Payment', 'Groceries', 'Allowance', 'Income'];
+const _quickNames = [
+  'Food',
+  'Travels',
+  'Payment',
+  'Groceries',
+  'Allowance',
+  'Income',
+];
 
 /// What the form hands back when the user taps Save.
 class TxInput {
@@ -48,7 +56,6 @@ Future<TxInput?> showTransactionForm(
     ),
   );
 }
-
 
 /// Banking-terminal input: digits enter from the right.
 /// 5 -> ".05", 55 -> ".55", 550 -> "5.50", 5505 -> "55.05"
@@ -184,18 +191,17 @@ class _TransactionFormState extends State<TransactionForm> {
   }
 
   // Play the closing animation first, then actually pop.
-void _close([TxInput? result]) => _shell.currentState?.close(result);
+  void _close([TxInput? result]) => _shell.currentState?.close(result);
 
   // 1) The animation wrapper: dim + blur + scale around the card
   @override
-  Widget build(BuildContext context) =>
-      PopupShell(key: _shell, child: _card());
+  Widget build(BuildContext context) => PopupShell(key: _shell, child: _card());
 
   // 2) The card itself: the actual form
   Widget _card() {
     return Dialog(
       elevation: 0,
-      backgroundColor: const Color(0xFFF4F5FB),
+      backgroundColor: context.appColors.popupBackgroundColor,
       surfaceTintColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
@@ -213,9 +219,10 @@ void _close([TxInput? result]) => _shell.currentState?.close(result);
                   Expanded(
                     child: Text(
                       _isEdit ? 'Edit Transaction' : 'Add a New Transaction',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
+                        color: context.appColors.primaryTextColor,
                       ),
                     ),
                   ),
@@ -223,7 +230,10 @@ void _close([TxInput? result]) => _shell.currentState?.close(result);
                     IconButton(
                       tooltip: 'Delete',
                       visualDensity: VisualDensity.compact,
-                      icon: const Icon(Icons.delete_outline, color: formRed),
+                      icon: Icon(
+                        Icons.delete_outline,
+                        color: context.appColors.errorColor,
+                      ),
                       onPressed: _delete,
                     ),
                 ],
@@ -239,12 +249,23 @@ void _close([TxInput? result]) => _shell.currentState?.close(result);
                   requestFocusOnTap: false,
                   hintText: 'Choose a wallet',
                   errorText: _walletError,
-                  textStyle: const TextStyle(fontSize: 14),
-                  inputDecorationTheme: dropdownTheme,
-                  menuStyle: dropdownMenuStyle,
+                  textStyle: TextStyle(
+                    fontSize: 14,
+                    color: context.appColors.primaryTextColor,
+                  ),
+                  trailingIcon: Icon(
+                    Icons.arrow_drop_down,
+                    color: context.appColors.primaryTextColor,
+                  ),
+                  inputDecorationTheme: dropdownTheme(context.appColors),
+                  menuStyle: dropdownMenuStyle(context.appColors),
                   dropdownMenuEntries: [
                     for (final w in widget.wallets)
-                      DropdownMenuEntry(value: w.id, label: w.name),
+                      DropdownMenuEntry(
+                        value: w.id,
+                        label: w.name,
+                        style: dropdownEntryStyle(context.appColors),
+                      ),
                   ],
                   onSelected: (v) => setState(() {
                     _walletId = v;
@@ -261,12 +282,27 @@ void _close([TxInput? result]) => _shell.currentState?.close(result);
                   initialSelection: _type,
                   expandedInsets: EdgeInsets.zero,
                   requestFocusOnTap: false,
-                  textStyle: const TextStyle(fontSize: 14),
-                  inputDecorationTheme: dropdownTheme,
-                  menuStyle: dropdownMenuStyle,
-                  dropdownMenuEntries: const [
-                    DropdownMenuEntry(value: TxType.expense, label: 'Expenses'),
-                    DropdownMenuEntry(value: TxType.income, label: 'Income'),
+                  textStyle: TextStyle(
+                    fontSize: 14,
+                    color: context.appColors.primaryTextColor,
+                  ),
+                  trailingIcon: Icon(
+                    Icons.arrow_drop_down,
+                    color: context.appColors.primaryTextColor,
+                  ),
+                  inputDecorationTheme: dropdownTheme(context.appColors),
+                  menuStyle: dropdownMenuStyle(context.appColors),
+                  dropdownMenuEntries: [
+                    DropdownMenuEntry(
+                      value: TxType.expense,
+                      label: 'Expenses',
+                      style: dropdownEntryStyle(context.appColors),
+                    ),
+                    DropdownMenuEntry(
+                      value: TxType.income,
+                      label: 'Income',
+                      style: dropdownEntryStyle(context.appColors),
+                    ),
                   ],
                   onSelected: (v) => setState(() => _type = v ?? _type),
                 ),
@@ -277,7 +313,7 @@ void _close([TxInput? result]) => _shell.currentState?.close(result);
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.appColors.formBackgroundColor,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Column(
@@ -288,7 +324,10 @@ void _close([TxInput? result]) => _shell.currentState?.close(result);
                         controller: _name,
                         textCapitalization: TextCapitalization.sentences,
                         inputFormatters: [LengthLimitingTextInputFormatter(30)],
-                        decoration: pillDecoration(),
+                        style: TextStyle(
+                          color: context.appColors.primaryTextColor,
+                        ),
+                        decoration: pillDecoration(colors: context.appColors),
                         validator: (v) => (v == null || v.trim().isEmpty)
                             ? 'Enter a name'
                             : null,
@@ -302,8 +341,11 @@ void _close([TxInput? result]) => _shell.currentState?.close(result);
                         for (final n in _quickNames)
                           ActionChip(
                             label: Text(n),
-                            labelStyle: const TextStyle(fontSize: 12),
-                            backgroundColor: fieldColor,
+                            labelStyle: TextStyle(
+                              fontSize: 12,
+                              color: context.appColors.primaryTextColor,
+                            ),
+                            backgroundColor: context.appColors.formFieldColor,
                             side: BorderSide.none,
                             visualDensity: VisualDensity.compact,
                             shape: RoundedRectangleBorder(
@@ -327,11 +369,21 @@ void _close([TxInput? result]) => _shell.currentState?.close(result);
                         textAlign: TextAlign.right,
                         enableInteractiveSelection: false,
                         inputFormatters: const [_CentsFormatter()],
+                        style: TextStyle(
+                          color: context.appColors.primaryTextColor,
+                        ),
                         decoration: pillDecoration(
+                          colors: context.appColors,
                           hint: '.00',
-                          prefixIcon: const Padding(
+                          prefixIcon: Padding(
                             padding: EdgeInsets.only(left: 14, right: 6),
-                            child: Text('₱', style: TextStyle(fontSize: 16)),
+                            child: Text(
+                              '₱',
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: context.appColors.primaryTextColor,
+                              ),
+                            ),
                           ),
                         ),
                         validator: (_) =>
@@ -346,16 +398,29 @@ void _close([TxInput? result]) => _shell.currentState?.close(result);
                         onTap: _pickDate,
                         child: InputDecorator(
                           decoration: pillDecoration(
+                            colors: context.appColors,
                             suffixIcon: _when == null
-                                ? const Icon(Icons.arrow_drop_down)
+                                ? Icon(
+                                    Icons.arrow_drop_down,
+                                    color: context.appColors.primaryTextColor,
+                                  )
                                 : IconButton(
                                     tooltip: 'Back to now',
-                                    icon: const Icon(Icons.close, size: 18),
+                                    icon: Icon(
+                                      Icons.close,
+                                      size: 18,
+                                      color: context.appColors.primaryTextColor,
+                                    ),
                                     onPressed: () =>
                                         setState(() => _when = null),
                                   ),
                           ),
-                          child: Text(_dateLabel),
+                          child: Text(
+                            _dateLabel,
+                            style: TextStyle(
+                              color: context.appColors.primaryTextColor,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -370,17 +435,18 @@ void _close([TxInput? result]) => _shell.currentState?.close(result);
                     child: FilledButton(
                       onPressed: () => _close(),
                       style: FilledButton.styleFrom(
-                        backgroundColor: formRed,
+                        backgroundColor: context.appColors.errorColor,
                         minimumSize: const Size.fromHeight(44),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
                       ),
-                      child: const Text(
+                      child: Text(
                         'Discard',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
+                          color: context.appColors.invertedTextColor,
                         ),
                       ),
                     ),
@@ -390,17 +456,18 @@ void _close([TxInput? result]) => _shell.currentState?.close(result);
                     child: FilledButton(
                       onPressed: _save,
                       style: FilledButton.styleFrom(
-                        backgroundColor: formIndigo,
+                        backgroundColor: context.appColors.primaryColor,
                         minimumSize: const Size.fromHeight(44),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
                       ),
-                      child: const Text(
+                      child: Text(
                         'Save',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
+                          color: context.appColors.invertedTextColor,
                         ),
                       ),
                     ),
@@ -414,4 +481,3 @@ void _close([TxInput? result]) => _shell.currentState?.close(result);
     );
   }
 }
-

@@ -26,52 +26,50 @@ class _AppShellState extends State<AppShell> {
     return Scaffold(
       appBar: AppBar(title: Text(_index == 0 ? 'Keepr' : 'Wallets')),
       body: IndexedStack(index: _index, children: _screens),
-      floatingActionButton:
-            FloatingActionButton(
-              onPressed: () async {
+      floatingActionButton: FloatingActionButton(
+        onPressed: () async {
+          if (_index == 1) {
+            createWallet(context);
+            return;
+          }
 
-                if (_index == 1) {
-                  createWallet(context);
-                  return;
-                }
-                
-                final state = context.read<KeeprState>();
-                final messenger = ScaffoldMessenger.of(context);
+          final state = context.read<KeeprState>();
+          final messenger = ScaffoldMessenger.of(context);
 
-                if (_index == 0 && state.wallets.isEmpty){
-                  showKeeprSnack(
-                    messenger,
-                    'Create a wallet first',
-                    actionLabel: 'Create',
-                    onAction: () => createWallet(context),
-                  );
-                  return;
-                }
+          if (_index == 0 && state.wallets.isEmpty) {
+            showKeeprSnack(
+              messenger,
+              'Create a wallet first',
+              actionLabel: 'Create',
+              onAction: () => createWallet(context),
+            );
+            return;
+          }
 
-                final input = await showTransactionForm(
-                  context,
-                  wallets: state.wallets,
-                  initialWalletId: state.selectedId,
-                );
-                if (input == null) return;
+          final input = await showTransactionForm(
+            context,
+            wallets: state.wallets,
+            initialWalletId: state.selectedId,
+          );
+          if (input == null) return;
 
-                await state.addTransaction(
-                  walletId: input.walletId,
-                  name: input.name,
-                  amount: input.amount,
-                  type: input.type,
-                  createdAt: input.createdAt,
-                );
-                showKeeprSnack(
-                  messenger,
-                  'Added to ${state.walletName(input.walletId)}',
-                );
-              },
-              child: const Icon(Icons.add),
-            ),
+          await state.addTransaction(
+            walletId: input.walletId,
+            name: input.name,
+            amount: input.amount,
+            type: input.type,
+            createdAt: input.createdAt,
+          );
+          showKeeprSnack(
+            messenger,
+            'Added to ${state.walletName(input.walletId)}',
+          );
+        },
+        child: const Icon(Icons.add),
+      ),
       bottomNavigationBar: NavigationBar(
-        backgroundColor: Colors.white,
-        indicatorColor: AppTheme.primaryColor,
+        backgroundColor: context.appColors.bottomBarColor,
+        indicatorColor: context.appColors.primaryColor,
         indicatorShape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),
         ),
@@ -79,8 +77,14 @@ class _AppShellState extends State<AppShell> {
         onDestinationSelected: (i) => setState(() => _index = i),
         destinations: [
           NavigationDestination(
-            icon: Icon(Icons.home_rounded, color: AppTheme.primaryColor),
-            selectedIcon: Icon(Icons.home_rounded, color: Colors.white),
+            icon: Icon(
+              Icons.home_rounded,
+              color: context.appColors.primaryColor,
+            ),
+            selectedIcon: Icon(
+              Icons.home_rounded,
+              color: context.appColors.surfaceColor,
+            ),
             label: 'Home',
           ),
           NavigationDestination(

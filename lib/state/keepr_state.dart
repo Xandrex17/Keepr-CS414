@@ -17,8 +17,19 @@ class KeeprState extends ChangeNotifier {
   final List<Tx> _transactions = [];
   int? _selectedId; // null = All Wallets
 
+  static const _hiddenKey = 'balanceHidden';
+  bool _balanceHidden = false;
+  bool get balanceHidden => _balanceHidden;
+
+  void toggleBalanceHidden() {
+    _balanceHidden = !_balanceHidden;
+    _prefs.setBool(_hiddenKey, _balanceHidden);
+    notifyListeners();
+  }
+
   /// Reads everything from the database. Call once, before runApp.
   Future<void> load() async {
+    _balanceHidden = _prefs.getBool(_hiddenKey) ?? false;
     _wallets
       ..clear()
       ..addAll(await _db.wallets());

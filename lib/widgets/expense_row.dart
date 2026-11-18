@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:keepr/models/tx.dart';
+import 'package:keepr/theme/app_theme.dart';
 import 'package:keepr/utils/format.dart';
 
 class ExpenseRow extends StatelessWidget {
@@ -11,8 +12,8 @@ class ExpenseRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final amountColor = tx.isExpense
-        ? const Color(0xFFC62828)
-        : const Color(0xFF2E7D32);
+        ? context.appColors.negativeAmountColor
+        : context.appColors.incomeColor;
     final sign = tx.isExpense ? '-' : '+';
 
     return InkWell(
@@ -30,17 +31,17 @@ class ExpenseRow extends StatelessWidget {
                   children: [
                     Text(
                       tx.name,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
-                        color: Colors.black,
+                        color: context.appColors.primaryTextColor,
                       ),
                     ),
                     Text(
                       formatDay(tx.createdAt),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
-                        color: Color(0xFF757575),
+                        color: context.appColors.secondaryTextColor,
                       ),
                     ),
                   ],
@@ -60,9 +61,9 @@ class ExpenseRow extends StatelessWidget {
                     ),
                     Text(
                       tx.typeLabel,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
-                        color: Color(0xFF757575),
+                        color: context.appColors.secondaryTextColor,
                       ),
                     ),
                   ],
@@ -70,7 +71,11 @@ class ExpenseRow extends StatelessWidget {
               ],
             ),
           ),
-          const Divider(height: 1, thickness: 1, color: Color(0xFFE0E0E0)),
+          Divider(
+            height: 1,
+            thickness: 1,
+            color: context.appColors.dividerColor,
+          ),
         ],
       ),
     );

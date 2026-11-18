@@ -66,6 +66,8 @@ class HomeScreen extends StatelessWidget {
             selectedId: state.selectedId,
             totals: state.totals,
             onChanged: state.select,
+            hidden: state.balanceHidden,
+            onToggleHidden: state.toggleBalanceHidden,
           ),
           const SizedBox(height: 16),
           Expanded(

@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-
-const fieldColor = Color(0xFFC5CAE9);
-const formIndigo = Color(0xFF3F51B5);
-const formRed = Color(0xFFD32F2F);
+import 'package:keepr/theme/app_theme.dart';
 
 InputDecoration pillDecoration({
+  required AppColors colors,
   String? hint,
   Widget? prefixIcon,
   Widget? suffixIcon,
@@ -16,7 +14,7 @@ InputDecoration pillDecoration({
     prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
     suffixIcon: suffixIcon,
     filled: true,
-    fillColor: fieldColor,
+    fillColor: colors.formFieldColor,
     isDense: true,
     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
     border: OutlineInputBorder(
@@ -26,9 +24,9 @@ InputDecoration pillDecoration({
   );
 }
 
-final dropdownTheme = InputDecorationTheme(
+InputDecorationTheme dropdownTheme(AppColors colors) => InputDecorationTheme(
   filled: true,
-  fillColor: fieldColor,
+  fillColor: colors.formFieldColor,
   isDense: true,
   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
   border: OutlineInputBorder(
@@ -37,12 +35,16 @@ final dropdownTheme = InputDecorationTheme(
   ),
 );
 
-final dropdownMenuStyle = MenuStyle(
-  backgroundColor: const WidgetStatePropertyAll(Colors.white),
+MenuStyle dropdownMenuStyle(AppColors colors) => MenuStyle(
+  backgroundColor: WidgetStatePropertyAll(colors.surfaceColor),
   surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
   shape: WidgetStatePropertyAll(
     RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
   ),
+);
+
+ButtonStyle dropdownEntryStyle(AppColors colors) => ButtonStyle(
+  foregroundColor: WidgetStatePropertyAll(colors.primaryTextColor),
 );
 
 /// A label with a fixed width beside a field, so every field lines up.
@@ -64,7 +66,11 @@ class LabeledRow extends StatelessWidget {
             padding: const EdgeInsets.only(top: 11),
             child: Text(
               label,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                color: context.appColors.primaryTextColor,
+              ),
             ),
           ),
         ),

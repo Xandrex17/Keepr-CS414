@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:keepr/models/wallet.dart';
+import 'package:keepr/theme/app_theme.dart';
 import 'package:keepr/utils/totals.dart';
 import 'package:keepr/utils/wallet_colors.dart';
 import 'package:keepr/utils/wallet_icons.dart';
@@ -147,18 +148,29 @@ class _WalletFormState extends State<WalletForm> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: context.appColors.formBackgroundColor,
         surfaceTintColor: Colors.transparent,
-        title: Text(title),
-        content: Text(message),
+        title: Text(
+          title,
+          style: TextStyle(color: context.appColors.primaryTextColor),
+        ),
+        content: Text(
+          message,
+          style: TextStyle(color: context.appColors.primaryTextColor),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(
+              'Cancel',
+              style: TextStyle(color: context.appColors.primaryTextColor),
+            ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: TextButton.styleFrom(foregroundColor: formRed),
+            style: TextButton.styleFrom(
+              foregroundColor: context.appColors.errorColor,
+            ),
             child: Text(action),
           ),
         ],
@@ -195,7 +207,7 @@ class _WalletFormState extends State<WalletForm> {
   Widget _card() {
     return Dialog(
       elevation: 0,
-      backgroundColor: const Color(0xFFF4F5FB),
+      backgroundColor: context.appColors.popupBackgroundColor,
       surfaceTintColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
@@ -211,7 +223,7 @@ class _WalletFormState extends State<WalletForm> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.appColors.formBackgroundColor,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Form(
@@ -225,9 +237,10 @@ class _WalletFormState extends State<WalletForm> {
                         Expanded(
                           child: Text(
                             _isEdit ? 'Edit Wallet' : 'Create Wallet',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
+                              color: context.appColors.primaryTextColor,
                             ),
                           ),
                         ),
@@ -235,9 +248,9 @@ class _WalletFormState extends State<WalletForm> {
                           IconButton(
                             tooltip: 'Reset wallet',
                             visualDensity: VisualDensity.compact,
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.restart_alt,
-                              color: formIndigo,
+                              color: context.appColors.primaryColor,
                             ),
                             onPressed: _reset,
                           ),
@@ -245,9 +258,9 @@ class _WalletFormState extends State<WalletForm> {
                           IconButton(
                             tooltip: 'Delete wallet',
                             visualDensity: VisualDensity.compact,
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.delete_outline,
-                              color: formRed,
+                              color: context.appColors.errorColor,
                             ),
                             onPressed: _delete,
                           ),
@@ -264,7 +277,10 @@ class _WalletFormState extends State<WalletForm> {
                         autovalidateMode: AutovalidateMode.onUserInteraction,
                         textCapitalization: TextCapitalization.words,
                         inputFormatters: [LengthLimitingTextInputFormatter(20)],
-                        decoration: pillDecoration(),
+                        style: TextStyle(
+                          color: context.appColors.primaryTextColor,
+                        ),
+                        decoration: pillDecoration(colors: context.appColors),
                         onChanged: (_) => setState(() {}),
                         validator: (v) {
                           final name = v?.trim() ?? '';
@@ -287,16 +303,30 @@ class _WalletFormState extends State<WalletForm> {
                         expandedInsets: EdgeInsets.zero,
                         requestFocusOnTap: false,
                         menuHeight: 220,
-                        leadingIcon: Icon(iconFor(_icon)),
-                        textStyle: const TextStyle(fontSize: 14),
-                        inputDecorationTheme: dropdownTheme,
-                        menuStyle: dropdownMenuStyle,
+                        leadingIcon: Icon(
+                          iconFor(_icon),
+                          color: context.appColors.primaryTextColor,
+                        ),
+                        textStyle: TextStyle(
+                          fontSize: 14,
+                          color: context.appColors.primaryTextColor,
+                        ),
+                        trailingIcon: Icon(
+                          Icons.arrow_drop_down,
+                          color: context.appColors.primaryTextColor,
+                        ),
+                        inputDecorationTheme: dropdownTheme(context.appColors),
+                        menuStyle: dropdownMenuStyle(context.appColors),
                         dropdownMenuEntries: [
                           for (final o in walletIconOptions)
                             DropdownMenuEntry(
                               value: o.key,
                               label: o.label,
-                              leadingIcon: Icon(o.icon),
+                              style: dropdownEntryStyle(context.appColors),
+                              leadingIcon: Icon(
+                                o.icon,
+                                color: context.appColors.primaryTextColor,
+                              ),
                             ),
                         ],
                         onSelected: (v) => setState(() => _icon = v ?? _icon),
@@ -314,14 +344,22 @@ class _WalletFormState extends State<WalletForm> {
                         requestFocusOnTap: false,
                         menuHeight: 220,
                         leadingIcon: Icon(Icons.circle, color: _color),
-                        textStyle: const TextStyle(fontSize: 14),
-                        inputDecorationTheme: dropdownTheme,
-                        menuStyle: dropdownMenuStyle,
+                        textStyle: TextStyle(
+                          fontSize: 14,
+                          color: context.appColors.primaryTextColor,
+                        ),
+                        trailingIcon: Icon(
+                          Icons.arrow_drop_down,
+                          color: context.appColors.primaryTextColor,
+                        ),
+                        inputDecorationTheme: dropdownTheme(context.appColors),
+                        menuStyle: dropdownMenuStyle(context.appColors),
                         dropdownMenuEntries: [
                           for (final o in walletColorOptions)
                             DropdownMenuEntry(
                               value: o.color,
                               label: o.name,
+                              style: dropdownEntryStyle(context.appColors),
                               leadingIcon: _Swatch(o.color),
                             ),
                         ],
@@ -347,8 +385,10 @@ class _WalletFormState extends State<WalletForm> {
                               setState(() => _isGroup = s.first),
                           style: SegmentedButton.styleFrom(
                             visualDensity: VisualDensity.compact,
-                            selectedBackgroundColor: fieldColor,
-                            selectedForegroundColor: Colors.black,
+                            selectedBackgroundColor:
+                                context.appColors.formFieldColor,
+                            selectedForegroundColor:
+                                context.appColors.primaryTextColor,
                           ),
                         ),
                       ),
@@ -367,11 +407,17 @@ class _WalletFormState extends State<WalletForm> {
                                 TextFormField(
                                   controller: _members,
                                   keyboardType: TextInputType.number,
+                                  style: TextStyle(
+                                    color: context.appColors.primaryTextColor,
+                                  ),
                                   inputFormatters: [
                                     FilteringTextInputFormatter.digitsOnly,
                                     LengthLimitingTextInputFormatter(2),
                                   ],
-                                  decoration: pillDecoration(hint: '2 or more'),
+                                  decoration: pillDecoration(
+                                    colors: context.appColors,
+                                    hint: '2 or more',
+                                  ),
                                   onChanged: (_) => setState(() {}),
                                   validator: (v) {
                                     final n = int.tryParse(v ?? '');
@@ -396,17 +442,18 @@ class _WalletFormState extends State<WalletForm> {
                   child: FilledButton(
                     onPressed: () => _close(),
                     style: FilledButton.styleFrom(
-                      backgroundColor: formRed,
+                      backgroundColor: context.appColors.errorColor,
                       minimumSize: const Size.fromHeight(44),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    child: const Text(
+                    child: Text(
                       'Exit',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
+                        color: context.appColors.invertedTextColor,
                       ),
                     ),
                   ),
@@ -416,17 +463,18 @@ class _WalletFormState extends State<WalletForm> {
                   child: FilledButton(
                     onPressed: _save,
                     style: FilledButton.styleFrom(
-                      backgroundColor: formIndigo,
+                      backgroundColor: context.appColors.primaryColor,
                       minimumSize: const Size.fromHeight(44),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    child: const Text(
+                    child: Text(
                       'Save',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
+                        color: context.appColors.invertedTextColor,
                       ),
                     ),
                   ),
