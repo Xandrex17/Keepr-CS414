@@ -209,6 +209,11 @@ class AppTheme {
         backgroundColor: colors.primaryColor,
         foregroundColor: colors.invertedTextColor,
       ),
+      navigationBarTheme: NavigationBarThemeData(
+        labelTextStyle: WidgetStatePropertyAll(
+          TextStyle(color: colors.primaryTextColor),
+        ),
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: colors.primaryColor,
         foregroundColor: colors.surfaceColor,
