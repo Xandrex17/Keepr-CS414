@@ -70,6 +70,7 @@ class WalletSelectorState extends State<WalletSelector> {
       onClose: () => setState(() => _open = false),
       alignmentOffset: const Offset(0, 8), // small gap below the trigger
       style: MenuStyle(
+        alignment: AlignmentDirectional.bottomEnd,
         backgroundColor: WidgetStatePropertyAll(context.appColors.surfaceColor),
         surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
         padding: const WidgetStatePropertyAll(EdgeInsets.all(6)),

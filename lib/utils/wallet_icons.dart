@@ -11,6 +11,7 @@ class WalletIconOption {
 // To add an icon later, add one line here.
 const walletIconOptions = [
   WalletIconOption('wallet', 'Wallet', Icons.account_balance_wallet_outlined),
+  WalletIconOption('card', 'Card', Icons.credit_card_outlined),
   WalletIconOption('heart', 'Heart', Icons.favorite_border),
   WalletIconOption('calendar', 'Calendar', Icons.calendar_month_outlined),
   WalletIconOption('location', 'Location', Icons.location_on_outlined),
