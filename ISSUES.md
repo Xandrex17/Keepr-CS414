@@ -19,12 +19,12 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
   1. Ensure directories `backend/data/` and `backend/artifacts/charts/` exist.
   2. Create `backend/requirements.txt` with: `fastapi`, `uvicorn`, `pandas`, `scikit-learn`, `joblib`, `requests`, `matplotlib`, `seaborn`.
   3. Update `.gitignore` at repo root to ignore `backend/.venv/`, `backend/__pycache__/`, and `*.pyc`.
-  4. Verify `backend/data/psa_fies_2023.csv` loads via `pd.read_csv("backend/data/psa_fies_2023.csv", skiprows=2, na_values=[".."])` (~123 data rows across 3 regions).
+  4. Verify `backend/data/psa_fies_2023.csv` loads via `pd.read_csv("backend/data/psa_fies_2023.csv", skiprows=2, encoding="cp1252", na_values=[".."])` (5,658 data rows across all 138 Philippine locations).
   5. Create venv (`python3 -m venv backend/.venv`), install `requirements.txt`, and push scaffold to `origin/main` to unblock Member 2.
-- **Expected Result:** Working Python venv, `backend/requirements.txt`, updated `.gitignore`, and verified `psa_fies_2023.csv`.
+- **Expected Result:** Working Python venv, `backend/requirements.txt`, updated `.gitignore`, and verified nationwide `psa_fies_2023.csv`.
 - **Acceptance Criteria:**
   - [ ] `backend/requirements.txt` contains all 8 packages and installs cleanly.
-  - [ ] `backend/data/psa_fies_2023.csv` parses cleanly with `skiprows=2, na_values=[".."]`.
+  - [ ] `backend/data/psa_fies_2023.csv` parses cleanly with `skiprows=2, encoding="cp1252", na_values=[".."]` (138 unique locations, 5,658 rows).
   - [ ] `.gitignore` excludes `backend/.venv/`, `backend/__pycache__/`, and `*.pyc`.
 
 ---
@@ -34,15 +34,15 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
 - **References:** `Context.md` (§5.A, §5.B) · `PRD.md` (FR-DS-1, FR-DS-2)
 - **Goal:** Clean `backend/data/psa_fies_2023.csv` into structured regional/decile benchmark tables ready for both EDA charts and `/api/ds/*` endpoints.
 - **Step-by-Step Guide:**
-  1. Create `backend/ds_pipeline.py` loading `psa_fies_2023.csv` with `skiprows=2, na_values=[".."]`.
-  2. Normalize region names (`PHILIPPINES`, `REGION IVA - CALABARZON`, `BATANGAS`) and strip extra whitespace from `Major Expenditure Group`.
+  1. Create `backend/ds_pipeline.py` loading `psa_fies_2023.csv` with `skiprows=2, encoding="cp1252", na_values=[".."]`.
+  2. Normalize location names across all **138** entities (`PHILIPPINES`, all 17 regions, provinces & HUCs; case-insensitive lookup with `BATANGAS`, `REGION IVA - CALABARZON`, `NATIONAL CAPITAL REGION`, and `PHILIPPINES` verified) and strip extra whitespace from `Major Expenditure Group`.
   3. Separate `"Total Family Expenditure (in millions)"` rows into a totals table; keep the 40 category rows as percentage shares (`0–100%`) and add helper math to compute implied peso expenditure in millions (`total_millions * (share_pct / 100.0)`) and user budget shares (`category_spend / total_expense * 100`).
   4. Flag top-level expenditure groups vs. `".."` subcategories (and `"Fish and Other Seafood"`) so totals sum to `~100%` without double-counting, and coalesce the split `"..Ready Made Food..."` rows.
   5. Define a clean mapping dictionary linking Keepr/AI expense categories (`Food`, `Utilities & Housing`, `Transport`, `Communication`, `Health`, `Education`, `Shopping & Clothing`, `Entertainment`, `Personal Care`, `Others`) to PSA FIES major expenditure groups.
-- **Expected Result:** Reusable `load_psa_fies()` and `get_region_benchmarks(region, decile)` functions in `backend/ds_pipeline.py`.
+- **Expected Result:** Reusable `load_psa_fies()`, `list_locations()`, and `get_region_benchmarks(region, decile)` functions in `backend/ds_pipeline.py`.
 - **Acceptance Criteria:**
-  - [ ] All 3 regions (`PHILIPPINES`, `REGION IVA - CALABARZON`, `BATANGAS`) and all 11 income columns (`All Income Groups` + `1st`–`10th Decile`) parse without errors.
-  - [ ] Top-level major expenditure group shares sum to `~100%` per region/decile (no subcategory double-counting).
+  - [ ] All 138 Philippine locations (including `City of Las Piñas` and `City of Parañaque` with `cp1252` encoding) and all 11 income columns (`All Income Groups` + `1st`–`10th Decile`) parse without errors.
+  - [ ] Top-level major expenditure group shares sum to `~100%` per location/decile (no subcategory double-counting).
   - [ ] `".."` missing markers are converted to `NaN` / handled safely.
   - [ ] Keepr-to-PSA category mapping covers all AI output categories.
 
@@ -71,7 +71,7 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
 - **Goal:** Generate 4 clean, report-ready PNG charts directly from `backend/ds_pipeline.py` for the Data Science final report and presentation.
 - **Step-by-Step Guide:**
   Using `matplotlib` (`matplotlib.use("Agg")`) and `seaborn` (`dpi=150`, `bbox_inches="tight"`), export:
-  1. `01_regional_budget_comparison.png` — Grouped horizontal bar chart comparing top major expenditure shares (`%`) across `PHILIPPINES`, `REGION IVA - CALABARZON`, and `BATANGAS`.
+  1. `01_regional_budget_comparison.png` — Grouped horizontal bar chart comparing top major expenditure shares (`%`) across `PHILIPPINES`, `NATIONAL CAPITAL REGION`, `REGION IVA - CALABARZON`, and `BATANGAS` (plus nationwide provincial highlights).
   2. `02_engels_law_decile_curve.png` — Line/area chart of expenditure shares across `1st Decile` → `10th Decile` (highlighting Food share declining while Housing, Transport, Health, and Financial Services increase).
   3. `03_food_subcategory_breakdown.png` — Stacked bar chart comparing `Food Consumed at Home` vs. `Food Regularly Consumed Outside the Home` and key staples (`Bread and Cereals`, `Meat`, `Fish and Other Seafood`).
   4. `04_ph_cpi_inflation_erosion.png` — Multi-year World Bank PH annual CPI `%` trend paired with estimated annual purchasing power erosion on a typical Batangas/CALABARZON household budget.
@@ -83,20 +83,21 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
 
 ---
 
-### Issue #5: `[DS] Implement /api/ds/* FastAPI router (benchmarks, macro-benchmarks, insights, analyze-live)`
+### Issue #5: `[DS] Implement /api/ds/* FastAPI router (locations, benchmarks, macro-benchmarks, insights, analyze-live)`
 - **Labels:** `track:data-science`, `enhancement`
 - **References:** `Context.md` (§5.D) · `PRD.md` (FR-DS-5, §5 API Contracts)
-- **Goal:** Expose all 4 reusable Data Science endpoints via `backend/ds_routes.py` (`APIRouter(prefix="/api/ds")`) for Keepr and Swagger `/docs`.
+- **Goal:** Expose all 5 reusable Data Science endpoints via `backend/ds_routes.py` (`APIRouter(prefix="/api/ds")`) for Keepr and Swagger `/docs`.
 - **Step-by-Step Guide:**
-  1. `GET /api/ds/benchmarks?region=BATANGAS&decile=All+Income+Groups` — Returns PSA FIES 2023 total expenditure (millions) and major expenditure group `%` shares.
-  2. `GET /api/ds/macro-benchmarks` — Returns live/cached World Bank PH CPI `%`, `cpi_year`, history, and `is_cached_fallback`.
-  3. `GET /api/ds/insights?region=BATANGAS&decile=All+Income+Groups` — Returns aggregated PSA FIES insights (top categories, 1st vs. 10th decile Food share shift, CPI erosion benchmark).
-  4. `POST /api/ds/analyze-live` — Accepts `{ "region", "decile", "transactions": [...] }` (amounts in PHP pesos), extracts `[Category]` tags (or maps uncategorized), computes user budget shares (`category_spend / total_expense * 100`), compares each against PSA FIES 2023 benchmarks (`variance_pct`), and attaches live World Bank CPI erosion. If `transactions` is empty, return PSA dataset insights with `"source": "dataset_fallback"`.
+  1. `GET /api/ds/locations` — Returns all 138 available PSA FIES 2023 locations (`PHILIPPINES`, regions, provinces, HUCs).
+  2. `GET /api/ds/benchmarks?region=BATANGAS&decile=All+Income+Groups` — Returns PSA FIES 2023 total expenditure (millions) and major expenditure group `%` shares for any of the 138 locations.
+  3. `GET /api/ds/macro-benchmarks` — Returns live/cached World Bank PH CPI `%`, `cpi_year`, history, and `is_cached_fallback`.
+  4. `GET /api/ds/insights?region=BATANGAS&decile=All+Income+Groups` — Returns aggregated PSA FIES insights (top categories, 1st vs. 10th decile Food share shift, CPI erosion benchmark).
+  5. `POST /api/ds/analyze-live` — Accepts `{ "region", "decile", "transactions": [...] }` (amounts in PHP pesos), extracts `[Category]` tags (or maps uncategorized), computes user budget shares (`category_spend / total_expense * 100`), compares each against PSA FIES 2023 benchmarks (`variance_pct`), and attaches live World Bank CPI erosion. If `transactions` is empty, return PSA dataset insights with `"source": "dataset_fallback"`.
 - **Expected Result:** `backend/ds_routes.py` ready to mount into `backend/main.py` via `app.include_router(ds_router)`.
 - **Acceptance Criteria:**
-  - [ ] All 4 `/api/ds/*` endpoints return `200 OK` with schemas matching `PRD.md` §5.
+  - [ ] All 5 `/api/ds/*` endpoints return `200 OK` with schemas matching `PRD.md` §5.
   - [ ] `POST /api/ds/analyze-live` handles empty transaction lists and untagged names without 500 errors.
-  - [ ] `region` and `decile` query/body params default safely to `BATANGAS` and `All Income Groups`.
+  - [ ] `region` and `decile` query/body params work for any of the 138 locations and default safely to `BATANGAS` and `All Income Groups`.
 
 ---
 

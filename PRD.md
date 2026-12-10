@@ -18,7 +18,7 @@
 This PRD defines the requirements for our **4th-year team** to extend Keepr within a **1-day sprint** to satisfy two **4th-year final course projects** through **one unified Python FastAPI backend** (`backend/`), with **no Kaggle datasets**:
 
 1. **Data Science Deliverable (Official Philippine Household Benchmarking):**
-   - Clean and analyze the official **PSA OpenSTAT 2023 Family Income and Expenditure Survey (FIES Table 7)** (`backend/data/psa_fies_2023.csv`) covering `PHILIPPINES`, `REGION IVA - CALABARZON`, and `BATANGAS` across 41 expenditure groups and 11 income decile indicators.
+   - Clean and analyze the official **PSA OpenSTAT 2023 Family Income and Expenditure Survey (FIES Table 7)** (`backend/data/psa_fies_2023.csv`) covering **all 138 Philippine locations** (`PHILIPPINES`, all 17 regions including `NATIONAL CAPITAL REGION` and `REGION IVA - CALABARZON`, plus all provinces & HUCs including `BATANGAS`) across 41 expenditure groups and 11 income decile indicators (5,658 data rows).
    - Enrich household expenditure analysis with live **World Bank Open Data API** Philippine annual CPI inflation (`%`) with cached offline fallback.
    - Export 4 publication-ready EDA visualizations and expose reusable benchmarking endpoints (`/api/ds/*`) consumed by Keepr.
 2. **AI Deliverable (Model, Localization, Integration & Evaluation Findings):**
@@ -80,11 +80,11 @@ flowchart LR
 
 | ID | Requirement | Details |
 | :--- | :--- | :--- |
-| **FR-DS-1** | **PSA FIES 2023 Ingestion & Cleaning** | Load `backend/data/psa_fies_2023.csv` using `pd.read_csv(..., skiprows=2, na_values=[".."])` (skipping PSA's 2 header title lines). Cover all 3 entities (`PHILIPPINES`, `REGION IVA - CALABARZON`, `BATANGAS`), 41 Major Expenditure Groups, and 11 Indicators (`All Income Groups` + `1st`–`10th Decile`). Separate `"Total Family Expenditure (in millions)"` from category rows and flag `".."` subcategories (plus `"Fish and Other Seafood"`) to prevent double-counting. |
+| **FR-DS-1** | **PSA FIES 2023 Ingestion & Cleaning** | Load `backend/data/psa_fies_2023.csv` using `pd.read_csv(..., skiprows=2, encoding="cp1252", na_values=[".."])` (skipping PSA's 2 header title lines and handling `ñ` in `Las Piñas`/`Parañaque`). Cover all **138** Philippine locations (`PHILIPPINES`, 17 regions, provinces & HUCs), 41 Major Expenditure Groups, and 11 Indicators (`All Income Groups` + `1st`–`10th Decile`; 5,658 data rows). Separate `"Total Family Expenditure (in millions)"` from category rows and flag `".."` subcategories (plus `"Fish and Other Seafood"`) to prevent double-counting. |
 | **FR-DS-2** | **Percentage Budget-Share Benchmarking** | Use PSA FIES category percentage shares (`0–100%`) directly for benchmarking (and compute `category_value / total_family_expenditure * 100` for any peso-valued totals, plus implied pesos in millions via `total_millions * (share_pct / 100.0)`). Map Keepr/AI expense categories cleanly to PSA major expenditure groups. |
 | **FR-DS-3** | **Live World Bank CPI API & Caching** | Fetch Philippine annual CPI inflation (`%`) from `https://api.worldbank.org/v2/country/PHL/indicator/FP.CPI.TOTL.ZG?format=json&per_page=10` (3–5s timeout). Scan `response[1]` for the **most recent non-null** `value` and retain the multi-year series. Cache in memory with a realistic hardcoded offline fallback (`3.2%`, `2024`). |
 | **FR-DS-4** | **Exported EDA Visuals** | `backend/ds_pipeline.py` exports 4 PNG charts (`dpi=150`, non-interactive `Agg` backend) to `backend/artifacts/charts/`: (1) Philippines vs. CALABARZON vs. Batangas Budget Shares, (2) Engel's Law 1st–10th Decile Spending Shift, (3) Food at Home vs. Food Outside & Staples Breakdown, and (4) PH Annual CPI Trend & Purchasing Power Erosion. |
-| **FR-DS-5** | **DS REST Endpoints** | Expose via `backend/ds_routes.py`: `GET /api/ds/benchmarks`, `GET /api/ds/macro-benchmarks`, `GET /api/ds/insights`, and `POST /api/ds/analyze-live` (computes user category `%` shares from Keepr transactions, compares against PSA FIES 2023 benchmarks for `BATANGAS`/`REGION IVA - CALABARZON`/`PHILIPPINES`, and merges live World Bank CPI erosion). |
+| **FR-DS-5** | **DS REST Endpoints** | Expose via `backend/ds_routes.py`: `GET /api/ds/locations`, `GET /api/ds/benchmarks`, `GET /api/ds/macro-benchmarks`, `GET /api/ds/insights`, and `POST /api/ds/analyze-live` (computes user category `%` shares from Keepr transactions, compares against PSA FIES 2023 benchmarks for any of the 138 Philippine locations — defaulting to `BATANGAS` — and merges live World Bank CPI erosion). |
 
 ---
 
@@ -195,7 +195,7 @@ flowchart LR
 
 ## 7. Acceptance Criteria
 
-- [ ] `backend/ds_pipeline.py` parses `backend/data/psa_fies_2023.csv` (`skiprows=2`, `na_values=[".."]`) cleanly and exports all 4 EDA PNG charts to `backend/artifacts/charts/`.
+- [ ] `backend/ds_pipeline.py` parses `backend/data/psa_fies_2023.csv` (`skiprows=2`, `encoding="cp1252"`, `na_values=[".."]`) across all 138 Philippine locations cleanly and exports all 4 EDA PNG charts to `backend/artifacts/charts/`.
 - [ ] `backend/train_models.py` trains on the Hugging Face CSV + training-only PH merchant examples, exports `keepr_ai_bundle.joblib`, `metrics.json`, and `05_confusion_matrix.png` with zero test-set leakage.
 - [ ] All `/api/ds/*` and `/api/ai/predict` endpoints return valid `200 OK` JSON in Swagger UI (`/docs`) and survive offline disconnects via cached World Bank CPI fallback.
 - [ ] Adding an expense in Keepr displays a Smart Tag suggestion chip and flags extreme amounts with a non-blocking warning banner; adding an income skips both.
