@@ -23,9 +23,9 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
   5. Create venv (`python3 -m venv backend/.venv`), install `requirements.txt`, and push scaffold to `origin/main` to unblock Member 2.
 - **Expected Result:** Working Python venv, `backend/requirements.txt`, updated `.gitignore`, and verified nationwide `psa_fies_2023.csv`.
 - **Acceptance Criteria:**
-  - [ ] `backend/requirements.txt` contains all 8 packages and installs cleanly.
-  - [ ] `backend/data/psa_fies_2023.csv` parses cleanly with `skiprows=2, encoding="cp1252", na_values=[".."]` (138 unique locations, 5,658 rows).
-  - [ ] `.gitignore` excludes `backend/.venv/`, `backend/__pycache__/`, and `*.pyc`.
+  - [x] `backend/requirements.txt` contains all 8 packages and installs cleanly.
+  - [x] `backend/data/psa_fies_2023.csv` parses cleanly with `skiprows=2, encoding="cp1252", na_values=[".."]` (138 unique locations, 5,658 rows).
+  - [x] `.gitignore` excludes `backend/.venv/`, `backend/__pycache__/`, and `*.pyc`.
 
 ---
 
