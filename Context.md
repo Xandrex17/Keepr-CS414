@@ -1,10 +1,10 @@
 # Project Context: Keepr — Data Science & AI Integration
 
 ## 1. Overview & Timeline
-- **Goal:** As **4th-year students**, extend **Keepr** (an existing Flutter personal and group expense-tracking app originally built by 3rd-year students for their App Dev / Mobile Computing course) to fulfill two **4th-year final course deliverables** within a **1-day sprint**:
-  1. **Data Science Final Project:** Exploratory data analysis (Data Science Explorer format) backed by a real Kaggle dataset, live public macroeconomic APIs, and a reusable REST API integrated into Keepr.
-  2. **AI Final Project:** Automated expense categorization (and optional spending anomaly detection) trained on real transaction descriptions, integrated into Keepr's transaction workflow, with documented model evaluation findings.
-- **Core Strategy:** Build **one unified Python FastAPI backend** (`backend/`) that serves both the Data Science analytics endpoints and the AI inference endpoint over HTTP, keeping Keepr's Flutter frontend lightweight and offline-resilient.
+- **Goal:** As **4th-year students**, extend **Keepr** (an existing Flutter personal and group expense-tracking app originally built by 3rd-year students for their App Dev / Mobile Computing CS-312 course) to fulfill two **4th-year final course deliverables** within a **1-day sprint**:
+  1. **Data Science Final Project (ASEAN Data Science Explorers / Official PH Data Format):** Exploratory data analysis backed by the official **PSA OpenSTAT 2023 Family Income and Expenditure Survey (FIES Table 7)** dataset, enriched with the live **World Bank Philippine CPI Inflation API**, and exposed through a reusable REST API integrated into Keepr.
+  2. **AI Final Project:** Automated expense categorization and category-aware spending anomaly detection trained on the **Hugging Face synthetic bank transaction dataset** supplemented with ~50 local Philippine merchant examples, integrated into Keepr's transaction workflow, with documented leak-free evaluation findings.
+- **Core Strategy:** Build **one unified Python FastAPI backend** (`backend/`) that serves both the Data Science benchmarking endpoints (`/api/ds/*`) and the AI inference endpoint (`/api/ai/*`) over HTTP, keeping Keepr's Flutter frontend lightweight and offline-resilient. **No Kaggle datasets are used.**
 
 ---
 
@@ -14,7 +14,7 @@
 - **Important Model Details:**
   - `Tx.amount` is stored as an **`int` in centavos** (e.g., `32000` = `₱320.00`), not `double`. **Always convert `tx.amount / 100.0` to pesos before sending to FastAPI.**
   - `Tx` stores `walletId` (not `wallet_type`) and `type` (`TxType.expense` / `TxType.income`). Resolve `'group'` vs `'solo'` by looking up `wallet.isGroup` from `KeeprState.wallets`.
-  - `TransactionForm` currently enforces `LengthLimitingTextInputFormatter(30)` on `name`, and `ExpenseRow` does not wrap the left title `Column` in `Expanded`.
+  - `TransactionForm` (`lib/widgets/transaction_form.dart`) currently enforces `LengthLimitingTextInputFormatter(30)` on `name`, and `ExpenseRow` (`lib/widgets/expense_row.dart`) does not wrap the left title `Column` in `Expanded`.
 - **Core Features Already Implemented:**
   - Create/edit/delete/reset **Solo** and **Group** wallets (group wallets require 2+ members and display per-member balances).
   - Record **Income** and **Expenses** in Philippine pesos (`₱`) with `name`, `amount`, and optional `date`/`time`.
@@ -24,7 +24,7 @@
 ---
 
 ## 3. Engineering Guardrails (1-Day Deadline)
-1. **Isolate Python from Flutter:** Place all datasets, training scripts, notebooks, and FastAPI files inside a top-level `backend/` folder so Dart builds and tests do not scan Python environments. Add `backend/.venv/`, `backend/__pycache__/`, and `*.pyc` to `.gitignore`.
+1. **Isolate Python from Flutter:** Place all datasets, training scripts, and FastAPI files inside a top-level `backend/` folder so Dart builds and tests do not scan Python environments. Add `backend/.venv/`, `backend/__pycache__/`, and `*.pyc` to `.gitignore`.
 2. **Preserve Existing SQLite Schemas:** Avoid altering existing SQLite table columns or database migrations so wallet resets, DAO queries, and undo-delete behavior remain intact.
    - *Category Persistence Workaround:* When saving an AI-predicted category into SQLite, prepend a concise bracketed tag to the existing `name` string (e.g., `[Food] Jollibee`) and strip any existing `[...]` prefix on edit so tags do not duplicate.
    - *UI Guardrails for Tagged Names:* Increase `LengthLimitingTextInputFormatter(30)` in `lib/widgets/transaction_form.dart` to `60` so tagged names are not truncated, and wrap the left `Column` in `lib/widgets/expense_row.dart` with `Expanded` + `TextOverflow.ellipsis` to prevent horizontal overflow.
@@ -33,7 +33,7 @@
    - Android Emulator base URL: `http://10.0.2.2:8000`
    - iOS Simulator / Desktop base URL: `http://127.0.0.1:8000`
    - Physical device over hotspot/LAN: `http://<HOST_LAN_IP>:8000`
-   - **Android:** Add `<uses-permission android:name="android.permission.INTERNET"/>` to `android/app/src/main/AndroidManifest.xml` (currently only in `debug/`) and enable cleartext HTTP (`android:usesCleartextTraffic="true"`).
+   - **Android:** Add `<uses-permission android:name="android.permission.INTERNET"/>` and `android:usesCleartextTraffic="true"` to `android/app/src/main/AndroidManifest.xml`.
    - **iOS:** Add `NSAppTransportSecurity` → `NSAllowsArbitraryLoads` (`true`) in `ios/Runner/Info.plist` for local HTTP testing.
    - **macOS Desktop (if used):** Add `com.apple.security.network.client` (`true`) to `macos/Runner/DebugProfile.entitlements`.
    - **FastAPI:** Enable `CORSMiddleware` in `backend/main.py` so Flutter Web or local tooling requests are not blocked.
@@ -44,64 +44,81 @@
 ```text
 <keepr-repo-root>/
 ├── Context.md
-├── pubspec.yaml                  # Add `http` package
+├── PRD.md
+├── ISSUES.md
+├── pubspec.yaml                              # Add `http` package
 ├── lib/
 │   ├── services/
 │   │   └── keepr_intelligence_service.dart   # HTTP client for DS & AI endpoints
-│   └── ...                       # Existing screens/widgets (Home, Add Transaction)
+│   └── ...                                   # Existing screens/widgets (Home, Add Transaction)
 └── backend/
-    ├── requirements.txt          # fastapi, uvicorn, pandas, scikit-learn, joblib, requests, matplotlib, seaborn
+    ├── requirements.txt                      # fastapi, uvicorn, pandas, scikit-learn, joblib, requests, matplotlib, seaborn
     ├── data/
-    │   └── Daily Household Transactions.csv  # Kaggle dataset
-    ├── train_models.py           # Cleans data, trains & serializes AI pipeline, exports EDA charts & metrics
-    ├── main.py                   # Unified FastAPI server (/api/ds/* and /api/ai/*)
+    │   ├── psa_fies_2023.csv                 # Already downloaded: PSA OpenSTAT 2023 FIES Table 7
+    │   └── transactions-synthetic.csv        # Downloaded from Hugging Face during training/setup
+    ├── macro.py                              # Live World Bank PH CPI fetcher with cached offline fallback
+    ├── ds_pipeline.py                        # Cleans PSA FIES 2023, computes budget shares & exports 4 EDA charts
+    ├── ds_routes.py                          # FastAPI APIRouter for /api/ds/*
+    ├── train_models.py                       # Trains & evaluates AI pipeline + anomaly fences, exports artifacts
+    ├── main.py                               # Unified FastAPI server (/health, /api/ds/*, /api/ai/*)
     └── artifacts/
-        ├── keepr_ai_bundle.joblib
-        ├── metrics.json          # Exported classification report, ablation & latency findings
-        └── charts/               # Exported PNG charts for Data Science Explorer report
+        ├── keepr_ai_bundle.joblib            # Serialized TF-IDF + LogisticRegression + per-category IQR fences
+        ├── metrics.json                      # Classification report, ablation study, PH domain shift & latency
+        └── charts/                           # Exported PNG charts for Data Science & AI reports
 ```
 
 ---
 
-## 5. Track 1: Data Science Plan (Data Science Explorer)
+## 5. Track 1: Data Science Plan (PSA FIES 2023 + World Bank CPI)
 
-### A. Data Sources
-- **Primary Dataset:** Kaggle **Daily Transactions Dataset** (`prasad22/daily-transactions-dataset` — `Daily Household Transactions.csv`, ~2,461 rows).
-  - Columns: `Date`, `Mode`, `Category`, `Subcategory`, `Note`, `Amount`, `Income/Expense`, `Currency`.
-  - Schema Mapping: `Note` → transaction `name`, `Mode` → wallet mode (`Cash`, `Credit Card`, `Bank`), `Amount` → numeric value, `Date` → timestamp.
-- **Public Live APIs (with Cached Fallback):**
-  - **Frankfurter API** (`https://api.frankfurter.dev/v1/latest?base=INR&symbols=PHP,USD`): Converts native dataset amounts (`INR`) to Philippine pesos (`₱`) using live exchange rates.
-  - **World Bank Open Data API** (`https://api.worldbank.org/v2/country/PHL/indicator/FP.CPI.TOTL.ZG?format=json`): Retrieves Philippine annual CPI inflation (%) to evaluate real purchasing power erosion against nominal `₱` spend. *Parser note:* Scan the response array for the **most recent non-null** `value` (current/latest year entries are often `null`), and cache both API responses with realistic hardcoded fallbacks so demos never break offline.
+### A. Data Sources (No Kaggle)
+- **Primary Dataset (Already Downloaded):** `backend/data/psa_fies_2023.csv` — **PSA OpenSTAT 2023 Family Income and Expenditure Survey (Table 7)**.
+  - **Geographic Scope (3 entities):** `"PHILIPPINES"`, `"REGION IVA - CALABARZON"`, and `"BATANGAS"`.
+  - **Row & Column Structure (126 lines total):**
+    - Contains **2 header/title lines** above the column header → parse with `pd.read_csv("backend/data/psa_fies_2023.csv", skiprows=2, na_values=[".."])`.
+    - **11 Indicator Columns:** `All Income Groups`, `1st Decile` through `10th Decile`.
+    - **41 Major Expenditure Group Rows per region:**
+      - Row 1 (`"Total Family Expenditure (in millions)"`) reports aggregate expenditure in **millions of pesos** (e.g., `₱7,091,080.55M` PH, `₱1,335,720.46M` CALABARZON, `₱227,519.31M` Batangas).
+      - The remaining 40 rows report **percentage budget shares (`0–100%`)** of total family expenditure. Top-level expenditure groups sum to `~100%`; rows prefixed with `".."` (plus `"Fish and Other Seafood"`) are subcategories. Missing values are encoded as `".."`.
+      - *Benchmarking Math:* Compare a user's Keepr category share (`user_category_spend / user_total_expense * 100`) directly against the PSA FIES percentage share (and compute implied peso expenditure in millions via `total_expenditure_millions * (share_pct / 100.0)` when plotting peso-value comparisons; if any raw peso-valued indicator is encountered, normalize via `category_value / total_family_expenditure * 100`).
+- **Live Public Inflation API (with Cached Fallback):**
+  - **World Bank Open Data API:** `https://api.worldbank.org/v2/country/PHL/indicator/FP.CPI.TOTL.ZG?format=json&per_page=10`
+  - Retrieves Philippine annual CPI inflation (`%`) to measure real purchasing power erosion against nominal `₱` spending.
+  - *Parser note:* Scan `response[1]` for the **most recent non-null** `value` (latest year entries are often `null`) and retain a multi-year series + realistic hardcoded fallback (e.g., `3.2%`, year `2024`) so offline demos never break.
 
-### B. Cleaning & Feature Engineering (`backend/train_models.py`)
-1. **Filter Transaction Types:** Separate `Expense` and `Income`; exclude internal `Transfer-Out` rows so transfers do not inflate spending metrics.
-2. **Handle Missing Values (No AI Data Leakage):** Impute `"Unspecified"` for missing `Subcategory` values. For **EDA and REST display only**, fall back to `Category` when `Note` is null (`display_note`). **Never** use `Category`-imputed notes for AI model training—filter strictly to rows with original non-null `Note` before splitting/training.
-3. **Currency Normalization:** Convert `Amount` into `PHP` (`₱`) using the live/cached Frankfurter rate.
-4. **Temporal Features:** Parse mixed date strings with `pd.to_datetime(df['Date'], dayfirst=True, format='mixed')` to compute `day_of_week`, `month`, and `is_payday_window` (dates around the 15th and 30th/31st). *(Omit `hour_of_day` from primary charts since many rows lack time components and default to `00:00`.)*
-5. **Consolidate Rare Categories:** Group expense categories with very few records (<15 rows) into `"Others"` for cleaner visualizations and balanced modeling.
+### B. Cleaning & Feature Engineering (`backend/ds_pipeline.py`)
+1. **Parse PSA OpenSTAT Format:** Load with `skiprows=2` and `na_values=[".."]`; normalize whitespace and region labels (`PHILIPPINES`, `REGION IVA - CALABARZON`, `BATANGAS`).
+2. **Separate Totals, Major Groups, and Subcategories:**
+   - Extract `"Total Family Expenditure (in millions)"` per region and decile into a totals lookup.
+   - Flag top-level major expenditure groups vs. `".."` subcategories (and `"Fish and Other Seafood"`) so pie/bar totals never double-count subcategories.
+   - Merge PSA's split `"..Ready Made Food and Other Food Not Elsewhere Classified"` / `"..Ready Made Food and Other Food nec"` rows cleanly.
+3. **Budget-Share Benchmarking Table:** Produce a clean mapping from Keepr/AI expense categories (`Food`, `Utilities & Housing`, `Transport`, `Communication`, `Health`, `Education`, `Shopping & Clothing`, `Entertainment`, `Personal Care`, `Others`) to PSA FIES 2023 major expenditure groups for `PHILIPPINES`, `REGION IVA - CALABARZON`, and `BATANGAS` across all 11 income indicators.
+4. **Inflation Erosion Metric:** Compute real purchasing power erosion (`nominal_php * (cpi_pct / 100.0)`) and real-value equivalent (`nominal_php / (1 + cpi_pct / 100.0)`) using the live/cached World Bank PH CPI rate.
 
-### C. Exploratory Data Analysis Visuals (for Video & Report)
-1. **Category Concentration (Pareto Chart):** Top expense categories driving total `₱` outflow.
-2. **Payday & Day-of-Week Trends (Line/Bar Chart):** Median spend and transaction volume across pay-cycle windows vs. mid-month days.
-3. **Payment Mode / Wallet Distribution (Box Plot):** Spending spread across cash vs. bank/card modes (analogous to solo vs. group wallets).
-4. **Monthly Cashflow vs. CPI Inflation Erosion:** Net monthly balance (`Income - Expense`) alongside inflation-adjusted purchasing power impact.
+### C. Exploratory Data Analysis Visuals (Exported to `backend/artifacts/charts/`)
+1. **`01_regional_budget_comparison.png` — Philippines vs. CALABARZON vs. Batangas Budget Shares:** Grouped horizontal bar chart comparing top major expenditure shares (`Food`, `Housing & Utilities`, `Transport`, `Health`, `Education`, `Communication`) across national, regional, and provincial levels.
+2. **`02_engels_law_decile_curve.png` — Income Decile Spending Shift (1st to 10th Decile):** Line/area chart demonstrating Engel's Law across `1st Decile` to `10th Decile` in Batangas/CALABARZON/PH (e.g., Food share dropping from `57.6%` → `26.7%` nationally while Housing, Transport, Health, and Financial Services rise).
+3. **`03_food_subcategory_breakdown.png` — Food at Home vs. Food Outside the Home & Staples:** Stacked bar chart comparing `Food Consumed at Home` vs. `Food Regularly Consumed Outside the Home` and key food staples (`Bread and Cereals`, `Meat`, `Fish and Other Seafood`) across regions/deciles.
+4. **`04_ph_cpi_inflation_erosion.png` — Philippine Annual CPI Trend & Purchasing Power Erosion:** Multi-year World Bank PH CPI `%` line chart paired with estimated annual purchasing power erosion on a typical Batangas/CALABARZON household budget.
 
 ### D. Reusable REST API Contract (`/api/ds/*`)
-- `GET /api/ds/transactions?category=&mode=&limit=50` — Returns cleaned, `₱`-normalized records.
-- `GET /api/ds/macro-benchmarks` — Returns live/cached `INR -> PHP` rate, `USD -> PHP` rate, and Philippine CPI inflation `%`.
-- `GET /api/ds/insights` — Returns aggregated EDA metrics (category totals, payday vs. regular spend averages, inflation erosion estimate).
-- `POST /api/ds/analyze-live` — Accepts Keepr's local SQLite transaction list (`[{ "name", "amount", "type", "timestamp", "wallet_type" }]`) and computes live summary stats merged with macro benchmarks so Keepr's UI updates dynamically when new entries are added during demos.
+- `GET /api/ds/benchmarks?region=BATANGAS&decile=All+Income+Groups` — Returns cleaned PSA FIES 2023 total expenditure (in millions) and major expenditure group percentage shares for the selected region and income decile.
+- `GET /api/ds/macro-benchmarks` — Returns live/cached Philippine annual CPI inflation `%`, `cpi_year`, multi-year CPI history, and `is_cached_fallback`.
+- `GET /api/ds/insights?region=BATANGAS&decile=All+Income+Groups` — Returns aggregated PSA FIES insights (top expenditure categories, Food vs. Housing vs. Transport shares, 1st vs. 10th decile gap, and CPI purchasing power erosion).
+- `POST /api/ds/analyze-live` — Accepts Keepr's local SQLite transaction list (`[{ "name", "amount", "type", "timestamp", "wallet_type" }]`) plus optional `region` (default `"BATANGAS"`) and `decile` (default `"All Income Groups"`), computes the user's actual category percentage shares (`category_spend / total_expense * 100`), compares them against PSA FIES 2023 benchmarks, and merges live World Bank CPI inflation erosion.
 
 ---
 
-## 6. Track 2: AI Plan (Model, Integration & Findings)
+## 6. Track 2: AI Plan (Hugging Face + PH Merchants, Evaluation & Inference)
 
-### A. Selected Algorithms
+### A. Training Data & Selected Algorithms (No Kaggle)
 1. **Primary — Automated Expense Categorization:**
-   - **Pipeline:** `FeatureUnion` combining `TfidfVectorizer(analyzer="word", ngram_range=(1, 2))` + `TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4))`, fed into `LogisticRegression(class_weight="balanced", max_iter=1000)` (produces calibrated probabilities directly via `predict_proba`).
-   - **Training Data & Leak-Free Evaluation:** Filter to `Expense` rows with **original non-null `Note`** → `Category` pairs and perform a stratified 80/20 train-test split first. Report all primary evaluation metrics on the untouched Kaggle 20% test split. To handle regional vocabulary shift in live demos, optionally append a small, documented set of Philippine merchant examples (`Jollibee`, `Angkas`, `GrabFood`, `GrabCar`, `Meralco`, `GCash`, `SM Supermarket`) to the **training set only** (never the Kaggle test split) and document behavior on a separate PH smoke-test list.
+   - **Base Dataset (Direct CSV from Hugging Face):** `https://huggingface.co/datasets/DoDataThings/us-bank-transaction-categories-v2/resolve/main/transactions-synthetic.csv` (downloaded/cached to `backend/data/transactions-synthetic.csv`).
+   - **Local Philippine Merchant Augmentation (~50 curated examples):** Supplement the **training split only** with ~50 realistic Philippine transaction descriptions mapped to the unified Keepr/PSA categories — e.g., `Jollibee`, `Angkas`, `GrabFood`, `GrabCar`, `Meralco`, `PLDT`, `GCash`, `SM Supermarket`, `Puregold`, `Jeepney pamasahe`, `LRT/MRT fare`, `7-Eleven`, `Mercury Drug`, `Globe load`, `Converge fiber`, `Shopee`, `Lazada`, `McDonald's`, `Mang Inasal`, `Water bill Maynilad`, etc.
+   - **Pipeline:** `FeatureUnion` combining `TfidfVectorizer(analyzer="word", ngram_range=(1, 2))` + `TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4))`, fed into `LogisticRegression(class_weight="balanced", max_iter=1000)` (provides calibrated probabilities via `predict_proba`).
+   - **Leak-Free Evaluation:** Perform a stratified 80/20 train-test split on the Hugging Face dataset *before* appending the ~50 Philippine merchant examples to `X_train`. Report primary classification metrics on the untouched 20% Hugging Face test split, and evaluate Philippine localization separately on a dedicated PH smoke-test set.
 2. **Secondary — Category-Aware Spending Anomaly Detection:**
-   - **Method:** Per-category **IQR upper fence (`Q3 + 1.5 * IQR`)** (or Modified Z-Score via MAD) fitted on normalized `₱` expense amounts, with a global fallback fence for `"Others"` or small categories. Fast, deterministic, interpretable, and well-suited for 1D skewed spending amounts without the variance/overhead of per-category `IsolationForest`.
+   - **Method:** Per-category **IQR upper fence (`Q3 + 1.5 * IQR`)** fitted on normalized PHP-scale expense amounts per category, with a global fallback fence for `"Others"` or small categories. Fast, deterministic, interpretable, and zero-tuning for a 1-day sprint.
 
 ### B. AI REST API Contract (`/api/ai/*`)
 - `POST /api/ai/predict`
@@ -116,25 +133,26 @@
 }
 ```
 
-### C. Required Evaluation Findings (Exported During Training)
-- **Classification Metrics:** Precision, Recall, and **Macro F1-Score** across consolidated categories on a stratified 80/20 train-test split.
-- **Confusion Matrix:** Highlight overlapping categories (e.g., transport vs. food delivery).
-- **Ablation Comparison:** Compare plain word-level TF-IDF against combined character + word n-grams on noisy/abbreviated user notes.
-- **Domain Shift & Latency Notes:** Document behavior on Philippine vs. Kaggle Indian merchant terms and measure API response latency (ms).
+### C. Required Evaluation Findings (Exported to `backend/artifacts/metrics.json`)
+- **Classification Metrics:** Precision, Recall, and **Macro F1-Score** across consolidated categories on the untouched stratified 80/20 Hugging Face test split.
+- **Confusion Matrix (`05_confusion_matrix.png`):** Highlight overlapping categories (e.g., food delivery vs. transport/groceries).
+- **Ablation Comparison:** Compare plain word-level TF-IDF against combined `word + char_wb` n-grams on the exact same 80/20 split.
+- **Domain Shift & Latency Notes:** Document before/after prediction quality on Philippine merchant terms (`Jollibee`, `Angkas`, `Meralco`, `Jeepney pamasahe`, etc.) and measure `/api/ai/predict` response latency (ms).
 
 ---
 
 ## 7. Flutter UI Integration Specification
 1. **Service Layer (`lib/services/keepr_intelligence_service.dart`):**
-   - `analyzeTransaction({required String name, required double amountPesos, required String walletType})` → calls `POST /api/ai/predict` (caller passes `cents / 100.0`).
-   - `fetchLiveInsights(List<Map<String, dynamic>> localTransactions)` → calls `POST /api/ds/analyze-live` (falling back to `GET /api/ds/insights` if local list is empty). Each map converts `tx.amount / 100.0` to pesos, maps `tx.type` to `'expense'`/`'income'`, formats `tx.createdAt.toIso8601String()`, and resolves `wallet_type` (`'group'`/`'solo'`) from `KeeprState.wallets`.
+   - `analyzeTransaction({required String name, required int amountCents, required String walletType})` → converts `amountCents / 100.0` to PHP pesos and calls `POST /api/ai/predict` (2–3s timeout).
+   - `fetchLiveInsights({required List<Tx> transactions, required List<Wallet> wallets, String region = 'BATANGAS', String decile = 'All Income Groups'})` → calls `POST /api/ds/analyze-live` (falling back to `GET /api/ds/insights` if local list is empty). Converts `tx.amount / 100.0`, maps `tx.type` to `'expense'`/`'income'`, formats `tx.createdAt.toIso8601String()`, and resolves `wallet_type` (`'group'`/`'solo'`) from `KeeprState.wallets`.
 2. **Add Transaction Modal (`lib/widgets/transaction_form.dart`):**
-   - Only trigger `analyzeTransaction` when `_type == TxType.expense` (skip for `TxType.income` so salaries/allowances are not misclassified or flagged as spending anomalies).
-   - Trigger via a **"Smart Tag"** button (preferred for a 1-day sprint to avoid noisy debounced requests on mobile keyboards) or a 500ms debounce after `name` is non-empty.
-   - Display a compact suggestion chip (`Suggested: Food (91%)`) that the user can accept or override.
+   - Only trigger `analyzeTransaction` when `_type == TxType.expense` (skip for `TxType.income`).
+   - Trigger via a **"Smart Tag"** button; display a compact suggestion chip (`Suggested: Food (91%)`) that prepends `[Category] ` (stripping any prior `[...]` prefix on edit/re-tag).
+   - Raise `LengthLimitingTextInputFormatter(30)` to `60`, and wrap `ExpenseRow`'s left `Column` in `Expanded` + `TextOverflow.ellipsis`.
    - If `is_anomaly == true`, render a non-blocking warning banner above the **Save** button.
-3. **Insights Entry Point (`lib/app_shell.dart` or `lib/widgets/home_card.dart`):**
-   - Add an **Insights** icon button in `AppShell`'s `AppBar` actions on the Home tab (recommended over crowding `HomeCard`'s fixed `1.8` aspect ratio) opening a modal bottom sheet that displays:
+3. **Insights Entry Point (`lib/app_shell.dart`):**
+   - Add an **Insights** icon button in `AppShell`'s `AppBar` actions on the Home tab opening a modal bottom sheet (`lib/widgets/insights_sheet.dart`) displaying:
      - Top spending category & total `₱` spend
-     - Payday vs. regular-day average comparison
-     - Live `PHP` exchange rate & annual CPI inflation impact
+     - User's category budget share vs. **PSA FIES 2023 benchmark** (Batangas / CALABARZON / Philippines)
+     - Live **World Bank PH CPI inflation `%`** & estimated purchasing power erosion
+     - Clean offline fallback UI with **Retry** when the backend is unreachable

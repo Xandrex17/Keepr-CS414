@@ -1,0 +1,126 @@
+"Table 7. Total Annual Family Expenditure by Major Expenditure Group by Per Capita Income Decile and by Region, Province, and HUC: 2023"
+
+"Region, Province, and HUC","Major Expenditure Group","All Income Groups","1st Decile","2nd Decile","3rd Decile","4th Decile","5th Decile","6th Decile","7th Decile","8th Decile","9th Decile","10th Decile"
+"PHILIPPINES","Total Family Expenditure (in millions)",7091080.55,351316.48,425112.47,473974.45,537512.99,594012.36,658241.17,731552.58,835115.83,984734.32,1499507.91
+"PHILIPPINES","Food and Non-Alcoholic Beverages",40.90,57.60,53.90,51.40,48.80,47.00,44.80,42.70,39.60,35.40,26.70
+"PHILIPPINES","..Food Consumed at Home",35.30,54.60,50.00,46.80,43.70,41.30,38.80,36.20,33.30,29.10,21.00
+"PHILIPPINES","..Bread and Cereals",10.40,23.30,18.80,16.00,14.00,12.30,10.90,9.70,8.40,6.90,4.50
+"PHILIPPINES","..Meat",6.70,6.20,7.10,7.50,7.70,7.90,7.80,7.60,7.20,6.40,4.60
+"PHILIPPINES","Fish and Other Seafood",5.50,8.10,7.70,7.30,6.80,6.40,6.10,5.70,5.20,4.50,3.20
+"PHILIPPINES","..Milk, Dairy Products, Egg",2.50,3.10,3.10,3.00,2.90,2.70,2.60,2.50,2.40,2.20,1.80
+"PHILIPPINES","..Oils and Fats",0.70,1.00,0.90,0.90,0.80,0.80,0.70,0.70,0.60,0.60,0.40
+"PHILIPPINES","..Fruit and Nuts",1.80,2.00,2.00,2.00,1.90,1.90,1.90,1.80,1.80,1.80,1.50
+"PHILIPPINES","..Vegetables",2.70,4.00,3.70,3.50,3.30,3.20,3.00,2.80,2.60,2.30,1.60
+"PHILIPPINES","..Sugar, Confectionery, and Desserts",0.80,1.40,1.20,1.10,1.00,0.90,0.90,0.80,0.70,0.70,0.50
+"PHILIPPINES","..Ready Made Food and Other Food Not Elsewhere Classified",1.70,2.00,2.10,2.10,2.00,2.00,1.90,1.80,1.70,1.50,1.20
+"PHILIPPINES","..Coffee and Coffee Substitute",0.90,1.40,1.30,1.20,1.10,1.10,1.00,0.90,0.80,0.70,0.40
+"PHILIPPINES","..Tea",0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.10,0.10,0.10
+"PHILIPPINES","..Cocoa Drink",0.20,0.20,0.20,0.20,0.20,0.20,0.20,0.20,0.20,0.10,0.10
+"PHILIPPINES","..Water",0.80,0.80,1.00,1.00,1.00,1.00,0.90,0.90,0.80,0.70,0.50
+"PHILIPPINES","..Softdrinks",0.50,0.60,0.60,0.60,0.60,0.60,0.50,0.50,0.40,0.40,0.30
+"PHILIPPINES","..Fruit and Vegetables Juices",0.30,0.30,0.30,0.30,0.30,0.30,0.30,0.30,0.30,0.30,0.30
+"PHILIPPINES","..Other Non-Alcoholic Beverages",0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+"PHILIPPINES","..Food Regularly Consumed Outside the Home",5.60,3.00,3.90,4.60,5.10,5.70,5.90,6.50,6.30,6.30,5.60
+"PHILIPPINES","..Service for Processing Primary Goods for Food and Non-alcoholic Beverages",0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+"PHILIPPINES","Alcoholic Beverages and Tobacco",1.40,1.80,1.90,1.80,1.90,1.80,1.70,1.60,1.40,1.10,0.70
+"PHILIPPINES","..Alcoholic Beverages",0.50,0.60,0.60,0.60,0.60,0.60,0.60,0.60,0.50,0.50,0.30
+"PHILIPPINES","..Tobacco",0.90,1.20,1.30,1.20,1.20,1.10,1.10,1.00,0.90,0.60,0.40
+"PHILIPPINES","Other Vegetable-Based Products",0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+"PHILIPPINES","Alcohol Production Services",0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+"PHILIPPINES","Clothing and Footwear",1.90,1.90,1.80,1.80,1.70,1.70,1.70,1.80,1.90,2.00,2.30
+"PHILIPPINES","Housing, Water, Electricity, Gas and Other Fuels",22.90,16.60,18.40,19.90,21.00,21.90,22.70,23.20,23.70,24.90,26.10
+"PHILIPPINES","Furnishings and Routine Household Maintenance",2.60,2.40,2.30,2.20,2.10,2.10,2.10,2.00,2.20,2.40,4.00
+"PHILIPPINES","Health",3.00,1.40,1.70,1.80,2.10,2.30,2.50,2.80,3.30,3.60,4.30
+"PHILIPPINES","Transport",6.80,5.40,5.80,6.20,6.40,6.40,6.60,6.80,7.00,7.20,7.50
+"PHILIPPINES","Information and Communication",3.40,1.70,2.20,2.50,2.90,3.20,3.50,3.70,3.90,4.00,3.70
+"PHILIPPINES","Recreation, Sport and Culture",0.80,0.80,0.70,0.70,0.60,0.60,0.60,0.70,0.70,0.80,1.30
+"PHILIPPINES","Education",3.30,2.70,2.80,2.70,2.80,2.70,2.90,3.00,3.40,3.70,4.20
+"PHILIPPINES","Hotels (Accommodation Services)",0.10,0.00,0.10,0.10,0.10,0.10,0.10,0.10,0.10,0.10,0.20
+"PHILIPPINES","Insurance and Financial Services",2.70,0.40,0.70,1.00,1.40,1.60,2.00,2.50,3.00,3.90,4.80
+"PHILIPPINES","Personal care, social protection and miscellaneous goods and services",3.70,4.40,4.20,4.10,4.00,3.90,3.80,3.70,3.60,3.50,3.20
+"PHILIPPINES","Durable Furniture and Equipment",2.10,0.70,1.00,1.10,1.30,1.50,1.50,1.80,2.00,2.40,3.70
+"PHILIPPINES","Special Family Occasion",2.30,1.90,2.00,2.10,2.20,2.20,2.30,2.30,2.30,2.50,2.60
+"PHILIPPINES","Other Expenditures",2.10,0.50,0.60,0.70,0.80,1.00,1.10,1.40,1.80,2.50,4.70
+"PHILIPPINES","..Ready Made Food and Other Food nec",..,..,..,..,..,..,..,..,..,..,..
+"REGION IVA - CALABARZON","Total Family Expenditure (in millions)",1335720.46,73698.57,86358.67,98014.68,105351.14,114984.02,124409.49,140880.94,152111.50,176134.34,263777.11
+"REGION IVA - CALABARZON","Food and Non-Alcoholic Beverages",39.00,55.00,50.20,47.50,45.80,43.90,42.20,39.90,36.80,33.00,26.00
+"REGION IVA - CALABARZON","..Food Consumed at Home",32.50,48.30,44.00,41.00,39.50,37.20,35.00,33.00,30.00,26.70,20.00
+"REGION IVA - CALABARZON","..Bread and Cereals",8.40,16.90,13.50,11.90,10.90,9.70,8.90,7.90,6.90,5.80,4.00
+"REGION IVA - CALABARZON","..Meat",7.20,8.70,8.90,8.60,8.60,8.30,8.10,7.70,6.90,6.20,4.50
+"REGION IVA - CALABARZON","Fish and Other Seafood",4.60,6.90,6.30,5.80,5.50,5.60,5.20,4.90,4.20,3.80,2.80
+"REGION IVA - CALABARZON","..Milk, Dairy Products, Egg",2.30,3.10,3.00,2.70,2.80,2.50,2.50,2.30,2.20,2.10,1.60
+"REGION IVA - CALABARZON","..Oils and Fats",0.70,1.00,0.90,0.80,0.80,0.80,0.70,0.60,0.60,0.60,0.50
+"REGION IVA - CALABARZON","..Fruit and Nuts",1.60,1.50,1.60,1.70,1.70,1.70,1.60,1.70,1.70,1.70,1.40
+"REGION IVA - CALABARZON","..Vegetables",2.50,3.40,3.10,3.00,2.90,2.90,2.70,2.50,2.40,2.10,1.60
+"REGION IVA - CALABARZON","..Sugar, Confectionery, and Desserts",0.70,1.10,1.00,0.90,0.80,0.80,0.70,0.70,0.70,0.60,0.50
+"REGION IVA - CALABARZON","..Ready Made Food and Other Food Not Elsewhere Classified",..,..,..,..,..,..,..,..,..,..,..
+"REGION IVA - CALABARZON","..Coffee and Coffee Substitute",0.90,1.50,1.40,1.20,1.10,1.00,0.90,0.90,0.70,0.60,0.40
+"REGION IVA - CALABARZON","..Tea",0.10,0.00,0.00,0.00,0.00,0.00,0.00,0.10,0.10,0.10,0.10
+"REGION IVA - CALABARZON","..Cocoa Drink",0.20,0.20,0.20,0.20,0.20,0.20,0.20,0.20,0.10,0.10,0.10
+"REGION IVA - CALABARZON","..Water",0.80,1.20,1.10,1.10,1.00,0.90,0.90,0.80,0.80,0.60,0.50
+"REGION IVA - CALABARZON","..Softdrinks",0.30,0.30,0.40,0.40,0.40,0.40,0.40,0.40,0.30,0.40,0.20
+"REGION IVA - CALABARZON","..Fruit and Vegetables Juices",0.30,0.20,0.20,0.30,0.30,0.30,0.30,0.30,0.20,0.30,0.30
+"REGION IVA - CALABARZON","..Other Non-Alcoholic Beverages",0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+"REGION IVA - CALABARZON","..Food Regularly Consumed Outside the Home",6.50,6.70,6.20,6.50,6.30,6.60,7.20,6.90,6.80,6.30,6.00
+"REGION IVA - CALABARZON","..Service for Processing Primary Goods for Food and Non-alcoholic Beverages",0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+"REGION IVA - CALABARZON","Alcoholic Beverages and Tobacco",1.40,2.00,1.80,2.10,2.00,2.00,1.70,1.50,1.20,1.10,0.60
+"REGION IVA - CALABARZON","..Alcoholic Beverages",0.40,0.40,0.40,0.50,0.40,0.50,0.50,0.40,0.40,0.40,0.30
+"REGION IVA - CALABARZON","..Tobacco",1.00,1.70,1.40,1.50,1.50,1.40,1.20,1.10,0.80,0.70,0.40
+"REGION IVA - CALABARZON","Other Vegetable-Based Products",0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+"REGION IVA - CALABARZON","Alcohol Production Services",0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+"REGION IVA - CALABARZON","Clothing and Footwear",1.90,1.40,1.40,1.50,1.50,1.60,1.60,1.80,1.80,2.20,2.50
+"REGION IVA - CALABARZON","Housing, Water, Electricity, Gas and Other Fuels",23.70,19.90,22.30,22.40,22.80,22.90,23.10,23.20,24.20,25.00,25.60
+"REGION IVA - CALABARZON","Furnishings and Routine Household Maintenance",2.60,2.20,2.20,2.00,2.00,2.00,2.10,2.00,2.10,2.60,4.40
+"REGION IVA - CALABARZON","Health",3.50,1.70,2.00,2.40,2.60,3.00,3.40,4.00,3.80,4.10,4.80
+"REGION IVA - CALABARZON","Transport",7.50,5.30,6.50,6.70,7.20,7.80,7.70,7.70,7.50,8.00,8.20
+"REGION IVA - CALABARZON","Information and Communication",3.70,2.10,2.80,3.30,3.60,3.70,3.90,4.20,4.30,4.20,3.70
+"REGION IVA - CALABARZON","Recreation, Sport and Culture",0.90,0.60,0.50,0.60,0.50,0.60,0.60,0.70,0.90,1.00,1.50
+"REGION IVA - CALABARZON","Education",3.00,1.60,1.80,1.90,1.80,2.30,2.40,3.30,3.60,4.10,4.20
+"REGION IVA - CALABARZON","Hotels (Accommodation Services)",0.10,0.00,0.10,0.10,0.00,0.10,0.10,0.10,0.20,0.10,0.20
+"REGION IVA - CALABARZON","Insurance and Financial Services",3.30,0.90,1.40,2.00,2.60,2.60,3.10,3.20,4.00,4.30,4.80
+"REGION IVA - CALABARZON","Personal care, social protection and miscellaneous goods and services",3.70,4.50,4.30,4.20,4.00,3.80,3.70,3.80,3.70,3.30,3.30
+"REGION IVA - CALABARZON","Durable Furniture and Equipment",1.90,0.80,1.00,1.30,1.30,1.30,1.50,1.60,2.00,2.40,3.20
+"REGION IVA - CALABARZON","Special Family Occasion",1.70,1.20,1.30,1.60,1.50,1.50,1.80,1.50,1.80,1.90,2.20
+"REGION IVA - CALABARZON","Other Expenditures",2.10,0.60,0.50,0.70,0.90,1.00,1.00,1.60,2.20,2.70,4.80
+"REGION IVA - CALABARZON","..Ready Made Food and Other Food nec",2.00,2.20,2.40,2.40,2.40,2.10,2.00,2.10,2.10,1.70,1.50
+"BATANGAS","Total Family Expenditure (in millions)",227519.31,13421.24,15176.28,17401.36,18140.47,20031.77,21422.18,22463.27,25599.99,29263.70,44599.06
+"BATANGAS","Food and Non-Alcoholic Beverages",35.50,47.30,45.50,42.50,40.70,39.70,37.80,35.40,33.90,31.80,24.20
+"BATANGAS","..Food Consumed at Home",32.80,45.90,43.70,40.00,38.80,37.20,35.50,32.70,30.90,27.80,21.20
+"BATANGAS","..Bread and Cereals",8.40,15.90,13.20,11.80,11.00,9.70,8.70,7.90,7.00,5.80,4.10
+"BATANGAS","..Meat",7.50,8.30,9.20,9.10,8.70,8.20,8.30,7.80,7.60,7.10,4.80
+"BATANGAS","Fish and Other Seafood",4.80,6.10,6.30,5.50,5.30,5.90,5.50,5.00,4.50,3.50,3.30
+"BATANGAS","..Milk, Dairy Products, Egg",2.30,3.10,3.00,2.60,2.60,2.50,2.50,2.10,2.00,1.90,1.80
+"BATANGAS","..Oils and Fats",0.70,1.00,0.90,0.80,0.80,0.80,0.80,0.70,0.60,0.60,0.50
+"BATANGAS","..Fruit and Nuts",1.80,1.70,1.80,1.60,1.70,1.90,1.80,1.70,1.90,2.00,1.60
+"BATANGAS","..Vegetables",2.50,3.60,3.10,2.90,2.80,2.90,2.80,2.50,2.60,2.20,1.70
+"BATANGAS","..Sugar, Confectionery, and Desserts",0.70,1.10,1.00,1.00,0.80,0.80,0.80,0.60,0.60,0.60,0.50
+"BATANGAS","..Ready Made Food and Other Food Not Elsewhere Classified",..,..,..,..,..,..,..,..,..,..,..
+"BATANGAS","..Coffee and Coffee Substitute",0.80,1.30,1.20,1.00,1.00,0.90,1.20,0.90,0.70,0.60,0.40
+"BATANGAS","..Tea",0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.10
+"BATANGAS","..Cocoa Drink",0.10,0.10,0.10,0.10,0.10,0.10,0.10,0.10,0.10,0.10,0.10
+"BATANGAS","..Water",0.70,1.10,0.90,0.90,0.90,0.80,0.70,0.70,0.70,0.70,0.50
+"BATANGAS","..Softdrinks",0.30,0.30,0.40,0.30,0.40,0.40,0.40,0.30,0.30,0.40,0.20
+"BATANGAS","..Fruit and Vegetables Juices",0.30,0.30,0.30,0.30,0.30,0.30,0.30,0.30,0.30,0.30,0.20
+"BATANGAS","..Other Non-Alcoholic Beverages",0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+"BATANGAS","..Food Regularly Consumed Outside the Home",2.70,1.40,1.90,2.50,1.90,2.50,2.30,2.80,3.00,4.00,2.90
+"BATANGAS","..Service for Processing Primary Goods for Food and Non-alcoholic Beverages",0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+"BATANGAS","Alcoholic Beverages and Tobacco",1.30,2.40,2.00,1.50,2.40,1.60,1.50,1.30,1.10,1.00,0.40
+"BATANGAS","..Alcoholic Beverages",0.40,0.50,0.60,0.40,0.40,0.50,0.70,0.30,0.40,0.30,0.20
+"BATANGAS","..Tobacco",0.90,1.90,1.40,1.10,1.90,1.10,0.80,1.00,0.70,0.60,0.20
+"BATANGAS","Other Vegetable-Based Products",0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+"BATANGAS","Alcohol Production Services",0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+"BATANGAS","Clothing and Footwear",1.70,1.60,1.30,1.40,1.50,1.40,1.30,1.50,1.80,2.10,2.30
+"BATANGAS","Housing, Water, Electricity, Gas and Other Fuels",24.70,23.00,24.70,24.00,24.60,24.80,24.60,25.20,25.50,24.90,24.80
+"BATANGAS","Furnishings and Routine Household Maintenance",2.50,2.10,2.30,2.00,2.30,2.10,1.90,2.30,2.00,2.40,3.70
+"BATANGAS","Health",5.20,2.60,2.40,3.30,3.60,4.30,5.80,7.00,4.60,5.00,8.20
+"BATANGAS","Transport",7.50,5.70,7.00,6.70,7.00,8.00,8.00,6.70,7.50,8.40,8.20
+"BATANGAS","Information and Communication",3.90,2.50,3.10,3.50,3.50,4.00,4.30,4.20,4.70,4.00,3.90
+"BATANGAS","Recreation, Sport and Culture",1.10,1.10,0.70,0.70,0.70,0.60,0.90,0.70,0.60,1.20,2.30
+"BATANGAS","Education",5.20,3.70,3.80,4.80,4.30,3.60,4.60,5.70,7.10,6.00,5.80
+"BATANGAS","Hotels (Accommodation Services)",0.10,0.00,0.10,0.10,0.10,0.10,0.20,0.00,0.30,0.10,0.00
+"BATANGAS","Insurance and Financial Services",2.60,0.90,1.10,1.40,1.60,1.80,1.90,2.00,3.10,3.60,4.40
+"BATANGAS","Personal care, social protection and miscellaneous goods and services",3.40,4.30,3.90,3.60,3.90,3.50,3.60,3.80,3.60,3.10,2.70
+"BATANGAS","Durable Furniture and Equipment",1.50,1.10,0.80,1.70,1.20,1.60,1.00,1.60,0.90,2.20,2.00
+"BATANGAS","Special Family Occasion",2.20,1.20,1.10,2.50,2.00,2.10,1.90,1.40,1.90,2.50,3.60
+"BATANGAS","Other Expenditures",1.40,0.50,0.30,0.40,0.60,0.90,0.60,1.10,1.50,1.80,3.40
+"BATANGAS","..Ready Made Food and Other Food nec",1.90,2.00,2.20,2.20,2.40,1.90,1.60,2.00,2.00,2.00,1.50
