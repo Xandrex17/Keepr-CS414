@@ -206,19 +206,24 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
 
 ## Track 3 — Flutter App Integration (Member 3)
 
-### Issue #11: `[Flutter] Add http package & configure Android, iOS, and macOS local HTTP permissions`
+### Issue #11: `[Flutter] Add http package & configure hosted HTTPS and development networking`
 - **Labels:** `track:flutter`, `setup`
 - **References:** `Context.md` (§3.4, §4) · `PRD.md` (FR-UI-1, NFR #3)
-- **Goal:** Add `http` to `pubspec.yaml` and enable cleartext local HTTP across Android, iOS, and macOS.
+- **Goal:** Enable the hosted Render HTTPS API on supported platforms, with Android local HTTP available only in debug/profile builds. Keep broad insecure exceptions out of release configuration.
 - **Step-by-Step Guide:**
-  1. Add `http: ^1.2.2` to `pubspec.yaml` and run `flutter pub get`.
-  2. Add `<uses-permission android:name="android.permission.INTERNET"/>` and `android:usesCleartextTraffic="true"` to `android/app/src/main/AndroidManifest.xml`.
-  3. Add `NSAppTransportSecurity` → `NSAllowsArbitraryLoads = true` to `ios/Runner/Info.plist`.
-  4. Add `com.apple.security.network.client = true` to `macos/Runner/DebugProfile.entitlements`.
-- **Expected Result:** Keepr builds cleanly and can reach `GET /health` over local `http://`.
+  1. Add compatible `http` (resolved to `^1.6.0`) and its lockfile entries.
+  2. Add Android `INTERNET` permission in main; cleartext enabled only in debug/profile overlays.
+  3. Preserve iOS ATS defaults for Render HTTPS; no `NSAllowsArbitraryLoads` bypass. Apple local-HTTP fallback is not enabled by this change.
+  4. Add the macOS network-client entitlement to both DebugProfile and Release.
+  5. Provide a configurable API URL and bounded health probe, with an explicit real-network diagnostic tool. Do not gate app startup or offline saving on the probe.
+- **Expected Result:** Android debug APK builds, release manifest keeps HTTPS defaults, Dart can reach hosted `/health`, and Flutter tests pass.
 - **Acceptance Criteria:**
-  - [ ] `http` is installed and `flutter test` passes.
-  - [ ] Android, iOS, and macOS local HTTP permissions are configured.
+  - [x] `http` installed; all seven Flutter tests pass, including failure/timeout and responsive header checks.
+  - [x] Android debug APK and release manifest processing pass. INTERNET exists in both; release has no cleartext override.
+  - [x] macOS Debug/Release client entitlements verified; iOS keeps secure HTTPS defaults.
+  - [x] Real Dart HTTP probe to hosted Render `/health` passes. API/config code has clean focused analysis.
+  - [ ] Physical Android connection and iOS/macOS execution verified on their target devices.
+- **Implementation notes:** Fixed the existing 108px HomeCard header overflow using bounded flex and text ellipsis; verified 320/390/800px widths, larger text and long wallet names. AGP patched from 9.1.0 to 9.1.1 to satisfy the installed Flutter SDK. Full analysis has 20 Material import deprecation infos, no errors/warnings with `--no-fatal-infos`; the broad API migration is outside #11. Smart Tag requests/UI remain #12/#13.
 
 ---
 
@@ -227,15 +232,16 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
 - **References:** `Context.md` (§2, §3.3, §7.1) · `PRD.md` (FR-UI-1, FR-UI-2, NFR #2)
 - **Goal:** Build `lib/services/keepr_intelligence_service.dart` with accurate centavo-to-peso conversion, `wallet_type` lookup, and 2–3s offline-safe timeouts.
 - **Step-by-Step Guide:**
-  1. Create `lib/services/keepr_intelligence_service.dart` with typed models (`AiPredictionResult`, `InsightsResult`, `CategoryBenchmarkItem`).
-  2. Set platform-aware base URL (`http://10.0.2.2:8000` on Android, `http://127.0.0.1:8000` on iOS/Desktop, overridable via `--dart-define=KEEPR_API_URL=...`).
+  1. Create `lib/services/keepr_intelligence_service.dart`, exporting typed models from `lib/models/intelligence.dart` (`AiPredictionResult`, `InsightsResult`, `CategoryBenchmarkItem`, `MacroBenchmark`).
+  2. Reuse #11's hosted HTTPS default and `--dart-define=KEEPR_API_URL=...` override. For Android emulator development use `http://10.0.2.2:8000`; release defaults to the hosted API.
   3. Implement `analyzeTransaction({required String name, required int amountCents, required String walletType})` converting `amountCents / 100.0` → PHP pesos (`POST /api/ai/predict`, 3s timeout, returns `null` on error).
-  4. Implement `fetchLiveInsights({required List<Tx> transactions, required List<Wallet> wallets, String region = 'PHILIPPINES', String decile = 'All Income Groups'})` calling `POST /api/ds/analyze-live` (or `GET /api/ds/insights` if empty), converting `tx.amount / 100.0` and resolving `wallet.isGroup ? 'group' : 'solo'`.
+  4. Implement `fetchLiveInsights({required List<Tx> transactions, required List<Wallet> wallets, String region = 'PHILIPPINES', String decile = 'All Income Groups'})` using `POST /api/ds/analyze-live`, including empty lists for its typed dataset fallback. Convert `tx.amount / 100.0` and resolve `wallet.isGroup ? 'group' : 'solo'` by walletId. Missing/duplicate mappings fail safely rather than guessing or dropping entries.
 - **Expected Result:** Null-safe, offline-resilient `KeeprIntelligenceService`.
 - **Acceptance Criteria:**
-  - [ ] `Tx.amount` is always divided by `100.0` before sending to FastAPI.
-  - [ ] `wallet_type` is accurately resolved from `KeeprState.wallets`.
-  - [ ] All requests enforce a 2–3s timeout and return `null` on offline/network errors without throwing.
+  - [x] Transaction/history/allowance centavos are divided by `100.0` before API submission.
+  - [x] Insight transaction wallet types resolve from the supplied wallet list by walletId; prediction accepts explicit solo/group metadata.
+  - [x] Three-second total network deadline covers headers and body, aborts outstanding requests, and returns null on HTTP/network/timeout/schema errors.
+- **Verification:** All 20 Flutter tests pass, including 13 new client tests covering conversion, manual override, abstention, malformed JSON, network/status failures, header/body cancellation, wallet mapping, accented regions and empty fallback. Focused Dart analysis is clean. A real-network Flutter test against Render passed prediction, manual/allowance, ambiguity, mixed-wallet totals and empty fallback. This is client-level verification on Windows, not a physical mobile UI test. The button/confirmation UI remains #13.
 
 ---
 
@@ -245,14 +251,16 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
 - **Goal:** Add AI Smart Tagging to `TransactionForm` without touching SQLite schemas, while guarding against tag duplication and text overflow.
 - **Step-by-Step Guide:**
   1. Do **not** alter `lib/data/keepr_database.dart`. Add tag helpers to strip leading `^\[[^\]]+\]\s*` and prepend `[Category] ` cleanly.
-  2. In `lib/widgets/transaction_form.dart`: raise `LengthLimitingTextInputFormatter(30)` to `60`; add a **"Smart Tag"** button visible **only when `_type == TxType.expense`**; show a suggestion chip (`Suggested: Food (91%)`) that updates `_name` on tap.
+  2. In `lib/widgets/transaction_form.dart`: raise `LengthLimitingTextInputFormatter(30)` to `60`; add a **"Smart Tag"** button visible **only when `_type == TxType.expense`**; show a suggestion chip with secondary confidence text; tapping confirms the category, and Save applies one `[Category]` prefix.
   3. In `lib/widgets/expense_row.dart`: wrap the left `Column` in `Expanded` and set `maxLines: 1, overflow: TextOverflow.ellipsis` on `Text(tx.name, ...)`.
 - **Expected Result:** One-tap Smart Tagging for expenses, clean edit behavior, zero SQLite changes, zero overflow errors.
 - **Acceptance Criteria:**
-  - [ ] `Name` input accepts up to 60 characters.
-  - [ ] Smart Tag is hidden/skipped when `_type == TxType.income`.
-  - [ ] Accepting or editing a tagged transaction never duplicates `[Category]`.
-  - [ ] `ExpenseRow` renders long tagged names cleanly with ellipsis.
+  - [x] `Name` input accepts up to 60 characters.
+  - [x] Smart Tag is hidden/skipped when `_type == TxType.income`.
+  - [x] Accepting or editing a tagged transaction never duplicates `[Category]`.
+  - [x] `ExpenseRow` renders long tagged names cleanly with ellipsis.
+
+- **Verification:** Implemented locally. All 28 Flutter tests pass, including explicit-tap requests, confirmation, manual overrides, stale responses, unavailable API, editing, income exclusion and narrow-row overflow. Android debug APK builds. Infinix X6873 live Render request returned Food (97%) for Jollibee lunch at PHP 150; confirmation saved `[Food] Jollibee lunch` correctly. SQLite schema unchanged.
 
 ---
 

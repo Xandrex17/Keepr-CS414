@@ -70,14 +70,24 @@ No classifier was retrained during this review. The saved evaluation policy stil
 does not claim validated deployment. Runtime Smart Tag suggestions require user
 confirmation, with confidence intended as secondary information.
 
-Flutter API integration (#11-#15), the previously observed 108-pixel widget
-overflow, device/persistence QA and hosted memory verification remain open.
-Flutter tests were not rerun here because no Flutter code changed. Swagger's CDN
-was available; offline CPI was tested with a forced upstream timeout.
+Flutter #11 networking setup now passes seven tests, the Dart hosted-health probe,
+Android debug build and release manifest verification. The 108-pixel header
+overflow is fixed with responsive regression coverage. The #12 typed Flutter
+client is now implemented: all 20 Flutter tests pass, focused analysis is clean,
+and real Render prediction/manual/ambiguity/insight/fallback client checks passed.
+Issue #13 and physical Android suggestion/persistence checks are complete as detailed below. Apple runtime checks, later insights integration and hosted memory verification remain open.
+Whole-project Flutter analysis retains Material deprecation infos; networking
+code has clean focused analysis. Swagger's CDN was available; offline CPI was
+tested with a forced upstream timeout.
 Commit 4243c6b is already hosted and previously passed ten hosted smoke checks.
-This Smart Tag naming/runtime-metadata update is not yet committed or redeployed;
-the existing live API still reports its prior stage. After deploying the update,
-check /health for smart_tag and matching runtime versions, then inspect Render
-Metrics during real requests. A 14 MB artifact does not prove RAM below 512 MB.
+The subsequent c2c22de Smart Tag naming/runtime-metadata update is deployed; live /health reported smart_tag with Python 3.12.16 and scikit-learn 1.10.0. Inspect Render Metrics during real requests. A 14 MB artifact does not prove RAM below 512 MB.
 Do not claim independent PH validation, measured cold-start latency or production
 readiness from these checks. See README.md to reproduce local QA.
+
+
+Issue #13 local verification
+- Expense form now provides the shared ten category buttons and explicit-tap Smart Tag. Suggestions require confirmation; confidence is secondary information. Manual choices win, stale responses are discarded, and unavailable API does not block saving.
+- Category helpers keep one prefix when saving/editing; names allow 60 characters; long expense rows use ellipsis. SQLite schema unchanged.
+- All 28 Flutter tests pass. Android debug APK builds; focused analysis has only material import deprecation infos.
+- Physical Infinix X6873 (Android 16): installed without clearing data; created isolated QA_SmartTagi wallet; live Render suggestion for Jollibee lunch / PHP 150 returned Food, confidence 97%; confirmed and saved as [Food] Jollibee lunch. Screenshot inspected with no category layout overflow. QA wallet and one test expense remain on the device.
+- Offline/stale-response/manual/edit cases were automated widget tests, not physical offline tests. Apple device and Render memory dashboard checks remain pending. Issue #14 warning UI has not been implemented. Issues #11?#13 are included in this change.

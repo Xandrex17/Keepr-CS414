@@ -98,14 +98,18 @@ class WalletSelectorState extends State<WalletSelector> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  _label,
-                  style: TextStyle(
-                    fontSize: 18 * s,
-                    fontWeight: FontWeight.bold,
-                    color: context.appColors.primaryTextColor,
-                    height: 1.0,
-                    leadingDistribution: TextLeadingDistribution.even,
+                Flexible(
+                  child: Text(
+                    _label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 18 * s,
+                      fontWeight: FontWeight.bold,
+                      color: context.appColors.primaryTextColor,
+                      height: 1.0,
+                      leadingDistribution: TextLeadingDistribution.even,
+                    ),
                   ),
                 ),
                 Icon(

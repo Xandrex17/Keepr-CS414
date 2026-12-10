@@ -16,6 +16,78 @@ badge. It still requires confirmation and keeps confidence secondary. See
 [the mobile contract](backend/SMART_TAG.md) and [current QA](backend/QA_REPORT.md).
 Mobile HTTP integration and its UI checks remain separate follow-up work.
 
+### Flutter networking setup (#11)
+
+`http` is installed, with the Render HTTPS URL in `lib/config/api_config.dart`.
+`checkApiHealth` is a three-second readiness probe that returns false on network,
+timeout or malformed-response failure. It is not called during normal startup
+and does not block local expense entry. The full intelligence client/button remain
+issues #12/#13.
+
+```sh
+flutter pub get
+flutter test
+dart run tool/check_api_health.dart
+flutter build apk --debug
+```
+
+The diagnostic tool allows 90 seconds for Render to wake; interactive calls keep
+their three-second timeout. To use an Android emulator's local backend:
+
+```sh
+flutter run --dart-define=KEEPR_API_URL=http://10.0.2.2:8000
+```
+
+Android INTERNET permission applies to release too, while cleartext is allowed
+only by debug/profile overlays. macOS has outgoing-network entitlements in both
+build configurations. iOS uses its existing HTTPS defaults; Apple local HTTP is
+not enabled here. Neither Apple target nor a physical phone was available for
+runtime verification on this Windows workspace.
+
+Verified: seven Flutter tests, real Dart HTTPS health request, Android debug APK,
+and debug/release manifest checks. The existing HomeCard header overflow is fixed
+and tested at narrow/wide widths with long wallet names and larger text.
+Focused networking analysis is clean. Whole-project analysis reports 20 Material
+import deprecation infos; `flutter analyze --no-fatal-infos` passes. AGP was patched
+to 9.1.1 for the current Flutter SDK; broader Gradle/Material migration is deferred.
+
+### Typed intelligence client (#12)
+
+`lib/services/keepr_intelligence_service.dart` exports the typed models in
+`lib/models/intelligence.dart`. It reuses #11's API URL configuration.
+
+```dart
+final service = KeeprIntelligenceService();
+final prediction = await service.analyzeTransaction(
+  name: 'Jollibee chickenjoy',
+  amountCents: 15000,
+  walletType: 'solo',
+);
+```
+
+All monetary inputs are centavos: optional `historyAmountCents` and
+`allowanceCents` are converted to PHP alongside `amountCents`. For an existing
+manual choice, supply `selectedCategory`; a contradictory response fails safely.
+`PredictionAction` distinguishes suggest, chooseCategory and manual. Model scores
+remain informational; suggestions must carry confirmation metadata.
+
+`fetchLiveInsights(transactions: ..., wallets: ...)` resolves each transaction's
+wallet by ID, sends its actual income/expense type and UTC timestamp, and returns
+typed totals, category comparisons and CPI metadata. Empty lists use the same
+POST route's dataset fallback rather than a sample-budget GET response. Missing
+wallets are errors, not assumed solo wallets. No local transaction is mutated.
+
+Requests return null on status/network/deadline/invalid-response failures. A single
+three-second deadline covers headers and body, with per-request abort signals.
+Clients created by the service close after the request; injected clients remain
+owned by the caller. There are no automatic retries or startup requests.
+
+All 20 Flutter tests pass (13 new client tests), focused client/model analysis is
+clean, and real Render checks passed using the actual Flutter client. That live
+diagnostic warms Render separately; normal prediction/insight deadlines remain
+three seconds. Physical-device/Apple checks and UI wiring remain pending. Next
+is #13: tap-only Smart Tag, manual confirmation, prefix handling and offline UI.
+
 Keepr is a Flutter personal and group expense-tracking app. Organize your
 money into wallets, record income and expenses, and keep an at-a-glance view
 of each wallet's balance.
@@ -142,3 +214,11 @@ requirement. This repository is a root/beta version of Keepr; a future release
 will be developed separately and may have a different contributor group or be
 continued by one developer from this team. The code layout may also change in
 that future repository while retaining Keepr's core functionality.
+
+
+Issue #13 local verification
+- Expense form now provides the shared ten category buttons and explicit-tap Smart Tag. Suggestions require confirmation; confidence is secondary information. Manual choices win, stale responses are discarded, and unavailable API does not block saving.
+- Category helpers keep one prefix when saving/editing; names allow 60 characters; long expense rows use ellipsis. SQLite schema unchanged.
+- All 28 Flutter tests pass. Android debug APK builds; focused analysis has only material import deprecation infos.
+- Physical Infinix X6873 (Android 16): installed without clearing data; created isolated QA_SmartTagi wallet; live Render suggestion for Jollibee lunch / PHP 150 returned Food, confidence 97%; confirmed and saved as [Food] Jollibee lunch. Screenshot inspected with no category layout overflow. QA wallet and one test expense remain on the device.
+- Offline/stale-response/manual/edit cases were automated widget tests, not physical offline tests. Apple device and Render memory dashboard checks remain pending. Issue #14 warning UI has not been implemented. Issues #11?#13 are included in this change.

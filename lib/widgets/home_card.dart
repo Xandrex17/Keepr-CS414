@@ -98,44 +98,54 @@ class HomeCard extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  isGroup ? "Total fund" : "Balance",
-                                  style: TextStyle(
-                                    fontSize: 18 * s,
-                                    fontWeight: FontWeight.w600,
+                            Flexible(
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      isGroup ? "Total fund" : "Balance",
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 18 * s,
+                                        fontWeight: FontWeight.w600,
+                                        color:
+                                            context.appColors.primaryTextColor,
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(width: 4 * s),
+                                  IconButton(
+                                    tooltip: hidden
+                                        ? 'Show balance'
+                                        : 'Hide balance',
+                                    visualDensity: VisualDensity.compact,
+                                    padding: EdgeInsets.zero,
+                                    constraints: BoxConstraints(
+                                      minWidth: 32 * s,
+                                      minHeight: 32 * s,
+                                    ),
+                                    iconSize: 20 * s,
                                     color: context.appColors.primaryTextColor,
+                                    icon: Icon(
+                                      hidden
+                                          ? Icons.visibility_off_outlined
+                                          : Icons.visibility_outlined,
+                                    ),
+                                    onPressed: onToggleHidden,
                                   ),
-                                ),
-                                SizedBox(width: 4 * s),
-                                IconButton(
-                                  tooltip: hidden
-                                      ? 'Show balance'
-                                      : 'Hide balance',
-                                  visualDensity: VisualDensity.compact,
-                                  padding: EdgeInsets.zero,
-                                  constraints: BoxConstraints(
-                                    minWidth: 32 * s,
-                                    minHeight: 32 * s,
-                                  ),
-                                  iconSize: 20 * s,
-                                  color: context.appColors.primaryTextColor,
-                                  icon: Icon(
-                                    hidden
-                                        ? Icons.visibility_off_outlined
-                                        : Icons.visibility_outlined,
-                                  ),
-                                  onPressed: onToggleHidden,
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                            WalletSelector(
-                              scale: s,
-                              wallets: wallets,
-                              selectedId: selectedId,
-                              onChanged: onChanged,
+                            SizedBox(width: 8 * s),
+                            Flexible(
+                              child: WalletSelector(
+                                scale: s,
+                                wallets: wallets,
+                                selectedId: selectedId,
+                                onChanged: onChanged,
+                              ),
                             ),
                           ],
                         ),

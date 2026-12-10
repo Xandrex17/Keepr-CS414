@@ -6,6 +6,8 @@ import 'package:keepr/utils/format.dart';
 import 'package:keepr/theme/app_theme.dart';
 import 'package:keepr/widgets/form_parts.dart';
 import 'package:keepr/widgets/popup_shell.dart';
+import 'package:keepr/services/keepr_intelligence_service.dart';
+import 'package:keepr/utils/category_tags.dart';
 
 const _quickNames = [
   'Food',
@@ -87,12 +89,14 @@ class TransactionForm extends StatefulWidget {
     this.initialWalletId,
     this.existing,
     this.onDelete,
+    this.intelligenceService,
   });
 
   final List<Wallet> wallets;
   final int? initialWalletId;
   final Tx? existing;
   final VoidCallback? onDelete;
+  final KeeprIntelligenceService? intelligenceService;
 
   @override
   State<TransactionForm> createState() => _TransactionFormState();
@@ -109,6 +113,14 @@ class _TransactionFormState extends State<TransactionForm> {
   String? _walletError;
   TxType _type = TxType.expense;
   DateTime? _when; // null means "Now"
+  late final _intelligence =
+      widget.intelligenceService ?? KeeprIntelligenceService();
+  String? _category;
+  AiPredictionResult? _suggestion;
+  String? _tagMessage;
+  bool _tagging = false;
+  bool _closing = false;
+  int _requestId = 0;
 
   bool get _isEdit => widget.existing != null;
 
@@ -124,12 +136,153 @@ class _TransactionFormState extends State<TransactionForm> {
       _walletId = e.walletId;
       _type = e.type;
       _when = e.createdAt;
-      _name.text = e.name;
+      _category = e.isExpense ? categoryFromName(e.name) : null;
+      _name.text = e.isExpense ? stripCategoryTags(e.name) : e.name;
       _amount.text = formatAmountField(e.amount);
     } else {
       _walletId = widget.initialWalletId;
     }
+    _name.addListener(_invalidateSuggestion);
+    _amount.addListener(_invalidateSuggestion);
   }
+
+  void _invalidateSuggestion() {
+    _requestId++;
+    if (!mounted || _closing) return;
+    setState(() {
+      _suggestion = null;
+      _tagMessage = null;
+      _tagging = false;
+    });
+  }
+
+  void _selectCategory(String? category) {
+    _invalidateSuggestion();
+    if (category != null && _name.text.trim().isEmpty) _name.text = category;
+    setState(() => _category = category);
+  }
+
+  Future<void> _smartTag() async {
+    if (_category != null || _tagging) return;
+    Wallet? wallet;
+    for (final item in widget.wallets) {
+      if (item.id == _walletId) wallet = item;
+    }
+    if (wallet == null ||
+        stripCategoryTags(_name.text).isEmpty ||
+        _cents <= 0) {
+      setState(
+        () =>
+            _tagMessage = 'Choose a wallet and enter a name and amount first.',
+      );
+      return;
+    }
+    final id = ++_requestId;
+    setState(() {
+      _tagging = true;
+      _suggestion = null;
+      _tagMessage = null;
+    });
+    final result = await _intelligence.analyzeTransaction(
+      name: stripCategoryTags(_name.text),
+      amountCents: _cents,
+      walletType: wallet.isGroup ? 'group' : 'solo',
+    );
+    if (!mounted || _closing || id != _requestId) return;
+    setState(() {
+      _tagging = false;
+      if (result?.action == PredictionAction.suggest &&
+          result?.category != null) {
+        _suggestion = result;
+      } else {
+        _tagMessage = result == null
+            ? 'Smart Tag unavailable. Choose a category or save normally.'
+            : 'Choose a category for this expense.';
+      }
+    });
+  }
+
+  Widget _categoryControls() => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          'Category (optional)',
+          style: TextStyle(
+            fontSize: 13,
+            color: context.appColors.primaryTextColor,
+          ),
+        ),
+      ),
+      const SizedBox(height: 4),
+      Wrap(
+        spacing: 6,
+        runSpacing: 4,
+        children: [
+          for (final category in keeprCategories)
+            ChoiceChip(
+              key: ValueKey('category-$category'),
+              label: Text(
+                category,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              selected: _category == category,
+              labelStyle: const TextStyle(fontSize: 12),
+              visualDensity: VisualDensity.compact,
+              onSelected: (selected) =>
+                  _selectCategory(selected ? category : null),
+            ),
+        ],
+      ),
+      const SizedBox(height: 4),
+      TextButton.icon(
+        key: const ValueKey('smart-tag-button'),
+        onPressed: _tagging || _category != null ? null : _smartTag,
+        icon: _tagging
+            ? const SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : const Icon(Icons.auto_awesome, size: 18),
+        label: Text(_tagging ? 'Tagging…' : 'Smart Tag'),
+      ),
+      if (_category != null)
+        Text(
+          'Tap the selected category to clear it.',
+          style: TextStyle(
+            fontSize: 12,
+            color: context.appColors.secondaryTextColor,
+          ),
+        ),
+      if (_suggestion case final suggestion?) ...[
+        ActionChip(
+          key: const ValueKey('smart-tag-suggestion'),
+          avatar: const Icon(Icons.check, size: 16),
+          label: Text('Suggested: ${suggestion.category}'),
+          tooltip: 'Apply this category',
+          onPressed: () => _selectCategory(suggestion.category),
+        ),
+        Text(
+          'Tap suggestion to apply · Confidence ${(suggestion.confidence * 100).round()}%',
+          style: TextStyle(
+            fontSize: 12,
+            color: context.appColors.secondaryTextColor,
+          ),
+        ),
+      ],
+      if (_tagMessage != null)
+        Text(
+          _tagMessage!,
+          style: TextStyle(
+            fontSize: 12,
+            color: context.appColors.secondaryTextColor,
+          ),
+        ),
+    ],
+  );
 
   @override
   void dispose() {
@@ -175,7 +328,9 @@ class _TransactionFormState extends State<TransactionForm> {
     _close(
       TxInput(
         walletId: _walletId!,
-        name: _name.text.trim(),
+        name: _type == TxType.expense
+            ? nameWithCategory(_name.text, _category)
+            : _name.text.trim(),
         amount: _cents,
         type: _type,
         createdAt: _when ?? DateTime.now(),
@@ -191,7 +346,11 @@ class _TransactionFormState extends State<TransactionForm> {
   }
 
   // Play the closing animation first, then actually pop.
-  void _close([TxInput? result]) => _shell.currentState?.close(result);
+  void _close([TxInput? result]) {
+    _closing = true;
+    _requestId++;
+    _shell.currentState?.close(result);
+  }
 
   // 1) The animation wrapper: dim + blur + scale around the card
   @override
@@ -268,6 +427,7 @@ class _TransactionFormState extends State<TransactionForm> {
                       ),
                   ],
                   onSelected: (v) => setState(() {
+                    _invalidateSuggestion();
                     _walletId = v;
                     _walletError = null;
                   }),
@@ -304,7 +464,13 @@ class _TransactionFormState extends State<TransactionForm> {
                       style: dropdownEntryStyle(context.appColors),
                     ),
                   ],
-                  onSelected: (v) => setState(() => _type = v ?? _type),
+                  onSelected: (v) {
+                    _invalidateSuggestion();
+                    setState(() {
+                      _type = v ?? _type;
+                      _category = null;
+                    });
+                  },
                 ),
               ),
               const SizedBox(height: 16),
@@ -321,50 +487,56 @@ class _TransactionFormState extends State<TransactionForm> {
                     LabeledRow(
                       'Name:',
                       TextFormField(
+                        key: const ValueKey('transaction-name'),
                         controller: _name,
                         textCapitalization: TextCapitalization.sentences,
-                        inputFormatters: [LengthLimitingTextInputFormatter(30)],
+                        inputFormatters: [LengthLimitingTextInputFormatter(60)],
                         style: TextStyle(
                           color: context.appColors.primaryTextColor,
                         ),
                         decoration: pillDecoration(colors: context.appColors),
-                        validator: (v) => (v == null || v.trim().isEmpty)
+                        validator: (v) =>
+                            (v == null || stripCategoryTags(v).isEmpty)
                             ? 'Enter a name'
                             : null,
                       ),
                     ),
                     const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 4,
-                      children: [
-                        for (final n in _quickNames)
-                          ActionChip(
-                            label: Text(n),
-                            labelStyle: TextStyle(
-                              fontSize: 12,
-                              color: context.appColors.primaryTextColor,
-                            ),
-                            backgroundColor: context.appColors.formFieldColor,
-                            side: BorderSide.none,
-                            visualDensity: VisualDensity.compact,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            onPressed: () => _name.value = TextEditingValue(
-                              text: n,
-                              selection: TextSelection.collapsed(
-                                offset: n.length,
+                    if (_type == TxType.expense)
+                      _categoryControls()
+                    else
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        children: [
+                          for (final n in _quickNames)
+                            ActionChip(
+                              label: Text(n),
+                              labelStyle: TextStyle(
+                                fontSize: 12,
+                                color: context.appColors.primaryTextColor,
+                              ),
+                              backgroundColor: context.appColors.formFieldColor,
+                              side: BorderSide.none,
+                              visualDensity: VisualDensity.compact,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              onPressed: () => _name.value = TextEditingValue(
+                                text: n,
+                                selection: TextSelection.collapsed(
+                                  offset: n.length,
+                                ),
                               ),
                             ),
-                          ),
-                      ],
-                    ),
+                        ],
+                      ),
                     const SizedBox(height: 10),
                     LabeledRow(
                       'Amount:',
                       TextFormField(
                         controller: _amount,
+                        key: const ValueKey('transaction-amount'),
                         keyboardType: TextInputType.number,
                         textAlign: TextAlign.right,
                         enableInteractiveSelection: false,
@@ -454,6 +626,7 @@ class _TransactionFormState extends State<TransactionForm> {
                   const SizedBox(width: 16),
                   Expanded(
                     child: FilledButton(
+                      key: const ValueKey('transaction-save'),
                       onPressed: _save,
                       style: FilledButton.styleFrom(
                         backgroundColor: context.appColors.primaryColor,

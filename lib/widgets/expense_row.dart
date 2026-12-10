@@ -26,26 +26,31 @@ class ExpenseRow extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 // Left side: name and date
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      tx.name,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: context.appColors.primaryTextColor,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        tx.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: context.appColors.primaryTextColor,
+                        ),
                       ),
-                    ),
-                    Text(
-                      formatDay(tx.createdAt),
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: context.appColors.secondaryTextColor,
+                      Text(
+                        formatDay(tx.createdAt),
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: context.appColors.secondaryTextColor,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 12),
 
                 // Right side: amount and type
                 Column(
