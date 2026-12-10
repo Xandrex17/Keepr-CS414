@@ -59,9 +59,9 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
   4. Add helper `compute_inflation_erosion(amount_php, cpi_pct)` returning nominal erosion (`amount_php * cpi_pct / 100.0`) and real purchasing power (`amount_php / (1 + cpi_pct / 100.0)`).
 - **Expected Result:** `get_macro_benchmarks()` returning live/cached PH CPI JSON and `compute_inflation_erosion()` ready for charts and APIs.
 - **Acceptance Criteria:**
-  - [ ] Live World Bank call succeeds when online and skips any `null` recent-year entries without crashing.
-  - [ ] Returns multi-year PH CPI history alongside latest `ph_cpi_inflation_pct` and `cpi_year`.
-  - [ ] Disconnecting internet / forcing timeout returns cached/hardcoded fallback with `"is_cached_fallback": true`.
+  - [x] Live World Bank call succeeds when online and skips any `null` recent-year entries without crashing.
+  - [x] Returns multi-year PH CPI history alongside latest `ph_cpi_inflation_pct` and `cpi_year`.
+  - [x] Disconnecting internet / forcing timeout returns cached/hardcoded fallback with `"is_cached_fallback": true`.
 
 ---
 
