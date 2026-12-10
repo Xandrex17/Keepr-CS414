@@ -1,6 +1,6 @@
 # Issues #6-#10 review — 10 December 2026
 
-Current result: **37 backend tests and 54 Playwright MCP checks passed** against
+Current result: **38 backend tests and 55 Playwright MCP checks passed** against
 classifier SHA256 `86d25a9c254447d19b4e1fedb118758315ec14ee4520e6a94c411d736be41975`.
 This is local backend acceptance, not certification of mobile integration.
 
@@ -8,9 +8,9 @@ This is local backend acceptance, not certification of mobile integration.
 | --- | --- | --- |
 | #6 Classifier | Implemented and verified | Word+char TF-IDF / balanced Logistic Regression, unchanged source split fingerprints, 480 PH fitting examples, model/policy/metrics SHA256 match. |
 | #7 Anomaly warnings | Approved revised backend design passes | Personal same-category history (minimum five) plus optional allowance. Normal/outlier/insufficient-history paths, manual override and invalid references tested. Regional fences and bundle exporter retired. Flutter history selection and warning presentation remain pending. |
-| #8 Evaluation | Deliverables complete; beta-only release | HF accuracy 99.23%, Macro F1 99.32%; old PH regression 70/74 accepted correct (94.59%). User-round 48/49 (97.96%) is training-exposed regression, not independent validation. Metrics, ablation and charts retained. |
-| #9 API | Local beta passes | Startup-once trusted model/policy, separate user-approved beta config, required confirmation metadata, CORS, DS routes, manual override, field validation and model-unavailable 503. API startup no longer imports train_models. |
-| #10 QA | Pass for current artifact | All seven Swagger operations, 54 browser assertions, mocked-offline CPI and 50-request warm TCP inference benchmark passed. |
+| #8 Evaluation | Deliverables complete; Smart Tag release | HF accuracy 99.23%, Macro F1 99.32%; old PH regression 70/74 accepted correct (94.59%). User-round 48/49 (97.96%) is training-exposed regression, not independent validation. Metrics, ablation and charts retained. |
+| #9 API | Smart Tag API passes | Startup-once trusted model/policy, separate user-approved release config, required confirmation metadata, CORS, DS routes, manual override, field validation and model-unavailable 503. API startup no longer imports train_models. |
+| #10 QA | Pass locally for current Smart Tag release | All seven Swagger operations, 55 browser assertions, mocked-offline CPI and 50-request warm TCP inference benchmark passed. |
 
 ## Latency
 
@@ -18,14 +18,22 @@ Five warmups followed by fifty sequential HTTP requests per mode:
 
 | Mode | Mean | p50 | p95 |
 | --- | ---: | ---: | ---: |
-| Configured beta | 2.62 ms | 2.56 ms | 3.56 ms |
-| Isolated real-inference fixture | 2.58 ms | 2.47 ms | 3.22 ms |
+| Configured Smart Tag release | 3.17 ms | 3.04 ms | 4.26 ms |
+| Isolated real-inference fixture | 2.76 ms | 2.58 ms | 3.90 ms |
 
 Mean is below 100 ms in both modes. These are warm loopback timings, with numeric
 library threads limited to one. They do not measure Render cold starts, device
 networking, concurrency or a 512 MB deployment's memory.
 
 ## Changes during this review
+
+- Renamed the internal release stage to `smart_tag`, with the app-facing label
+  Smart Tag. No Beta/Assisted badge; confirmation and manual correction remain.
+- Health now reports Python/sklearn versions and classifier SHA256 so the next
+  deployed version can prove runtime identity. Local preflight passes Python
+  3.12.10 / sklearn 1.10.0. Artifact-version warnings now fail startup.
+- The separate DS repository exists; submission ownership is documented in the
+  root README, Context and PRD. Shared runtime DS dependencies remain intact.
 
 - Moved normalization and personal-history rules to ai_runtime.py. Training and
   inference share those helpers; the API no longer imports the training script.
@@ -44,7 +52,7 @@ networking, concurrency or a 512 MB deployment's memory.
 The cleanup manifest lists original/archive paths. Automatic approval review
 rejected permanent deletion of untracked data/backups; no deletion was performed.
 
-Kept the active model/policy, beta config, final three PH corpora, PSA CSV,
+Kept the active model/policy, release config, final three PH corpora, PSA CSV,
 training/evaluation code and tests, metrics, charts, original evaluation summary,
 round-two evidence and AI handoff. Training/evaluation deliverables remain because
 issues #6/#8 require reproducibility. The cached HF download and one-off input
@@ -52,18 +60,24 @@ drafts are archived; the source can be restored or downloaded again.
 
 ## Evidence and remaining work
 
-- `artifacts/playwright_qa.json`: 54 passed browser checks, model hash and timestamp.
+- `artifacts/playwright_qa.json`: 55 passed browser checks, model hash and timestamp.
 - `artifacts/api_benchmark.json`: raw timings, environment and health metadata.
 - `artifacts/metrics.json`: classifier findings and current API latency.
 - `artifacts/charts/07_swagger_qa.png`: current Swagger screenshot.
 - `artifacts/cleanup_manifest.json`: reversible cleanup inventory.
 
 No classifier was retrained during this review. The saved evaluation policy still
-does not claim validated deployment. Runtime beta suggestions require user
+does not claim validated deployment. Runtime Smart Tag suggestions require user
 confirmation, with confidence intended as secondary information.
 
 Flutter API integration (#11-#15), the previously observed 108-pixel widget
-overflow, device/persistence QA and Render artifact provisioning remain open.
+overflow, device/persistence QA and hosted memory verification remain open.
 Flutter tests were not rerun here because no Flutter code changed. Swagger's CDN
 was available; offline CPI was tested with a forced upstream timeout.
-No commit, push or hosted deployment occurred. See README.md to reproduce checks.
+Commit 4243c6b is already hosted and previously passed ten hosted smoke checks.
+This Smart Tag naming/runtime-metadata update is not yet committed or redeployed;
+the existing live API still reports its prior stage. After deploying the update,
+check /health for smart_tag and matching runtime versions, then inspect Render
+Metrics during real requests. A 14 MB artifact does not prove RAM below 512 MB.
+Do not claim independent PH validation, measured cold-start latency or production
+readiness from these checks. See README.md to reproduce local QA.

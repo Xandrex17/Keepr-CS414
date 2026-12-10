@@ -21,7 +21,7 @@ async (page) => {
     const body = JSON.parse(raw.slice(raw.indexOf('{')));
     record('Swagger execute ' + id, (await status.innerText()).trim() === '200');
     if (id.includes('analyze_live')) record('Swagger separates income/expense and computes shares', body.total_expense_php===200 && body.total_income_php===1000 && body.category_comparison[0].user_share_pct===75);
-    if (id.includes('predict')) record('Beta suggestion requires confirmation', body.action==='suggest' && body.deployment_enabled && body.release_stage==='beta' && body.requires_confirmation);
+    if (id.includes('predict')) record('Smart Tag suggestion requires confirmation', body.action==='suggest' && body.deployment_enabled && body.release_stage==='smart_tag' && body.requires_confirmation);
     await block.locator('.opblock-summary').click();
   }
   const edge = await page.evaluate(async () => {
@@ -33,7 +33,8 @@ async (page) => {
     };
     await check('OpenAPI paths','/openapi.json',undefined,200,d=>Object.keys(d.paths).length===7);
     await check('manual wins','/api/ai/predict',{name:'Jollibee chickenjoy',amount:150,wallet_type:'group',selected_category:'Transport'},200,d=>d.action==='manual'&&d.category==='Transport');
-    await check('Beta health metadata','/health',undefined,200,d=>d.release_stage==='beta'&&d.deployment_enabled&&!d.validated_deployment_enabled);
+    await check('Smart Tag health metadata','/health',undefined,200,d=>d.release_stage==='smart_tag'&&d.deployment_enabled&&!d.validated_deployment_enabled);
+    await check('Runtime and artifact identity','/health',undefined,200,d=>d.runtime.python.startsWith('3.12.')&&d.runtime.scikit_learn==='1.10.0'&&d.classifier_sha256==='86d25a9c254447d19b4e1fedb118758315ec14ee4520e6a94c411d736be41975');
     const personal={name:'Lunch',amount:500,selected_category:'Food'};
     await check('Personal history outlier','/api/ai/predict',{...personal,history_amounts:[90,100,100,110,120]},200,d=>d.is_anomaly&&d.anomaly_detection_enabled&&d.category==='Food');
     await check('Personal history normal','/api/ai/predict',{...personal,amount:100,history_amounts:[90,100,100,110,120]},200,d=>!d.is_anomaly&&d.anomaly_detection_enabled);

@@ -12,12 +12,16 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import platform
 import re
+import warnings
+from importlib.metadata import version
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Any, Literal, Optional
 
 import joblib
+from sklearn.exceptions import InconsistentVersionWarning
 from fastapi import FastAPI, HTTPException
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
@@ -74,7 +78,9 @@ def load_artifacts() -> None:
             f"Classifier SHA256 mismatch: expected {expected_sha}, got {actual_sha}"
         )
 
-    classifier = joblib.load(CLASSIFIER_PATH)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", InconsistentVersionWarning)
+        classifier = joblib.load(CLASSIFIER_PATH)
     if set(classifier.classes_) != set(KEEPR_CATEGORIES):
         raise RuntimeError("Classifier categories do not match the shared Keepr categories")
     threshold = policy.get("threshold")
@@ -84,15 +90,15 @@ def load_artifacts() -> None:
     ):
         raise RuntimeError("Enabled suggestions require a finite threshold in (0, 1]")
     release = json.loads(RELEASE_PATH.read_text(encoding="utf-8"))
-    beta_enabled = release.get("enabled") is True
-    if beta_enabled and (release.get("stage") != "beta" or release.get("requires_confirmation") is not True):
-        raise RuntimeError("Beta release must require user confirmation")
+    smart_tag_enabled = release.get("enabled") is True
+    if smart_tag_enabled and (release.get("stage") != "smart_tag" or release.get("requires_confirmation") is not True):
+        raise RuntimeError("Smart Tag suggestions must require user confirmation")
     # Release approval is separate from measured validation results. Never change
     # the saved classifier policy to imply the model passed independent testing.
     runtime_policy = dict(policy)
     runtime_policy["validated_deployment_enabled"] = bool(policy.get("deployment_enabled", False))
-    runtime_policy["deployment_enabled"] = beta_enabled or runtime_policy["validated_deployment_enabled"]
-    runtime_policy["release_stage"] = "beta" if beta_enabled else ("validated" if runtime_policy["deployment_enabled"] else "disabled")
+    runtime_policy["deployment_enabled"] = smart_tag_enabled or runtime_policy["validated_deployment_enabled"]
+    runtime_policy["release_stage"] = "smart_tag" if smart_tag_enabled else ("validated" if runtime_policy["deployment_enabled"] else "disabled")
     _state["classifier"] = classifier
     _state["policy"] = runtime_policy
     _state["model_loaded"] = True
@@ -189,7 +195,7 @@ class PredictResponse(BaseModel):
     alert: Optional[str]
     deployment_enabled: bool
     anomaly_detection_enabled: bool = False
-    release_stage: Literal["beta", "validated", "disabled"] = "beta"
+    release_stage: Literal["smart_tag", "validated", "disabled"] = "smart_tag"
     requires_confirmation: bool = False
     confidence_kind: Literal["model_score", "manual_choice"] = Field(
         "model_score", description="Informational model score, not a calibrated probability of correctness. Render as secondary text."
@@ -202,10 +208,12 @@ def health() -> dict[str, Any]:
     return {
         "status": "ok" if _state["model_loaded"] else "degraded",
         "model_loaded": bool(_state["model_loaded"]),
+        "runtime": {"python": platform.python_version(), "scikit_learn": version("scikit-learn")},
+        "classifier_sha256": policy.get("classifier_sha256"),
         "deployment_enabled": bool(policy.get("deployment_enabled", False)),
         "validated_deployment_enabled": bool(policy.get("validated_deployment_enabled", False)),
         "release_stage": policy.get("release_stage", "disabled"),
-        "smart_tag_requires_confirmation": policy.get("release_stage") == "beta",
+        "smart_tag_requires_confirmation": policy.get("release_stage") == "smart_tag",
         "anomaly_detection_enabled": False,
         "categories": list(KEEPR_CATEGORIES),
     }
@@ -244,7 +252,7 @@ def predict(payload: PredictRequest) -> PredictResponse:
             confidence_kind="manual_choice",
         )
 
-    # Beta approval enables editable suggestions without claiming validation passed.
+    # Smart Tag approval enables editable suggestions without claiming validation passed.
     if not deployment_enabled or not policy.get("suggestions_enabled", False):
         return PredictResponse(
             category=None,

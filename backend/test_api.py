@@ -10,6 +10,18 @@ from backend import main
 
 
 class UnifiedApiTests(unittest.TestCase):
+    def test_incompatible_sklearn_artifact_warning_blocks_startup(self):
+        import warnings
+        from sklearn.exceptions import InconsistentVersionWarning
+
+        def incompatible_artifact(_path):
+            warnings.warn(InconsistentVersionWarning(estimator_name="LogisticRegression",
+                          current_sklearn_version="1.10.0", original_sklearn_version="1.6.1"))
+
+        with patch.object(main.joblib, "load", side_effect=incompatible_artifact):
+            with self.assertRaises(InconsistentVersionWarning):
+                main.load_artifacts()
+
     def test_personal_history_and_allowance_anomalies(self):
         with TestClient(app) as client:
             base = {"name": "Lunch", "amount": 500, "selected_category": "Food"}
@@ -35,7 +47,7 @@ class UnifiedApiTests(unittest.TestCase):
                 with self.subTest(extra=str(extra)[:80]):
                     self.assertEqual(client.post("/api/ai/predict", json=dict(base, **extra)).status_code, 422)
 
-    def test_beta_suggests_with_confirmation_without_claiming_validated_accuracy(self):
+    def test_smart_tag_suggests_with_confirmation_without_claiming_validated_accuracy(self):
         import json
         saved_before = main.POLICY_PATH.read_bytes()
         with TestClient(app) as client:
@@ -43,7 +55,7 @@ class UnifiedApiTests(unittest.TestCase):
             self.assertEqual(response.status_code, 200)
             body = response.json()
             self.assertEqual(body["category"], "Food")
-            self.assertEqual(body["release_stage"], "beta")
+            self.assertEqual(body["release_stage"], "smart_tag")
             self.assertTrue(body["requires_confirmation"])
             self.assertEqual(body["confidence_kind"], "model_score")
             manual = client.post("/api/ai/predict", json={"name": "Jollibee chickenjoy", "amount": 150, "selected_category": "Transport"}).json()
@@ -114,8 +126,11 @@ class UnifiedApiTests(unittest.TestCase):
             body = health.json()
             self.assertEqual(body["status"], "ok")
             self.assertTrue(body["model_loaded"])
+            self.assertTrue(body["runtime"]["python"].startswith("3.12."))
+            self.assertEqual(body["runtime"]["scikit_learn"], "1.10.0")
+            self.assertEqual(body["classifier_sha256"], main._sha256_file(main.CLASSIFIER_PATH))
             self.assertTrue(body["deployment_enabled"])
-            self.assertEqual(body["release_stage"], "beta")
+            self.assertEqual(body["release_stage"], "smart_tag")
             self.assertFalse(body["validated_deployment_enabled"])
             self.assertTrue(body["smart_tag_requires_confirmation"])
             self.assertEqual(len(body["categories"]), 10)

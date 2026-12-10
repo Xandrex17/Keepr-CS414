@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Product** | Keepr (Flutter Personal & Group Expense Tracker) |
 | **Extension Scope** | Unified Data Science Benchmarking & AI Expense Intelligence Backend + Flutter UI Integration |
-| **Course Deliverables** | 4th-Year Data Science Final Project (PSA FIES 2023 + World Bank API) & 4th-Year AI Final Project |
+| **Course Deliverables** | This repo: AI Final Project (#6-#10). Separate DS submission: `jimcsy/Keepr-Data-Science-CS-412`. Shared DS runtime integration remains available. |
 | **Baseline App** | Keepr (3rd-year App Dev / Mobile Computing CS-312 Flutter project) |
 | **Timeline** | 1-Day Sprint (3-Member Team) |
 | **Source Context** | [Context.md](./Context.md) · [ISSUES.md](./ISSUES.md) |

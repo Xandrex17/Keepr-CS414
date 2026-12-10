@@ -1,9 +1,9 @@
 # Keepr backend
 
-The beta prediction API is enabled locally. It requires confirmation for suggested
+The Smart Tag prediction API is enabled locally. It requires confirmation for suggested
 categories; confidence is secondary information. The Flutter transaction form is
 not connected yet, and no hosted deployment has happened. See
-[SMART_TAG_BETA.md](SMART_TAG_BETA.md) and [QA_REPORT.md](QA_REPORT.md).
+[SMART_TAG.md](SMART_TAG.md) and [QA_REPORT.md](QA_REPORT.md).
 
 ## Setup and server
 
@@ -68,7 +68,7 @@ regression partitions stay separate. Weight and threshold selection use validati
 
 Current old PH regression accepted accuracy is 94.59%; user-round training-exposed
 accuracy is 97.96%. The latter is learned-example regression, not independent
-deployment evidence. Runtime beta approval is separate from the saved disabled
+deployment evidence. Runtime Smart Tag approval is separate from the saved disabled
 validated-deployment flag. Historical original evaluation is under
 `artifacts/evaluation_baseline_v1/`; round-two evidence is in
 `round2_retraining.json` and `round2_results.txt`.

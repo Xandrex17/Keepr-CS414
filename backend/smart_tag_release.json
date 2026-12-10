@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "stage": "beta",
+  "stage": "smart_tag",
   "requires_confirmation": true,
   "confidence_presentation": "subtle_information",
   "reason": "User approved an experimental, editable Smart Tag suggestion flow; independent deployment accuracy is not established."

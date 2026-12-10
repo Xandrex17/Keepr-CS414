@@ -1,4 +1,4 @@
-# Render Free setup for Keepr beta
+# Render Free setup for Keepr Smart Tag
 
 The deployment files are prepared locally. No commit, push or deployment has
 happened. Use the existing Render service if you already created one; do not
@@ -68,12 +68,12 @@ future automatic deploys are disabled. It is not a step performed in this sessio
 
 ## When commit/push and deployment are approved
 
-1. Confirm the pushed commit contains the model, policy, beta config, runtime
+1. Confirm the pushed commit contains the model, policy, Smart Tag config, runtime
    modules, PSA CSV, dependency pins, `.python-version` and preflight script.
    A push of source code alone will fail if the classifier is missing.
 2. Open the existing service and choose **Manual Deploy > Deploy latest commit**.
 3. Build logs must end with preflight `status: passed`, the classifier hash, and
-   `release_stage: beta`. A mismatch is a real blocker; do not bypass verification.
+   `release_stage: smart_tag`. A mismatch is a real blocker; do not bypass verification.
 4. Startup should show Uvicorn listening on `0.0.0.0` and Render's assigned port.
 5. Open `https://YOUR-SERVICE.onrender.com/health`. Expect:
 
@@ -83,12 +83,14 @@ future automatic deploys are disabled. It is not a step performed in this sessio
      "model_loaded": true,
      "deployment_enabled": true,
      "validated_deployment_enabled": false,
-     "release_stage": "beta",
+     "release_stage": "smart_tag",
      "smart_tag_requires_confirmation": true
    }
    ```
 
-   Additional category/anomaly metadata is normal. Beta approval does not claim
+   After this update, also check `runtime.python` is 3.12.x,
+   `runtime.scikit_learn` is 1.10.0 and `classifier_sha256` matches the build log.
+   Additional category/anomaly metadata is normal. Smart Tag approval does not claim
    independent accuracy validation.
 6. Open `/docs`, then POST `/api/ai/predict` with:
 
@@ -96,7 +98,7 @@ future automatic deploys are disabled. It is not a step performed in this sessio
    {"name": "Jollibee chickenjoy", "amount": 150, "wallet_type": "solo"}
    ```
 
-   Expect category Food, action suggest, release_stage beta and
+   Expect category Food, action suggest, release_stage Smart Tag and
    requires_confirmation true. Confirm a manual Transport selection stays
    Transport, and GCash payment returns choose_category.
 7. Test DS locations and an insights request. Live CPI may fall back; that is
@@ -112,7 +114,7 @@ confidence text and local saving when requests fail.
 ## Free-hosting limits and fallback
 
 Render documents idle spin-down after 15 minutes, approximately one minute to
-wake, and an ephemeral filesystem. Treat this as a course/demo beta. Open health
+wake, and an ephemeral filesystem. Treat this as a course/demo Smart Tag. Open health
 before a demo; do not repeatedly ping just to prevent sleep. Keep wallet data in
 the phone's existing SQLite, and manual/offline saving during a cold start.
 

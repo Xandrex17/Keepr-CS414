@@ -1,5 +1,10 @@
 # Sprint Backlog & Team Issues: Keepr Data Science & AI Integration
 
+**Submission boundary:** This is the AI Final Project repository (#6-#10).
+The DS submission is maintained separately in `jimcsy/Keepr-Data-Science-CS-412`;
+DS track details below remain integration/dependency context. Flutter work is
+tracked separately under #11-#15 and is not certified by backend-only QA.
+
 This backlog splits the 1-day sprint into **15 focused issues across 3 parallel member tracks** derived strictly from [Context.md](./Context.md) and [PRD.md](./PRD.md). Every issue includes a step-by-step guide, exact expected deliverables, and verifiable acceptance criteria.
 
 > **Parallel File Ownership (Zero Merge Conflicts):**
@@ -156,7 +161,7 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
   - [x] Word-only vs. word+char ablation scores are recorded in `metrics.json`.
   - [x] `05_confusion_matrix.png` is exported and readable.
   - [x] Before/after PH merchant domain-shift test results are documented in `metrics.json`.
-- **Evaluation findings:** Current PH fitting count 480. HF accuracy 99.23%, Macro F1 99.32%. Previously inspected PH regression: 70/74 accepted correct (94.59%), 74% coverage; all 20 ambiguous inputs abstain. User-round training-exposed regression: 48/49 accepted correct (97.96%), 85.96% coverage; not independent accuracy. Beta API enabled by explicit release approval with confirmation required, separately from the unchanged validated-deployment flag. Metrics, ablation and confusion charts are retained. Independent evaluation now excludes actual corpus partitions and prior round-two descriptions. Run `python -m backend.train_models --localize --classifier-only` to reproduce; no regional bundle is exported.
+- **Evaluation findings:** Current PH fitting count 480. HF accuracy 99.23%, Macro F1 99.32%. Previously inspected PH regression: 70/74 accepted correct (94.59%), 74% coverage; all 20 ambiguous inputs abstain. User-round training-exposed regression: 48/49 accepted correct (97.96%), 85.96% coverage; not independent accuracy. Smart Tag API enabled by explicit release approval with confirmation required, separately from the unchanged validated-deployment flag. Metrics, ablation and confusion charts are retained. Independent evaluation now excludes actual corpus partitions and prior round-two descriptions. Run `python -m backend.train_models --localize --classifier-only` to reproduce; no regional bundle is exported.
 
 ---
 
@@ -166,7 +171,7 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
 - **Goal:** Load the prepared current classifier and matching policy once at startup, serve health/prediction, and mount the DS router. Personal-history warnings replace bundled aggregate fences.
 - **Step-by-Step Guide:**
   1. Create `backend/main.py` with `FastAPI(title="Keepr Intelligence API")` and `CORSMiddleware` (`allow_origins=["*"]`).
-  2. Load `backend/artifacts/classifier.joblib` and hash-matched `classification_policy.json`; read separate `smart_tag_release.json` beta approval.
+  2. Load `backend/artifacts/classifier.joblib` and hash-matched `classification_policy.json`; read separate `smart_tag_release.json` Smart Tag approval.
   3. Implement `GET /health` → `{"status": "ok", "model_loaded": true}`.
   4. Implement `POST /api/ai/predict` accepting `{ "name": str, "amount": float, "wallet_type": str = "solo" }`:
      - Strip any leading `[...]` tag before classifying `name`.
@@ -178,7 +183,7 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
   - [x] `GET /health` returns `200 OK`.
   - [x] `POST /api/ai/predict` strips existing `[Category] ` tags and returns valid JSON matching `PRD.md` §5.
   - [x] `CORSMiddleware` is enabled and `ds_routes.router` is mounted.
-- **QA status:** Beta API active locally with confirmation metadata, manual overrides, evidence/threshold checks, personal-history warnings, CORS and DS routing. Shared prediction helpers live in `ai_runtime.py`; the API does not import the training script. Unavailable models return 503. Render and Flutter integration remain pending; independent validation is not claimed.
+- **QA status:** Smart Tag API passes locally with confirmation, manual overrides, personal-history warnings, CORS and DS routing. Current local release stage is `smart_tag`; health reports runtime versions and model hash, and incompatible artifact-version warnings block startup. Existing Render commit 4243c6b is live; this update still needs manual redeployment. Flutter integration and independent validation remain pending.
 
 ---
 
@@ -195,7 +200,7 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
   - [x] All 6 endpoints return `200 OK` with valid JSON.
   - [x] Mean `/api/ai/predict` latency is `< 100 ms` and saved in `metrics.json`.
   - [x] Offline test succeeds with cached World Bank CPI fallback.
-- **QA evidence:** Current model: 37 Python tests and 54 Playwright MCP checks passed, including all seven Swagger operations, beta confirmation, history/allowance warnings and mocked offline CPI. Fifty warm inference requests averaged 2.58 ms (p50 2.47 ms, p95 3.22 ms); configured beta averaged 2.62 ms. Saved in `metrics.json` and `api_benchmark.json`. See `backend/QA_REPORT.md`. Local timings do not measure Render cold starts or Flutter integration.
+- **QA evidence:** 38 Python tests and 55 Playwright MCP checks passed for the current `smart_tag` release. All seven Swagger operations, runtime/hash health identity, confirmation, history/allowance warnings and mocked offline CPI passed. Fifty warm configured-release requests averaged 3.17 ms (p50 3.04 ms, p95 4.26 ms); isolated inference averaged 2.76 ms (p50 2.58 ms, p95 3.90 ms). Saved in `metrics.json` and `api_benchmark.json`. Existing Render commit passed ten hosted smoke checks; updated metadata needs push/redeploy verification. Hosted memory usage, cold-start timing and Flutter integration are not certified by local checks.
 
 ---
 

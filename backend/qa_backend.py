@@ -47,10 +47,12 @@ def serve(args):
 
 
 def benchmark():
+    with (ARTIFACTS / "classifier.joblib").open("rb") as handle:
+        model_hash = hashlib.file_digest(handle, "sha256").hexdigest()
     report = {"recorded_at_utc": datetime.now(timezone.utc).isoformat(),
               "transport": "HTTP over TCP loopback, requests.Session, sequential, no concurrency",
               "python": platform.python_version(), "platform": platform.platform(),
-              "classifier_sha256": hashlib.sha256((ARTIFACTS / "classifier.joblib").read_bytes()).hexdigest(),
+              "classifier_sha256": model_hash,
               "warmup_requests_per_mode": 5, "requests_per_mode": 50, "modes": {}}
     for mode, port in (("configured_release", 8000), ("test_only_real_inference", 8001)):
         with requests.Session() as client:

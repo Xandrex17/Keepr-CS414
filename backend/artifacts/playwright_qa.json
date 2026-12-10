@@ -1,7 +1,7 @@
 {
   "tool": "Playwright MCP",
-  "checked_at": "2026-12-10T13:25:52.135Z",
-  "passed": 54,
+  "checked_at": "2026-12-10T14:53:47.731Z",
+  "passed": 55,
   "checks": [
     {
       "name": "Swagger loads",
@@ -45,7 +45,7 @@
       "pass": true
     },
     {
-      "name": "Beta suggestion requires confirmation",
+      "name": "Smart Tag suggestion requires confirmation",
       "pass": true
     },
     {
@@ -59,7 +59,12 @@
       "detail": 200
     },
     {
-      "name": "Beta health metadata",
+      "name": "Smart Tag health metadata",
+      "pass": true,
+      "detail": 200
+    },
+    {
+      "name": "Runtime and artifact identity",
       "pass": true,
       "detail": 200
     },
@@ -257,5 +262,6 @@
       "pass": true
     }
   ],
-  "classifier_sha256": "86d25a9c254447d19b4e1fedb118758315ec14ee4520e6a94c411d736be41975"
+  "classifier_sha256": "86d25a9c254447d19b4e1fedb118758315ec14ee4520e6a94c411d736be41975",
+  "release_stage": "smart_tag"
 }

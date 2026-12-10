@@ -1,5 +1,12 @@
 # Project Context: Keepr — Data Science & AI Integration
 
+**Current submission boundary:** `Xandrex17/Keepr` is the AI Final Project repo
+(#6-#10); the separate DS submission is
+[`jimcsy/Keepr-Data-Science-CS-412`](https://github.com/jimcsy/Keepr-Data-Science-CS-412).
+The integration plan below retains shared DS runtime dependencies, not a combined
+course submission. Current behavior and QA supersede historical planning details:
+see `backend/SMART_TAG.md` and `backend/QA_REPORT.md`.
+
 ## 1. Overview & Timeline
 - **Goal:** As **4th-year students**, extend **Keepr** (an existing Flutter personal and group expense-tracking app originally built by 3rd-year students for their App Dev / Mobile Computing CS-312 course) to fulfill two **4th-year final course deliverables** within a **1-day sprint**:
   1. **Data Science Final Project (ASEAN Data Science Explorers / Official PH Data Format):** Exploratory data analysis backed by the official **PSA OpenSTAT 2023 Family Income and Expenditure Survey (FIES Table 7)** dataset, enriched with the live **World Bank Philippine CPI Inflation API**, and exposed through a reusable REST API integrated into Keepr.

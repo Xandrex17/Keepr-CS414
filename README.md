@@ -1,5 +1,21 @@
 # Keepr
 
+## Current AI Final Project scope
+
+This repository, `Xandrex17/Keepr`, contains the AI Final Project extension:
+Smart Tag classification, personal spending warnings, model evaluation and the
+Python API (issues #6-#10). The Flutter base originally came from CS-312.
+The Data Science submission is maintained separately in
+[jimcsy/Keepr-Data-Science-CS-412](https://github.com/jimcsy/Keepr-Data-Science-CS-412).
+Shared DS modules remain here as runtime integration dependencies; their presence
+does not merge the two course submissions or transfer authorship.
+
+The API is hosted at https://keepr-intelligence-api.onrender.com.
+The current local update names its mode `smart_tag` and uses no Beta or Assisted
+badge. It still requires confirmation and keeps confidence secondary. See
+[the mobile contract](backend/SMART_TAG.md) and [current QA](backend/QA_REPORT.md).
+Mobile HTTP integration and its UI checks remain separate follow-up work.
+
 Keepr is a Flutter personal and group expense-tracking app. Organize your
 money into wallets, record income and expenses, and keep an at-a-glance view
 of each wallet's balance.
