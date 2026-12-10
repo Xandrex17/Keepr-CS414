@@ -30,12 +30,12 @@ This PRD defines the requirements for our **4th-year team** to extend Keepr with
 
 ## 2. Target Users & User Stories
 
-**Primary Persona:** Filipino university student or young adult (especially in Batangas / CALABARZON) using Keepr to track daily personal expenses (`Solo` wallet) and shared household/outing funds (`Group` wallet).
+**Primary Persona:** Filipino university student or young adult anywhere in the Philippines using Keepr to track daily personal expenses (`Solo` wallet) and shared household/outing funds (`Group` wallet).
 
 ### Core User Stories
 - **US-1 (Smart Expense Tagging):** As a user adding an expense (e.g., `"Jollibee lunch"` or `"Jeepney pamasahe"`), I want Keepr to suggest a category tag with a confidence score so I can categorize transactions with one tap without altering Keepr's SQLite schema.
 - **US-2 (Spending Anomaly Warning):** As a user entering an unusually large expense for its predicted category, I want a non-blocking warning banner before saving so I can catch typos or overspending without being prevented from saving.
-- **US-3 (PSA FIES 2023 & CPI Insights):** As a user viewing my Home screen, I want to open an **Insights** sheet comparing my actual category budget shares (`%`) against official **PSA FIES 2023** benchmarks (`Batangas` / `CALABARZON` / `Philippines`) alongside live **World Bank PH CPI inflation** impact.
+- **US-3 (PSA FIES 2023 & CPI Insights):** As a user viewing my Home screen, I want to open an **Insights** sheet comparing my actual category budget shares (`%`) against official **PSA FIES 2023** benchmarks (default `PHILIPPINES`, selectable across all 138 regions, provinces, and HUCs) alongside live **World Bank PH CPI inflation** impact.
 - **US-4 (Offline Resilience):** As a mobile user without backend access, I want Keepr to time out gracefully in 2–3 seconds so I can still record, edit, delete, and undo transactions normally.
 
 ---
@@ -83,8 +83,8 @@ flowchart LR
 | **FR-DS-1** | **PSA FIES 2023 Ingestion & Cleaning** | Load `backend/data/psa_fies_2023.csv` using `pd.read_csv(..., skiprows=2, encoding="cp1252", na_values=[".."])` (skipping PSA's 2 header title lines and handling `ñ` in `Las Piñas`/`Parañaque`). Cover all **138** Philippine locations (`PHILIPPINES`, 17 regions, provinces & HUCs), 41 Major Expenditure Groups, and 11 Indicators (`All Income Groups` + `1st`–`10th Decile`; 5,658 data rows). Separate `"Total Family Expenditure (in millions)"` from category rows and flag `".."` subcategories (plus `"Fish and Other Seafood"`) to prevent double-counting. |
 | **FR-DS-2** | **Percentage Budget-Share Benchmarking** | Use PSA FIES category percentage shares (`0–100%`) directly for benchmarking (and compute `category_value / total_family_expenditure * 100` for any peso-valued totals, plus implied pesos in millions via `total_millions * (share_pct / 100.0)`). Map Keepr/AI expense categories cleanly to PSA major expenditure groups. |
 | **FR-DS-3** | **Live World Bank CPI API & Caching** | Fetch Philippine annual CPI inflation (`%`) from `https://api.worldbank.org/v2/country/PHL/indicator/FP.CPI.TOTL.ZG?format=json&per_page=10` (3–5s timeout). Scan `response[1]` for the **most recent non-null** `value` and retain the multi-year series. Cache in memory with a realistic hardcoded offline fallback (`3.2%`, `2024`). |
-| **FR-DS-4** | **Exported EDA Visuals** | `backend/ds_pipeline.py` exports 4 PNG charts (`dpi=150`, non-interactive `Agg` backend) to `backend/artifacts/charts/`: (1) Philippines vs. CALABARZON vs. Batangas Budget Shares, (2) Engel's Law 1st–10th Decile Spending Shift, (3) Food at Home vs. Food Outside & Staples Breakdown, and (4) PH Annual CPI Trend & Purchasing Power Erosion. |
-| **FR-DS-5** | **DS REST Endpoints** | Expose via `backend/ds_routes.py`: `GET /api/ds/locations`, `GET /api/ds/benchmarks`, `GET /api/ds/macro-benchmarks`, `GET /api/ds/insights`, and `POST /api/ds/analyze-live` (computes user category `%` shares from Keepr transactions, compares against PSA FIES 2023 benchmarks for any of the 138 Philippine locations — defaulting to `BATANGAS` — and merges live World Bank CPI erosion). |
+| **FR-DS-4** | **Exported EDA Visuals** | `backend/ds_pipeline.py` exports 4 PNG charts (`dpi=150`, non-interactive `Agg` backend) to `backend/artifacts/charts/`: (1) National & Regional Budget Shares Across the Philippines, (2) Engel's Law 1st–10th Decile Spending Shift, (3) Food at Home vs. Food Outside & Staples Breakdown, and (4) PH Annual CPI Trend & Purchasing Power Erosion. |
+| **FR-DS-5** | **DS REST Endpoints** | Expose via `backend/ds_routes.py`: `GET /api/ds/locations`, `GET /api/ds/benchmarks`, `GET /api/ds/macro-benchmarks`, `GET /api/ds/insights`, and `POST /api/ds/analyze-live` (computes user category `%` shares from Keepr transactions, compares against PSA FIES 2023 benchmarks for any of the 138 Philippine locations — defaulting to `PHILIPPINES` — and merges live World Bank CPI erosion). |
 
 ---
 
@@ -108,7 +108,7 @@ flowchart LR
 | **FR-UI-2** | **Accurate Unit & Metadata Mapping** | Always convert `Tx.amount` (`int` centavos) via `amount / 100.0` to PHP pesos before calling FastAPI. Map `Tx.type` to `'expense'`/`'income'`, `createdAt` to ISO-8601, and resolve `wallet_type` (`'group'`/`'solo'`) from `KeeprState.wallets`. |
 | **FR-UI-3** | **Smart Tag & Anomaly Banner** | In `lib/widgets/transaction_form.dart`, add a **"Smart Tag"** trigger **only when `_type == TxType.expense`** (skip/clear for `TxType.income`). Render a suggestion chip (`Suggested: Food (91%)`) that prepends `[Category] ` to `name` on tap (stripping any prior `[...]` prefix on edit/re-tag). If `is_anomaly == true`, show a non-blocking warning banner above **Save**. |
 | **FR-UI-4** | **Tag Length & Overflow Safety** | Raise `LengthLimitingTextInputFormatter(30)` in `lib/widgets/transaction_form.dart` to `60`, and wrap the left title `Column` in `lib/widgets/expense_row.dart` with `Expanded` + `TextOverflow.ellipsis`. |
-| **FR-UI-5** | **Insights Modal Bottom Sheet** | Add an **Insights** icon button in `lib/app_shell.dart`'s `AppBar` actions on the Home tab opening `lib/widgets/insights_sheet.dart`, displaying total `₱` spend, top category, user budget share vs. **PSA FIES 2023** benchmark (`Batangas` / `CALABARZON` / `Philippines`), live **World Bank PH CPI** erosion, and an offline fallback state with **Retry**. |
+| **FR-UI-5** | **Insights Modal Bottom Sheet** | Add an **Insights** icon button in `lib/app_shell.dart`'s `AppBar` actions on the Home tab opening `lib/widgets/insights_sheet.dart`, displaying total `₱` spend, top category, user budget share vs. **PSA FIES 2023** benchmark (default `PHILIPPINES`, selectable across all 138 locations), live **World Bank PH CPI** erosion, and an offline fallback state with **Retry**. |
 
 ---
 
@@ -137,7 +137,7 @@ flowchart LR
 **Request:**
 ```json
 {
-  "region": "BATANGAS",
+  "region": "PHILIPPINES",
   "decile": "All Income Groups",
   "transactions": [
     {
@@ -154,7 +154,7 @@ flowchart LR
 ```json
 {
   "source": "live",
-  "region": "BATANGAS",
+  "region": "PHILIPPINES",
   "decile": "All Income Groups",
   "total_expense_php": 245.5,
   "total_income_php": 0.0,
@@ -164,8 +164,8 @@ flowchart LR
       "category": "Food",
       "user_spend_php": 245.5,
       "user_share_pct": 100.0,
-      "psa_benchmark_pct": 35.5,
-      "variance_pct": 64.5
+      "psa_benchmark_pct": 40.9,
+      "variance_pct": 59.1
     }
   ],
   "inflation_erosion_php": 7.86,

@@ -80,14 +80,14 @@
     - **41 Major Expenditure Group Rows per location (138 × 41 = 5,658 rows):**
       - Row 1 (`"Total Family Expenditure (in millions)"`) reports aggregate expenditure in **millions of pesos** (e.g., `₱7,091,080.55M` PH, `₱1,335,720.46M` CALABARZON, `₱227,519.31M` Batangas).
       - The remaining 40 rows report **percentage budget shares (`0–100%`)** of total family expenditure. Top-level expenditure groups sum to `~100%`; rows prefixed with `".."` (plus `"Fish and Other Seafood"`) are subcategories. Missing values are encoded as `".."`.
-      - *Benchmarking Math:* Compare a user's Keepr category share (`user_category_spend / user_total_expense * 100`) directly against the PSA FIES percentage share for their selected location (default `"BATANGAS"`), and compute implied peso expenditure in millions via `total_expenditure_millions * (share_pct / 100.0)` when plotting peso-value comparisons.
+      - *Benchmarking Math:* Compare a user's Keepr category share (`user_category_spend / user_total_expense * 100`) directly against the PSA FIES percentage share for their selected location (default `"PHILIPPINES"`), and compute implied peso expenditure in millions via `total_expenditure_millions * (share_pct / 100.0)` when plotting peso-value comparisons.
 - **Live Public Inflation API (with Cached Fallback):**
   - **World Bank Open Data API:** `https://api.worldbank.org/v2/country/PHL/indicator/FP.CPI.TOTL.ZG?format=json&per_page=10`
   - Retrieves Philippine annual CPI inflation (`%`) to measure real purchasing power erosion against nominal `₱` spending.
   - *Parser note:* Scan `response[1]` for the **most recent non-null** `value` (latest year entries are often `null`) and retain a multi-year series + realistic hardcoded fallback (e.g., `3.2%`, year `2024`) so offline demos never break.
 
 ### B. Cleaning & Feature Engineering (`backend/ds_pipeline.py`)
-1. **Parse PSA OpenSTAT Format:** Load with `skiprows=2`, `encoding="cp1252"`, and `na_values=[".."]`; normalize whitespace and support case-insensitive lookup across all **138** locations (`PHILIPPINES`, all 17 regions, provinces & HUCs, spotlighting `PHILIPPINES`, `NATIONAL CAPITAL REGION`, `REGION IVA - CALABARZON`, and `BATANGAS`).
+1. **Parse PSA OpenSTAT Format:** Load with `skiprows=2`, `encoding="cp1252"`, and `na_values=[".."]`; normalize whitespace and support case-insensitive lookup across all **138** Philippine locations (`PHILIPPINES`, all 17 regions, provinces & HUCs; default `"PHILIPPINES"`).
 2. **Separate Totals, Major Groups, and Subcategories:**
    - Extract `"Total Family Expenditure (in millions)"` per location and decile into a totals lookup.
    - Flag top-level major expenditure groups vs. `".."` subcategories (and `"Fish and Other Seafood"`) so pie/bar totals never double-count subcategories.
@@ -96,17 +96,17 @@
 4. **Inflation Erosion Metric:** Compute real purchasing power erosion (`nominal_php * (cpi_pct / 100.0)`) and real-value equivalent (`nominal_php / (1 + cpi_pct / 100.0)`) using the live/cached World Bank PH CPI rate.
 
 ### C. Exploratory Data Analysis Visuals (Exported to `backend/artifacts/charts/`)
-1. **`01_regional_budget_comparison.png` — National, Regional & Provincial Budget Shares:** Grouped horizontal bar chart comparing top major expenditure shares (`Food`, `Housing & Utilities`, `Transport`, `Health`, `Education`, `Communication`) across `PHILIPPINES`, `NATIONAL CAPITAL REGION`, `REGION IVA - CALABARZON`, and `BATANGAS` (plus nationwide top/bottom province comparison).
-2. **`02_engels_law_decile_curve.png` — Income Decile Spending Shift (1st to 10th Decile):** Line/area chart demonstrating Engel's Law across `1st Decile` to `10th Decile` in Batangas/CALABARZON/PH (e.g., Food share dropping from `57.6%` → `26.7%` nationally while Housing, Transport, Health, and Financial Services rise).
-3. **`03_food_subcategory_breakdown.png` — Food at Home vs. Food Outside the Home & Staples:** Stacked bar chart comparing `Food Consumed at Home` vs. `Food Regularly Consumed Outside the Home` and key food staples (`Bread and Cereals`, `Meat`, `Fish and Other Seafood`) across key regions/deciles.
-4. **`04_ph_cpi_inflation_erosion.png` — Philippine Annual CPI Trend & Purchasing Power Erosion:** Multi-year World Bank PH CPI `%` line chart paired with estimated annual purchasing power erosion on a typical Batangas/CALABARZON household budget.
+1. **`01_regional_budget_comparison.png` — National & Regional Budget Shares Across the Philippines:** Grouped horizontal bar chart comparing top major expenditure shares (`Food`, `Housing & Utilities`, `Transport`, `Health`, `Education`, `Communication`) across `PHILIPPINES` and major regions (e.g., `NATIONAL CAPITAL REGION`, `REGION IVA - CALABARZON`, `REGION VII - CENTRAL VISAYAS`, `REGION XI - DAVAO REGION`, plus nationwide top/bottom province highlights).
+2. **`02_engels_law_decile_curve.png` — Income Decile Spending Shift (1st to 10th Decile):** Line/area chart demonstrating Engel's Law across `1st Decile` to `10th Decile` nationwide (`PHILIPPINES`, where Food share drops from `57.6%` → `26.7%` while Housing, Transport, Health, and Financial Services rise).
+3. **`03_food_subcategory_breakdown.png` — Food at Home vs. Food Outside the Home & Staples:** Stacked bar chart comparing `Food Consumed at Home` vs. `Food Regularly Consumed Outside the Home` and key food staples (`Bread and Cereals`, `Meat`, `Fish and Other Seafood`) across key Philippine regions/deciles.
+4. **`04_ph_cpi_inflation_erosion.png` — Philippine Annual CPI Trend & Purchasing Power Erosion:** Multi-year World Bank PH CPI `%` line chart paired with estimated annual purchasing power erosion on a typical Philippine household budget.
 
 ### D. Reusable REST API Contract (`/api/ds/*`)
 - `GET /api/ds/locations` — Returns the list of all 138 available PSA FIES 2023 locations (`PHILIPPINES`, regions, provinces, HUCs) so Keepr users can select their local benchmark.
-- `GET /api/ds/benchmarks?region=BATANGAS&decile=All+Income+Groups` — Returns cleaned PSA FIES 2023 total expenditure (in millions) and major expenditure group percentage shares for any of the 138 locations and 11 income deciles.
+- `GET /api/ds/benchmarks?region=PHILIPPINES&decile=All+Income+Groups` — Returns cleaned PSA FIES 2023 total expenditure (in millions) and major expenditure group percentage shares for any of the 138 locations and 11 income deciles.
 - `GET /api/ds/macro-benchmarks` — Returns live/cached Philippine annual CPI inflation `%`, `cpi_year`, multi-year CPI history, and `is_cached_fallback`.
-- `GET /api/ds/insights?region=BATANGAS&decile=All+Income+Groups` — Returns aggregated PSA FIES insights (top expenditure categories, Food vs. Housing vs. Transport shares, 1st vs. 10th decile gap, and CPI purchasing power erosion).
-- `POST /api/ds/analyze-live` — Accepts Keepr's local SQLite transaction list (`[{ "name", "amount", "type", "timestamp", "wallet_type" }]`) plus optional `region` (default `"BATANGAS"`) and `decile` (default `"All Income Groups"`), computes the user's actual category percentage shares (`category_spend / total_expense * 100`), compares them against PSA FIES 2023 benchmarks, and merges live World Bank CPI inflation erosion.
+- `GET /api/ds/insights?region=PHILIPPINES&decile=All+Income+Groups` — Returns aggregated PSA FIES insights (top expenditure categories, Food vs. Housing vs. Transport shares, 1st vs. 10th decile gap, and CPI purchasing power erosion).
+- `POST /api/ds/analyze-live` — Accepts Keepr's local SQLite transaction list (`[{ "name", "amount", "type", "timestamp", "wallet_type" }]`) plus optional `region` (default `"PHILIPPINES"`) and `decile` (default `"All Income Groups"`), computes the user's actual category percentage shares (`category_spend / total_expense * 100`), compares them against PSA FIES 2023 benchmarks, and merges live World Bank CPI inflation erosion.
 
 ---
 
@@ -145,7 +145,7 @@
 ## 7. Flutter UI Integration Specification
 1. **Service Layer (`lib/services/keepr_intelligence_service.dart`):**
    - `analyzeTransaction({required String name, required int amountCents, required String walletType})` → converts `amountCents / 100.0` to PHP pesos and calls `POST /api/ai/predict` (2–3s timeout).
-   - `fetchLiveInsights({required List<Tx> transactions, required List<Wallet> wallets, String region = 'BATANGAS', String decile = 'All Income Groups'})` → calls `POST /api/ds/analyze-live` (falling back to `GET /api/ds/insights` if local list is empty). Converts `tx.amount / 100.0`, maps `tx.type` to `'expense'`/`'income'`, formats `tx.createdAt.toIso8601String()`, and resolves `wallet_type` (`'group'`/`'solo'`) from `KeeprState.wallets`.
+   - `fetchLiveInsights({required List<Tx> transactions, required List<Wallet> wallets, String region = 'PHILIPPINES', String decile = 'All Income Groups'})` → calls `POST /api/ds/analyze-live` (falling back to `GET /api/ds/insights` if local list is empty). Converts `tx.amount / 100.0`, maps `tx.type` to `'expense'`/`'income'`, formats `tx.createdAt.toIso8601String()`, and resolves `wallet_type` (`'group'`/`'solo'`) from `KeeprState.wallets`.
 2. **Add Transaction Modal (`lib/widgets/transaction_form.dart`):**
    - Only trigger `analyzeTransaction` when `_type == TxType.expense` (skip for `TxType.income`).
    - Trigger via a **"Smart Tag"** button; display a compact suggestion chip (`Suggested: Food (91%)`) that prepends `[Category] ` (stripping any prior `[...]` prefix on edit/re-tag).
@@ -154,6 +154,6 @@
 3. **Insights Entry Point (`lib/app_shell.dart`):**
    - Add an **Insights** icon button in `AppShell`'s `AppBar` actions on the Home tab opening a modal bottom sheet (`lib/widgets/insights_sheet.dart`) displaying:
      - Top spending category & total `₱` spend
-     - User's category budget share vs. **PSA FIES 2023 benchmark** (Batangas / CALABARZON / Philippines)
+     - User's category budget share vs. **PSA FIES 2023 benchmark** (default `PHILIPPINES`, selectable across all 138 regions/provinces/HUCs)
      - Live **World Bank PH CPI inflation `%`** & estimated purchasing power erosion
      - Clean offline fallback UI with **Retry** when the backend is unreachable

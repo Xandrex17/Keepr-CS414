@@ -35,7 +35,7 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
 - **Goal:** Clean `backend/data/psa_fies_2023.csv` into structured regional/decile benchmark tables ready for both EDA charts and `/api/ds/*` endpoints.
 - **Step-by-Step Guide:**
   1. Create `backend/ds_pipeline.py` loading `psa_fies_2023.csv` with `skiprows=2, encoding="cp1252", na_values=[".."]`.
-  2. Normalize location names across all **138** entities (`PHILIPPINES`, all 17 regions, provinces & HUCs; case-insensitive lookup with `BATANGAS`, `REGION IVA - CALABARZON`, `NATIONAL CAPITAL REGION`, and `PHILIPPINES` verified) and strip extra whitespace from `Major Expenditure Group`.
+  2. Normalize location names across all **138** Philippine entities (`PHILIPPINES`, all 17 regions, provinces & HUCs; case-insensitive lookup with `"PHILIPPINES"` as default) and strip extra whitespace from `Major Expenditure Group`.
   3. Separate `"Total Family Expenditure (in millions)"` rows into a totals table; keep the 40 category rows as percentage shares (`0–100%`) and add helper math to compute implied peso expenditure in millions (`total_millions * (share_pct / 100.0)`) and user budget shares (`category_spend / total_expense * 100`).
   4. Flag top-level expenditure groups vs. `".."` subcategories (and `"Fish and Other Seafood"`) so totals sum to `~100%` without double-counting, and coalesce the split `"..Ready Made Food..."` rows.
   5. Define a clean mapping dictionary linking Keepr/AI expense categories (`Food`, `Utilities & Housing`, `Transport`, `Communication`, `Health`, `Education`, `Shopping & Clothing`, `Entertainment`, `Personal Care`, `Others`) to PSA FIES major expenditure groups.
@@ -71,10 +71,10 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
 - **Goal:** Generate 4 clean, report-ready PNG charts directly from `backend/ds_pipeline.py` for the Data Science final report and presentation.
 - **Step-by-Step Guide:**
   Using `matplotlib` (`matplotlib.use("Agg")`) and `seaborn` (`dpi=150`, `bbox_inches="tight"`), export:
-  1. `01_regional_budget_comparison.png` — Grouped horizontal bar chart comparing top major expenditure shares (`%`) across `PHILIPPINES`, `NATIONAL CAPITAL REGION`, `REGION IVA - CALABARZON`, and `BATANGAS` (plus nationwide provincial highlights).
-  2. `02_engels_law_decile_curve.png` — Line/area chart of expenditure shares across `1st Decile` → `10th Decile` (highlighting Food share declining while Housing, Transport, Health, and Financial Services increase).
+  1. `01_regional_budget_comparison.png` — Grouped horizontal bar chart comparing top major expenditure shares (`%`) across `PHILIPPINES` and major regions (`NATIONAL CAPITAL REGION`, `REGION IVA - CALABARZON`, `REGION VII - CENTRAL VISAYAS`, `REGION XI - DAVAO REGION`, plus nationwide provincial highlights).
+  2. `02_engels_law_decile_curve.png` — Line/area chart of expenditure shares across `1st Decile` → `10th Decile` nationwide (highlighting Food share declining while Housing, Transport, Health, and Financial Services increase).
   3. `03_food_subcategory_breakdown.png` — Stacked bar chart comparing `Food Consumed at Home` vs. `Food Regularly Consumed Outside the Home` and key staples (`Bread and Cereals`, `Meat`, `Fish and Other Seafood`).
-  4. `04_ph_cpi_inflation_erosion.png` — Multi-year World Bank PH annual CPI `%` trend paired with estimated annual purchasing power erosion on a typical Batangas/CALABARZON household budget.
+  4. `04_ph_cpi_inflation_erosion.png` — Multi-year World Bank PH annual CPI `%` trend paired with estimated annual purchasing power erosion on a typical Philippine household budget.
 - **Expected Result:** 4 readable, high-resolution PNG charts in `backend/artifacts/charts/`.
 - **Acceptance Criteria:**
   - [ ] Running `python backend/ds_pipeline.py` generates all 4 PNGs headlessly without errors.
@@ -89,15 +89,15 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
 - **Goal:** Expose all 5 reusable Data Science endpoints via `backend/ds_routes.py` (`APIRouter(prefix="/api/ds")`) for Keepr and Swagger `/docs`.
 - **Step-by-Step Guide:**
   1. `GET /api/ds/locations` — Returns all 138 available PSA FIES 2023 locations (`PHILIPPINES`, regions, provinces, HUCs).
-  2. `GET /api/ds/benchmarks?region=BATANGAS&decile=All+Income+Groups` — Returns PSA FIES 2023 total expenditure (millions) and major expenditure group `%` shares for any of the 138 locations.
+  2. `GET /api/ds/benchmarks?region=PHILIPPINES&decile=All+Income+Groups` — Returns PSA FIES 2023 total expenditure (millions) and major expenditure group `%` shares for any of the 138 locations.
   3. `GET /api/ds/macro-benchmarks` — Returns live/cached World Bank PH CPI `%`, `cpi_year`, history, and `is_cached_fallback`.
-  4. `GET /api/ds/insights?region=BATANGAS&decile=All+Income+Groups` — Returns aggregated PSA FIES insights (top categories, 1st vs. 10th decile Food share shift, CPI erosion benchmark).
+  4. `GET /api/ds/insights?region=PHILIPPINES&decile=All+Income+Groups` — Returns aggregated PSA FIES insights (top categories, 1st vs. 10th decile Food share shift, CPI erosion benchmark).
   5. `POST /api/ds/analyze-live` — Accepts `{ "region", "decile", "transactions": [...] }` (amounts in PHP pesos), extracts `[Category]` tags (or maps uncategorized), computes user budget shares (`category_spend / total_expense * 100`), compares each against PSA FIES 2023 benchmarks (`variance_pct`), and attaches live World Bank CPI erosion. If `transactions` is empty, return PSA dataset insights with `"source": "dataset_fallback"`.
 - **Expected Result:** `backend/ds_routes.py` ready to mount into `backend/main.py` via `app.include_router(ds_router)`.
 - **Acceptance Criteria:**
   - [ ] All 5 `/api/ds/*` endpoints return `200 OK` with schemas matching `PRD.md` §5.
   - [ ] `POST /api/ds/analyze-live` handles empty transaction lists and untagged names without 500 errors.
-  - [ ] `region` and `decile` query/body params work for any of the 138 locations and default safely to `BATANGAS` and `All Income Groups`.
+  - [ ] `region` and `decile` query/body params work for any of the 138 locations and default safely to `PHILIPPINES` and `All Income Groups`.
 
 ---
 
@@ -219,7 +219,7 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
   1. Create `lib/services/keepr_intelligence_service.dart` with typed models (`AiPredictionResult`, `InsightsResult`, `CategoryBenchmarkItem`).
   2. Set platform-aware base URL (`http://10.0.2.2:8000` on Android, `http://127.0.0.1:8000` on iOS/Desktop, overridable via `--dart-define=KEEPR_API_URL=...`).
   3. Implement `analyzeTransaction({required String name, required int amountCents, required String walletType})` converting `amountCents / 100.0` → PHP pesos (`POST /api/ai/predict`, 3s timeout, returns `null` on error).
-  4. Implement `fetchLiveInsights({required List<Tx> transactions, required List<Wallet> wallets, String region = 'BATANGAS', String decile = 'All Income Groups'})` calling `POST /api/ds/analyze-live` (or `GET /api/ds/insights` if empty), converting `tx.amount / 100.0` and resolving `wallet.isGroup ? 'group' : 'solo'`.
+  4. Implement `fetchLiveInsights({required List<Tx> transactions, required List<Wallet> wallets, String region = 'PHILIPPINES', String decile = 'All Income Groups'})` calling `POST /api/ds/analyze-live` (or `GET /api/ds/insights` if empty), converting `tx.amount / 100.0` and resolving `wallet.isGroup ? 'group' : 'solo'`.
 - **Expected Result:** Null-safe, offline-resilient `KeeprIntelligenceService`.
 - **Acceptance Criteria:**
   - [ ] `Tx.amount` is always divided by `100.0` before sending to FastAPI.
@@ -271,7 +271,7 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
   2. Create `lib/widgets/insights_sheet.dart` calling `KeeprIntelligenceService.fetchLiveInsights(...)` and displaying:
      - Source badge (`Live Wallet Insights` vs. `PSA FIES 2023 Benchmark`)
      - Total `₱` spend & top spending category
-     - User category budget share (`%`) vs. **PSA FIES 2023** (`Batangas` / `CALABARZON` / `Philippines`) comparison
+     - User category budget share (`%`) vs. **PSA FIES 2023** (default `PHILIPPINES`, selectable across all 138 locations) comparison
      - Live **World Bank PH CPI `%`** & estimated purchasing power erosion
      - Offline fallback UI with **Retry** button if `null`
   3. Run `flutter test` and confirm all tests pass.
