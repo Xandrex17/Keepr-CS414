@@ -95,9 +95,9 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
   5. `POST /api/ds/analyze-live` — Accepts `{ "region", "decile", "transactions": [...] }` (amounts in PHP pesos), extracts `[Category]` tags (or maps uncategorized), computes user budget shares (`category_spend / total_expense * 100`), compares each against PSA FIES 2023 benchmarks (`variance_pct`), and attaches live World Bank CPI erosion. If `transactions` is empty, return PSA dataset insights with `"source": "dataset_fallback"`.
 - **Expected Result:** `backend/ds_routes.py` ready to mount into `backend/main.py` via `app.include_router(ds_router)`.
 - **Acceptance Criteria:**
-  - [ ] All 5 `/api/ds/*` endpoints return `200 OK` with schemas matching `PRD.md` §5.
-  - [ ] `POST /api/ds/analyze-live` handles empty transaction lists and untagged names without 500 errors.
-  - [ ] `region` and `decile` query/body params work for any of the 138 locations and default safely to `PHILIPPINES` and `All Income Groups`.
+  - [x] All 5 `/api/ds/*` endpoints return `200 OK` with schemas matching `PRD.md` §5.
+  - [x] `POST /api/ds/analyze-live` handles empty transaction lists and untagged names without 500 errors.
+  - [x] `region` and `decile` query/body params work for any of the 138 locations and default safely to `PHILIPPINES` and `All Income Groups`.
 
 ---
 
