@@ -41,10 +41,10 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
   5. Define a clean mapping dictionary linking Keepr/AI expense categories (`Food`, `Utilities & Housing`, `Transport`, `Communication`, `Health`, `Education`, `Shopping & Clothing`, `Entertainment`, `Personal Care`, `Others`) to PSA FIES major expenditure groups.
 - **Expected Result:** Reusable `load_psa_fies()`, `list_locations()`, and `get_region_benchmarks(region, decile)` functions in `backend/ds_pipeline.py`.
 - **Acceptance Criteria:**
-  - [ ] All 138 Philippine locations (including `City of Las Piñas` and `City of Parañaque` with `cp1252` encoding) and all 11 income columns (`All Income Groups` + `1st`–`10th Decile`) parse without errors.
-  - [ ] Top-level major expenditure group shares sum to `~100%` per location/decile (no subcategory double-counting).
-  - [ ] `".."` missing markers are converted to `NaN` / handled safely.
-  - [ ] Keepr-to-PSA category mapping covers all AI output categories.
+  - [x] All 138 Philippine locations (including `City of Las Piñas` and `City of Parañaque` with `cp1252` encoding) and all 11 income columns (`All Income Groups` + `1st`–`10th Decile`) parse without errors.
+  - [x] Top-level major expenditure group shares sum to `~100%` per location/decile (no subcategory double-counting).
+  - [x] `".."` missing markers are converted to `NaN` / handled safely.
+  - [x] Keepr-to-PSA category mapping covers all AI output categories.
 
 ---
 
