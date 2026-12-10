@@ -77,9 +77,9 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
   4. `04_ph_cpi_inflation_erosion.png` — Multi-year World Bank PH annual CPI `%` trend paired with estimated annual purchasing power erosion on a typical Philippine household budget.
 - **Expected Result:** 4 readable, high-resolution PNG charts in `backend/artifacts/charts/`.
 - **Acceptance Criteria:**
-  - [ ] Running `python backend/ds_pipeline.py` generates all 4 PNGs headlessly without errors.
-  - [ ] All charts include clear titles, axis labels (`%` or `₱`), legends, and zero clipped text.
-  - [ ] Numbers match `psa_fies_2023.csv` and World Bank PH CPI data accurately.
+  - [x] Running `python backend/ds_pipeline.py` generates all 4 PNGs headlessly without errors.
+  - [x] All charts include clear titles, axis labels (`%` or `₱`), legends, and zero clipped text.
+  - [x] Numbers match `psa_fies_2023.csv` and World Bank PH CPI data accurately.
 
 ---
 

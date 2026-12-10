@@ -15,6 +15,7 @@ from typing import Dict, List, Optional, Tuple
 import pandas as pd
 
 DATA_PATH = Path(__file__).resolve().parent / "data" / "psa_fies_2023.csv"
+CHARTS_DIR = Path(__file__).resolve().parent / "artifacts" / "charts"
 
 REGION_COL = "Region, Province, and HUC"
 GROUP_COL = "Major Expenditure Group"
@@ -335,8 +336,282 @@ def get_region_benchmarks(
     }
 
 
+def export_eda_charts(output_dir: Path = CHARTS_DIR) -> List[Path]:
+    """Generate and save the 4 PSA FIES 2023 + World Bank PH CPI EDA charts."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import seaborn as sns
+
+    from macro import compute_inflation_erosion, get_macro_benchmarks
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    sns.set_theme(style="whitegrid", context="notebook")
+
+    data = load_psa_fies()
+    exported: List[Path] = []
+
+    featured_regions = [
+        ("PHILIPPINES", "Philippines\n(National)"),
+        ("NATIONAL CAPITAL REGION", "NCR"),
+        ("REGION IVA - CALABARZON", "CALABARZON"),
+        ("REGION VII - CENTRAL VISAYAS", "Central Visayas"),
+        ("REGION XI - DAVAO REGION", "Davao Region"),
+    ]
+
+    # ------------------------------------------------------------------
+    # Chart 1: National & Regional Budget Shares (Top 6 Keepr Categories)
+    # ------------------------------------------------------------------
+    top_cats = [
+        "Food",
+        "Utilities & Housing",
+        "Transport",
+        "Shopping & Clothing",
+        "Communication",
+        "Education",
+    ]
+    rows_c1 = []
+    for raw_loc, short_label in featured_regions:
+        bench = get_region_benchmarks(raw_loc, DEFAULT_DECILE)
+        cat_map = bench["keepr_category_benchmarks"]
+        for cat in top_cats:
+            rows_c1.append(
+                {"Region": short_label, "Category": cat, "Share (%)": cat_map[cat]}
+            )
+    df_c1 = pd.DataFrame(rows_c1)
+
+    fig, ax = plt.subplots(figsize=(11, 6.2))
+    sns.barplot(
+        data=df_c1,
+        y="Category",
+        x="Share (%)",
+        hue="Region",
+        palette="viridis",
+        ax=ax,
+    )
+    ax.set_title(
+        "PSA FIES 2023: Household Budget Shares Across Philippine Regions (All Income Groups)",
+        fontsize=13,
+        fontweight="bold",
+        pad=12,
+    )
+    ax.set_xlabel("Share of Total Annual Family Expenditure (%)")
+    ax.set_ylabel("")
+    ax.set_xlim(0, max(50, df_c1["Share (%)"].max() + 6))
+    ax.legend(title="Location", loc="lower right", frameon=True)
+    for container in ax.containers:
+        ax.bar_label(container, fmt="%.1f%%", fontsize=7.5, padding=2)
+    p1 = output_dir / "01_regional_budget_comparison.png"
+    fig.savefig(p1, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+    exported.append(p1)
+
+    # ------------------------------------------------------------------
+    # Chart 2: Engel's Law — Income Decile Spending Shift (1st -> 10th)
+    # ------------------------------------------------------------------
+    deciles = INCOME_COLUMNS[1:]  # 1st Decile .. 10th Decile
+    decile_labels = [d.replace(" Decile", "") for d in deciles]
+    tracked_cats = [
+        ("Food", "#d95f02", (0, 8), (6, 7)),
+        ("Utilities & Housing", "#1b9e77", (0, 8), (6, -9)),
+        ("Transport", "#7570b3", (0, 7), (6, 4)),
+        ("Health", "#e7298a", (0, -11), (6, 7)),
+        ("Education", "#66a61e", (0, 7), (6, -2)),
+        ("Communication", "#e6ab02", (0, -2), (6, -11)),
+    ]
+
+    fig, ax = plt.subplots(figsize=(10.5, 5.8))
+    for cat, color, left_off, right_off in tracked_cats:
+        vals = [
+            get_region_benchmarks(DEFAULT_REGION, dec)["keepr_category_benchmarks"][cat]
+            for dec in deciles
+        ]
+        ax.plot(
+            decile_labels,
+            vals,
+            marker="o",
+            linewidth=2.4,
+            label=cat,
+            color=color,
+        )
+        # Annotate 1st and 10th decile endpoints with non-overlapping offsets
+        ax.annotate(
+            f"{vals[0]:.1f}%",
+            (decile_labels[0], vals[0]),
+            textcoords="offset points",
+            xytext=left_off,
+            ha="center",
+            fontsize=8,
+            color=color,
+            fontweight="bold",
+        )
+        ax.annotate(
+            f"{vals[-1]:.1f}%",
+            (decile_labels[-1], vals[-1]),
+            textcoords="offset points",
+            xytext=right_off,
+            fontsize=8,
+            color=color,
+            fontweight="bold",
+        )
+
+    ax.set_title(
+        "Engel's Law in the Philippines (PSA FIES 2023): Budget Share Shift from 1st to 10th Income Decile",
+        fontsize=12.5,
+        fontweight="bold",
+        pad=12,
+    )
+    ax.set_xlabel("Per Capita Income Decile (Poorest 1st -> Richest 10th)")
+    ax.set_ylabel("Share of Total Family Expenditure (%)")
+    ax.set_ylim(0, 64)
+    ax.legend(title="Expense Category", loc="upper right", ncol=2, frameon=True)
+    p2 = output_dir / "02_engels_law_decile_curve.png"
+    fig.savefig(p2, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+    exported.append(p2)
+
+    # ------------------------------------------------------------------
+    # Chart 3: Food at Home vs. Food Outside & Key Staples Breakdown
+    # ------------------------------------------------------------------
+    sub_df = data.subcategories
+    food_home_col = "Food Consumed at Home"
+    food_out_col = "Food Regularly Consumed Outside the Home"
+    staples = [
+        "Bread and Cereals",
+        "Meat",
+        "Fish and Other Seafood",
+        "Vegetables",
+        "Milk, Dairy Products, Egg",
+    ]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5.4))
+
+    # Left panel: Food at Home vs Outside the Home (stacked bar)
+    reg_labels = [short for _, short in featured_regions]
+    home_vals = []
+    out_vals = []
+    for raw_loc, _ in featured_regions:
+        loc_sub = sub_df.loc[sub_df[REGION_COL] == raw_loc].set_index("group_clean")
+        home_vals.append(float(loc_sub.loc[food_home_col, DEFAULT_DECILE]))
+        out_vals.append(float(loc_sub.loc[food_out_col, DEFAULT_DECILE]))
+
+    ax1.bar(reg_labels, home_vals, label="Food Consumed at Home", color="#2b8cbe")
+    ax1.bar(
+        reg_labels,
+        out_vals,
+        bottom=home_vals,
+        label="Food Outside the Home",
+        color="#f03b20",
+    )
+    for i, (h, o) in enumerate(zip(home_vals, out_vals)):
+        ax1.text(i, h / 2, f"{h:.1f}%", ha="center", va="center", color="white", fontweight="bold", fontsize=8.5)
+        ax1.text(i, h + o / 2, f"{o:.1f}%", ha="center", va="center", color="white", fontweight="bold", fontsize=8.5)
+    ax1.set_title("Food at Home vs. Dining Out (% of Total Budget)", fontsize=11, fontweight="bold")
+    ax1.set_ylabel("Share of Total Family Expenditure (%)")
+    ax1.set_ylim(0, max(h + o for h, o in zip(home_vals, out_vals)) + 8)
+    ax1.tick_params(axis="x", labelsize=8.5)
+    ax1.legend(loc="upper right", frameon=True)
+
+    # Right panel: Top Philippine Food Staples (1st vs All vs 10th Decile)
+    ph_sub = sub_df.loc[sub_df[REGION_COL] == DEFAULT_REGION].set_index("group_clean")
+    staple_rows = []
+    for st in staples:
+        for dec in ["1st Decile", "All Income Groups", "10th Decile"]:
+            staple_rows.append(
+                {
+                    "Staple": st.replace(", Dairy Products, Egg", "\n& Dairy/Egg").replace(" and Other ", "\n& "),
+                    "Income Group": dec,
+                    "Share (%)": float(ph_sub.loc[st, dec]),
+                }
+            )
+    df_staples = pd.DataFrame(staple_rows)
+    sns.barplot(
+        data=df_staples,
+        x="Staple",
+        y="Share (%)",
+        hue="Income Group",
+        palette="Set2",
+        ax=ax2,
+    )
+    ax2.set_title("Philippines Key Food Staples by Income Decile", fontsize=11, fontweight="bold")
+    ax2.set_xlabel("")
+    ax2.set_ylabel("Share of Total Family Expenditure (%)")
+    ax2.tick_params(axis="x", labelsize=8.5)
+    for container in ax2.containers:
+        ax2.bar_label(container, fmt="%.1f%%", fontsize=7.5, padding=2)
+    ax2.legend(title="Income Tier", loc="upper right", frameon=True)
+
+    fig.suptitle(
+        "PSA FIES 2023: Philippine Food Expenditure Subcategory Breakdown",
+        fontsize=13,
+        fontweight="bold",
+        y=1.02,
+    )
+    p3 = output_dir / "03_food_subcategory_breakdown.png"
+    fig.savefig(p3, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+    exported.append(p3)
+
+    # ------------------------------------------------------------------
+    # Chart 4: World Bank PH Annual CPI Trend & Purchasing Power Erosion
+    # ------------------------------------------------------------------
+    macro = get_macro_benchmarks()
+    hist = macro["history"]
+    years = [str(item["year"]) for item in hist]
+    cpis = [float(item["cpi_pct"]) for item in hist]
+    latest_cpi = float(macro["ph_cpi_inflation_pct"])
+    latest_year = int(macro["cpi_year"])
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5.2))
+
+    # Left: Multi-year PH CPI trend
+    ax1.plot(years, cpis, marker="o", linewidth=2.5, color="#c51b8a")
+    ax1.fill_between(years, cpis, alpha=0.15, color="#c51b8a")
+    for x, y in zip(years, cpis):
+        ax1.annotate(f"{y:.2f}%", (x, y), textcoords="offset points", xytext=(0, 7), ha="center", fontsize=8)
+    ax1.set_title(
+        f"Philippines Annual CPI Inflation Trend (World Bank, Latest {latest_year}: {latest_cpi:.2f}%)",
+        fontsize=10.5,
+        fontweight="bold",
+    )
+    ax1.set_xlabel("Year")
+    ax1.set_ylabel("Annual CPI Inflation (%)")
+    ax1.set_ylim(0, max(cpis) + 1.5)
+    ax1.tick_params(axis="x", rotation=30)
+
+    # Right: Annual Purchasing Power Erosion on Sample Monthly Household Budgets
+    monthly_budgets = [15000, 30000, 50000, 100000]
+    labels_b = [f"PHP {b:,}/mo\n(PHP {b*12:,}/yr)" for b in monthly_budgets]
+    erosions = [compute_inflation_erosion(b * 12, latest_cpi)["erosion_php"] for b in monthly_budgets]
+    bars = ax2.bar(labels_b, erosions, color="#3182bd")
+    ax2.bar_label(bars, labels=[f"PHP {v:,.0f}" for v in erosions], fontsize=8.5, padding=3)
+    ax2.set_title(
+        f"Estimated Annual Purchasing Power Erosion at {latest_cpi:.2f}% CPI ({latest_year})",
+        fontsize=10.5,
+        fontweight="bold",
+    )
+    ax2.set_ylabel("Annual Real Value Lost (PHP)")
+    ax2.set_ylim(0, max(erosions) * 1.2)
+    ax2.tick_params(axis="x", labelsize=8.5)
+
+    source_note = "Cached Fallback" if macro.get("is_cached_fallback") else "Live World Bank API"
+    fig.suptitle(
+        f"Macroeconomic Impact on Keepr Budgets — Philippine CPI & Purchasing Power ({source_note})",
+        fontsize=12.5,
+        fontweight="bold",
+        y=1.02,
+    )
+    p4 = output_dir / "04_ph_cpi_inflation_erosion.png"
+    fig.savefig(p4, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+    exported.append(p4)
+
+    return exported
+
+
 def _verify_pipeline() -> None:
-    """Run Issue #2 acceptance checks on psa_fies_2023.csv."""
+    """Run Issue #2 acceptance checks on psa_fies_2023.csv and export Issue #4 EDA charts."""
     data = load_psa_fies()
     assert len(data.locations) == 138, f"Expected 138 locations, got {len(data.locations)}"
     assert "City of Las Piñas" in data.locations
@@ -367,6 +642,11 @@ def _verify_pipeline() -> None:
     print(f"  Total Family Expenditure: PHP {ph['total_expenditure_millions']:,.2f}M")
     for cat, pct in sorted(ph["keepr_category_benchmarks"].items(), key=lambda x: -x[1]):
         print(f"  - {cat:22s}: {pct:5.2f}%")
+
+    charts = export_eda_charts()
+    print(f"\nExported {len(charts)} EDA charts:")
+    for path in charts:
+        print(f"  - {path} ({path.stat().st_size:,} bytes)")
 
 
 if __name__ == "__main__":
