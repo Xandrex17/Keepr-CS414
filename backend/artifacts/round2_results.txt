@@ -1,0 +1,54 @@
+KEEPR ISSUE #8 - YOUR SECOND ROUND: RETRAINING AND SCORING
+10 December 2026
+
+Your original answers and edits were preserved. No further editing is needed.
+The prepared 55 entries plus your two confirmed providers made 57 examples.
+First Bay and BMPC were labeled Utilities & Housing using your own clarification.
+
+TRAINING
+48 new clear category descriptions were added to the training corpus.
+8 vague descriptions were kept as abstention diagnostics, not a new class.
+1 existing example (netflix) was protected from being moved into training.
+Current PH fitting examples: 480, including the original 50.
+The existing validation and evaluation partitions were not changed.
+Two descriptions overlap the earlier user evaluation; this is not an entirely
+new independent set. Clear categories cover nine groups, with no Others examples.
+
+YOUR 57 EXAMPLES                     BEFORE          AFTER
+Accepted suggestions                18/57           49/57
+Correct accepted suggestions        16/18           48/49
+Accepted-suggestion accuracy         88.89%          97.96%
+Coverage                             31.58%          85.96%
+Vague inputs correctly rejected      6/8             7/8
+
+The remaining wrong accepted suggestion is maintenance -> Health.
+The description alone does not say which kind of maintenance was purchased.
+
+WHAT THE RESULTS MEAN
+The model learned your local shorthand and merchant names. Since 48 examples
+were added to training, AFTER scores on this set are development regression
+results, not independent test accuracy. They cannot establish deployment quality.
+Even the 97.96% accepted result has a 95% Wilson lower bound of only 89.31%.
+
+The previously inspected 100-item PH evaluation remains at 70/74 accepted
+suggestions correct (94.59%), with 74% coverage and 20/20 ambiguous inputs rejected.
+It is an existing development regression set, not a newly blind evaluation.
+The prescribed synthetic US test reports 99.23% accuracy and 99.32% Macro F1;
+that does not establish Philippine performance.
+
+Smart Tag's saved deployment_enabled setting remains false.
+No personal-anomaly logic was changed and the old PSA anomaly bundle was not rebuilt.
+No commit, push or deployment was performed.
+
+FILES
+round2_retraining.json: per-example before/after results and training decisions.
+round2_before/: saved previous classifier, policy, metrics, corpus and charts.
+metrics.json: refreshed model metrics and user_round2 development results.
+classification_policy.json: hash-matched policy for the new classifier.
+
+NEXT
+Discuss Render setup and how to provision this prepared model and matching policy.
+Backend hosting preparation can proceed while Smart Tag stays gated off.
+Before enabling suggestions, obtain a new independent reviewed evaluation set.
+Prior API latency and Playwright results apply to an older model; repeat those
+checks for this artifact before a release claim. Flutter layout work remains open.

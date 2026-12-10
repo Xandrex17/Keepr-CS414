@@ -1,0 +1,5015 @@
+{
+  "schema_version": 1,
+  "provenance": {
+    "dataset_url": "https://huggingface.co/datasets/DoDataThings/us-bank-transaction-categories-v2/resolve/main/transactions-synthetic.csv",
+    "dataset_sha256": "0424aed6e76f74a5b3b1ff61ccec43bc321622e6806da353b910b3b2c8108f6e",
+    "seed": 42,
+    "sklearn_version": "1.10.0",
+    "partitions": {
+      "hf_fit": {
+        "rows": 22106,
+        "sha256": "dfa838ce502e84adbd2642f33b5e70a95e3fff2db0a2b04a64e77b6cf7f60b58"
+      },
+      "hf_validation": {
+        "rows": 5527,
+        "sha256": "3765361d1077a0644ec3529987ea63dd645f79823d678317fb0f5029ddc3a470"
+      },
+      "hf_test": {
+        "rows": 6909,
+        "sha256": "43dba60724a8c470ab968922562ad544c670ab8810c6b45279f17f0ac5664b53"
+      },
+      "ph_training": {
+        "rows": 480,
+        "sha256": "a2c0ad02490d7105627de87275a2f6c8c0b678e2c12f522f83abce695d6d60b8"
+      },
+      "ph_evaluation": {
+        "rows": 30,
+        "sha256": "a84f77f19ae00a7f3dae8ac756733511f89eaaef5853ef9b2a129867d9360532"
+      },
+      "ph_validation": {
+        "rows": 120,
+        "sha256": "6de4e50507a9e00cddbb8f20f8a45156012ac2056545dd06d272818acc6bb050"
+      },
+      "ph_holdout": {
+        "rows": 100,
+        "sha256": "698e1b49a8bad92988084bc52bed5b15fca395fa10e5e831d4e7fdd135f8e42c"
+      }
+    },
+    "split_policy": "80/20 HF pool/test; pool split 80/20 fit/validation; PH added only to fit",
+    "raw_category_mapping": {
+      "Restaurants": "Food",
+      "Groceries": "Food",
+      "Utilities": "Utilities & Housing",
+      "Mortgage": "Utilities & Housing",
+      "Rent": "Utilities & Housing",
+      "Transportation": "Transport",
+      "Healthcare": "Health",
+      "Education": "Education",
+      "Shopping": "Shopping & Clothing",
+      "Entertainment": "Entertainment",
+      "Personal Care": "Personal Care",
+      "Insurance": "Others",
+      "Fees": "Others",
+      "Subscription": "Others",
+      "Travel": "Others"
+    },
+    "communication_rule": "Utilities rows naming Comcast, Xfinity, Verizon, Spectrum, T-Mobile, AT&T"
+  },
+  "classifier_sha256": "86d25a9c254447d19b4e1fedb118758315ec14ee4520e6a94c411d736be41975",
+  "primary_test": {
+    "dataset": "hf_test",
+    "sample_count": 6909,
+    "accuracy": 0.9923288464321899,
+    "macro_precision": 0.9924739609185137,
+    "macro_recall": 0.9940584271940743,
+    "macro_f1": 0.993227075865701,
+    "weighted_f1": 0.9922985072135803,
+    "classification_report": {
+      "Communication": {
+        "precision": 0.989247311827957,
+        "recall": 1.0,
+        "f1-score": 0.9945945945945946,
+        "support": 92.0
+      },
+      "Education": {
+        "precision": 0.9966216216216216,
+        "recall": 1.0,
+        "f1-score": 0.9983079526226735,
+        "support": 295.0
+      },
+      "Entertainment": {
+        "precision": 0.994579945799458,
+        "recall": 0.9972826086956522,
+        "f1-score": 0.9959294436906377,
+        "support": 368.0
+      },
+      "Food": {
+        "precision": 0.9920232052211748,
+        "recall": 0.9970845481049563,
+        "f1-score": 0.9945474372955289,
+        "support": 1372.0
+      },
+      "Health": {
+        "precision": 0.9899497487437185,
+        "recall": 1.0,
+        "f1-score": 0.9949494949494949,
+        "support": 394.0
+      },
+      "Others": {
+        "precision": 0.987012987012987,
+        "recall": 0.9906890130353817,
+        "f1-score": 0.9888475836431226,
+        "support": 1611.0
+      },
+      "Personal Care": {
+        "precision": 0.9855421686746988,
+        "recall": 1.0,
+        "f1-score": 0.9927184466019418,
+        "support": 409.0
+      },
+      "Shopping & Clothing": {
+        "precision": 0.9915611814345991,
+        "recall": 0.9591836734693877,
+        "f1-score": 0.975103734439834,
+        "support": 735.0
+      },
+      "Transport": {
+        "precision": 0.9982014388489209,
+        "recall": 0.9982014388489209,
+        "f1-score": 0.9982014388489209,
+        "support": 556.0
+      },
+      "Utilities & Housing": {
+        "precision": 1.0,
+        "recall": 0.9981429897864438,
+        "f1-score": 0.9990706319702602,
+        "support": 1077.0
+      },
+      "accuracy": 0.9923288464321899,
+      "macro avg": {
+        "precision": 0.9924739609185137,
+        "recall": 0.9940584271940743,
+        "f1-score": 0.993227075865701,
+        "support": 6909.0
+      },
+      "weighted avg": {
+        "precision": 0.9923400965565975,
+        "recall": 0.9923288464321899,
+        "f1-score": 0.9922985072135803,
+        "support": 6909.0
+      }
+    }
+  },
+  "confusion_matrix": {
+    "labels": [
+      "Communication",
+      "Education",
+      "Entertainment",
+      "Food",
+      "Health",
+      "Others",
+      "Personal Care",
+      "Shopping & Clothing",
+      "Transport",
+      "Utilities & Housing"
+    ],
+    "rows": "actual",
+    "columns": "predicted",
+    "counts": [
+      [
+        92,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        295,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        367,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1368,
+        0,
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        394,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        6,
+        0,
+        1596,
+        1,
+        6,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        409,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        5,
+        4,
+        15,
+        5,
+        705,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        555,
+        0
+      ],
+      [
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1075
+      ]
+    ],
+    "chart": "charts/05_confusion_matrix.png"
+  },
+  "ablation": {
+    "control": "Same HF partitions, seed, Logistic Regression settings and 480 PH fitting examples with weight 30",
+    "word_only": {
+      "sample_count": 6909,
+      "accuracy": 0.9806050079606311,
+      "macro_precision": 0.987939965100642,
+      "macro_recall": 0.981814400183888,
+      "macro_f1": 0.9847095484554403,
+      "weighted_f1": 0.9806148272623508,
+      "classification_report": {
+        "Communication": {
+          "precision": 1.0,
+          "recall": 0.9782608695652174,
+          "f1-score": 0.989010989010989,
+          "support": 92.0
+        },
+        "Education": {
+          "precision": 0.9966216216216216,
+          "recall": 1.0,
+          "f1-score": 0.9983079526226735,
+          "support": 295.0
+        },
+        "Entertainment": {
+          "precision": 0.9863387978142076,
+          "recall": 0.9809782608695652,
+          "f1-score": 0.9836512261580381,
+          "support": 368.0
+        },
+        "Food": {
+          "precision": 0.9789244186046512,
+          "recall": 0.9817784256559767,
+          "f1-score": 0.980349344978166,
+          "support": 1372.0
+        },
+        "Health": {
+          "precision": 0.9873417721518988,
+          "recall": 0.9898477157360406,
+          "f1-score": 0.9885931558935361,
+          "support": 394.0
+        },
+        "Others": {
+          "precision": 0.9498806682577565,
+          "recall": 0.9882060831781502,
+          "f1-score": 0.968664435655613,
+          "support": 1611.0
+        },
+        "Personal Care": {
+          "precision": 0.9879227053140096,
+          "recall": 1.0,
+          "f1-score": 0.9939246658566221,
+          "support": 409.0
+        },
+        "Shopping & Clothing": {
+          "precision": 0.9941944847605225,
+          "recall": 0.9319727891156463,
+          "f1-score": 0.9620786516853933,
+          "support": 735.0
+        },
+        "Transport": {
+          "precision": 0.9981751824817519,
+          "recall": 0.9838129496402878,
+          "f1-score": 0.9909420289855072,
+          "support": 556.0
+        },
+        "Utilities & Housing": {
+          "precision": 1.0,
+          "recall": 0.9832869080779945,
+          "f1-score": 0.9915730337078652,
+          "support": 1077.0
+        },
+        "accuracy": 0.9806050079606311,
+        "macro avg": {
+          "precision": 0.987939965100642,
+          "recall": 0.981814400183888,
+          "f1-score": 0.9847095484554403,
+          "support": 6909.0
+        },
+        "weighted avg": {
+          "precision": 0.9810550741529817,
+          "recall": 0.9806050079606311,
+          "f1-score": 0.9806148272623508,
+          "support": 6909.0
+        }
+      }
+    },
+    "word_plus_char": {
+      "sample_count": 6909,
+      "accuracy": 0.9923288464321899,
+      "macro_precision": 0.9924739609185137,
+      "macro_recall": 0.9940584271940743,
+      "macro_f1": 0.993227075865701,
+      "weighted_f1": 0.9922985072135803,
+      "classification_report": {
+        "Communication": {
+          "precision": 0.989247311827957,
+          "recall": 1.0,
+          "f1-score": 0.9945945945945946,
+          "support": 92.0
+        },
+        "Education": {
+          "precision": 0.9966216216216216,
+          "recall": 1.0,
+          "f1-score": 0.9983079526226735,
+          "support": 295.0
+        },
+        "Entertainment": {
+          "precision": 0.994579945799458,
+          "recall": 0.9972826086956522,
+          "f1-score": 0.9959294436906377,
+          "support": 368.0
+        },
+        "Food": {
+          "precision": 0.9920232052211748,
+          "recall": 0.9970845481049563,
+          "f1-score": 0.9945474372955289,
+          "support": 1372.0
+        },
+        "Health": {
+          "precision": 0.9899497487437185,
+          "recall": 1.0,
+          "f1-score": 0.9949494949494949,
+          "support": 394.0
+        },
+        "Others": {
+          "precision": 0.987012987012987,
+          "recall": 0.9906890130353817,
+          "f1-score": 0.9888475836431226,
+          "support": 1611.0
+        },
+        "Personal Care": {
+          "precision": 0.9855421686746988,
+          "recall": 1.0,
+          "f1-score": 0.9927184466019418,
+          "support": 409.0
+        },
+        "Shopping & Clothing": {
+          "precision": 0.9915611814345991,
+          "recall": 0.9591836734693877,
+          "f1-score": 0.975103734439834,
+          "support": 735.0
+        },
+        "Transport": {
+          "precision": 0.9982014388489209,
+          "recall": 0.9982014388489209,
+          "f1-score": 0.9982014388489209,
+          "support": 556.0
+        },
+        "Utilities & Housing": {
+          "precision": 1.0,
+          "recall": 0.9981429897864438,
+          "f1-score": 0.9990706319702602,
+          "support": 1077.0
+        },
+        "accuracy": 0.9923288464321899,
+        "macro avg": {
+          "precision": 0.9924739609185137,
+          "recall": 0.9940584271940743,
+          "f1-score": 0.993227075865701,
+          "support": 6909.0
+        },
+        "weighted avg": {
+          "precision": 0.9923400965565975,
+          "recall": 0.9923288464321899,
+          "f1-score": 0.9922985072135803,
+          "support": 6909.0
+        }
+      }
+    },
+    "macro_f1_delta_word_plus_char_minus_word_only": 0.008517527410260683
+  },
+  "confidence_policy": {
+    "suggestions_enabled": true,
+    "threshold": 0.5262604286304396,
+    "target_accepted_accuracy": 0.95,
+    "minimum_validation_accepted": 30,
+    "selection_dataset": "ph_validation",
+    "selection_rule": "Maximum coverage with 95% Wilson lower bound >= target; confidence >= threshold",
+    "uncertain_action": "choose_category",
+    "status": "validation_target_met",
+    "scope": "Curated English/Taglish validation including ambiguous descriptions; not population calibration",
+    "deployment_enabled": false,
+    "deployment_action": "choose_category",
+    "deployment_reason": "Curated local validation is not independent real-user validation; requires review before deployment",
+    "validation_results": {
+      "sample_count": 120,
+      "accepted_count": 94,
+      "abstained_count": 26,
+      "coverage": 0.7833333333333333,
+      "accepted_accuracy": 1.0,
+      "accepted_correct_count": 94,
+      "accepted_incorrect_count": 0,
+      "accepted_accuracy_wilson_lower_95": 0.9607379237084551
+    },
+    "requires_category_evidence": true,
+    "evidence_filter_version": 1,
+    "classifier_sha256": "86d25a9c254447d19b4e1fedb118758315ec14ee4520e6a94c411d736be41975"
+  },
+  "test_suggestions": {
+    "sample_count": 6909,
+    "accepted_count": 6530,
+    "abstained_count": 379,
+    "coverage": 0.9451440150528296,
+    "accepted_accuracy": 0.9980091883614088,
+    "accepted_correct_count": 6517,
+    "accepted_incorrect_count": 13,
+    "accepted_accuracy_wilson_lower_95": 0.996596632499481
+  },
+  "ph_domain_shift": {
+    "dataset": "ph_evaluation",
+    "sample_count": 30,
+    "control": "Identical combined features and HF fitting partition; only PH training examples differ",
+    "before": {
+      "sample_count": 30,
+      "accuracy": 0.3333333333333333,
+      "macro_precision": 0.2725108225108225,
+      "macro_recall": 0.3333333333333333,
+      "macro_f1": 0.2695238095238095,
+      "weighted_f1": 0.2695238095238095,
+      "classification_report": {
+        "Communication": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 3.0
+        },
+        "Education": {
+          "precision": 0.5,
+          "recall": 0.3333333333333333,
+          "f1-score": 0.4,
+          "support": 3.0
+        },
+        "Entertainment": {
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.8,
+          "support": 3.0
+        },
+        "Food": {
+          "precision": 0.2727272727272727,
+          "recall": 1.0,
+          "f1-score": 0.42857142857142855,
+          "support": 3.0
+        },
+        "Health": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 3.0
+        },
+        "Others": {
+          "precision": 0.2857142857142857,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.4,
+          "support": 3.0
+        },
+        "Personal Care": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 3.0
+        },
+        "Shopping & Clothing": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 3.0
+        },
+        "Transport": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 3.0
+        },
+        "Utilities & Housing": {
+          "precision": 0.6666666666666666,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.6666666666666666,
+          "support": 3.0
+        },
+        "accuracy": 0.3333333333333333,
+        "macro avg": {
+          "precision": 0.2725108225108225,
+          "recall": 0.3333333333333333,
+          "f1-score": 0.2695238095238095,
+          "support": 30.0
+        },
+        "weighted avg": {
+          "precision": 0.2725108225108225,
+          "recall": 0.3333333333333333,
+          "f1-score": 0.2695238095238095,
+          "support": 30.0
+        }
+      }
+    },
+    "after": {
+      "sample_count": 30,
+      "accuracy": 0.9333333333333333,
+      "macro_precision": 0.96,
+      "macro_recall": 0.9333333333333332,
+      "macro_f1": 0.9349999999999999,
+      "weighted_f1": 0.935,
+      "classification_report": {
+        "Communication": {
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.8,
+          "support": 3.0
+        },
+        "Education": {
+          "precision": 0.6,
+          "recall": 1.0,
+          "f1-score": 0.75,
+          "support": 3.0
+        },
+        "Entertainment": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 3.0
+        },
+        "Food": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 3.0
+        },
+        "Health": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 3.0
+        },
+        "Others": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 3.0
+        },
+        "Personal Care": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 3.0
+        },
+        "Shopping & Clothing": {
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.8,
+          "support": 3.0
+        },
+        "Transport": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 3.0
+        },
+        "Utilities & Housing": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 3.0
+        },
+        "accuracy": 0.9333333333333333,
+        "macro avg": {
+          "precision": 0.96,
+          "recall": 0.9333333333333332,
+          "f1-score": 0.9349999999999999,
+          "support": 30.0
+        },
+        "weighted avg": {
+          "precision": 0.9600000000000001,
+          "recall": 0.9333333333333333,
+          "f1-score": 0.935,
+          "support": 30.0
+        }
+      }
+    },
+    "before_suggestions_at_final_threshold": {
+      "sample_count": 30,
+      "accepted_count": 12,
+      "abstained_count": 18,
+      "coverage": 0.4,
+      "accepted_accuracy": 0.5833333333333334,
+      "accepted_correct_count": 7,
+      "accepted_incorrect_count": 5,
+      "accepted_accuracy_wilson_lower_95": 0.3195113125495498
+    },
+    "after_suggestions_at_final_threshold": {
+      "sample_count": 30,
+      "accepted_count": 30,
+      "abstained_count": 0,
+      "coverage": 1.0,
+      "accepted_accuracy": 0.9333333333333333,
+      "accepted_correct_count": 28,
+      "accepted_incorrect_count": 2,
+      "accepted_accuracy_wilson_lower_95": 0.7867654163738308
+    },
+    "accuracy_delta": 0.6000000000000001,
+    "examples": [
+      {
+        "description": "jollibee chickenjoy dinner",
+        "expected_category": "Food",
+        "before": {
+          "category": "Food",
+          "confidence": 0.9619747091975448,
+          "correct": true
+        },
+        "after": {
+          "category": "Food",
+          "confidence": 0.9787010021951156,
+          "correct": true
+        },
+        "after_suggestion_accepted": true
+      },
+      {
+        "description": "tanghalian sa karinderya",
+        "expected_category": "Food",
+        "before": {
+          "category": "Food",
+          "confidence": 0.29725544370172563,
+          "correct": true
+        },
+        "after": {
+          "category": "Food",
+          "confidence": 0.7946338605686397,
+          "correct": true
+        },
+        "after_suggestion_accepted": true
+      },
+      {
+        "description": "sm supermarket grocery run",
+        "expected_category": "Food",
+        "before": {
+          "category": "Food",
+          "confidence": 0.9740827917495274,
+          "correct": true
+        },
+        "after": {
+          "category": "Food",
+          "confidence": 0.9655263929692562,
+          "correct": true
+        },
+        "after_suggestion_accepted": true
+      },
+      {
+        "description": "meralco electric bill for december",
+        "expected_category": "Utilities & Housing",
+        "before": {
+          "category": "Utilities & Housing",
+          "confidence": 0.16827456842741123,
+          "correct": true
+        },
+        "after": {
+          "category": "Utilities & Housing",
+          "confidence": 0.8932592495117564,
+          "correct": true
+        },
+        "after_suggestion_accepted": true
+      },
+      {
+        "description": "renta ng boarding house",
+        "expected_category": "Utilities & Housing",
+        "before": {
+          "category": "Food",
+          "confidence": 0.8025363065995847,
+          "correct": false
+        },
+        "after": {
+          "category": "Utilities & Housing",
+          "confidence": 0.8119104929371962,
+          "correct": true
+        },
+        "after_suggestion_accepted": true
+      },
+      {
+        "description": "manila water monthly bill",
+        "expected_category": "Utilities & Housing",
+        "before": {
+          "category": "Utilities & Housing",
+          "confidence": 0.8376254839740146,
+          "correct": true
+        },
+        "after": {
+          "category": "Utilities & Housing",
+          "confidence": 0.9734060710325092,
+          "correct": true
+        },
+        "after_suggestion_accepted": true
+      },
+      {
+        "description": "angkas to campus",
+        "expected_category": "Transport",
+        "before": {
+          "category": "Food",
+          "confidence": 0.3056204772405827,
+          "correct": false
+        },
+        "after": {
+          "category": "Transport",
+          "confidence": 0.928998807379956,
+          "correct": true
+        },
+        "after_suggestion_accepted": true
+      },
+      {
+        "description": "pamasahe papuntang school",
+        "expected_category": "Transport",
+        "before": {
+          "category": "Education",
+          "confidence": 0.2724169027411339,
+          "correct": false
+        },
+        "after": {
+          "category": "Transport",
+          "confidence": 0.742595476528148,
+          "correct": true
+        },
+        "after_suggestion_accepted": true
+      },
+      {
+        "description": "mrt fare to ayala",
+        "expected_category": "Transport",
+        "before": {
+          "category": "Others",
+          "confidence": 0.2770205757698468,
+          "correct": false
+        },
+        "after": {
+          "category": "Transport",
+          "confidence": 0.9680566853112607,
+          "correct": true
+        },
+        "after_suggestion_accepted": true
+      },
+      {
+        "description": "pldt monthly fiber payment",
+        "expected_category": "Communication",
+        "before": {
+          "category": "Utilities & Housing",
+          "confidence": 0.7681709699724066,
+          "correct": false
+        },
+        "after": {
+          "category": "Communication",
+          "confidence": 0.5642956945620725,
+          "correct": true
+        },
+        "after_suggestion_accepted": true
+      },
+      {
+        "description": "load para sa online class",
+        "expected_category": "Communication",
+        "before": {
+          "category": "Shopping & Clothing",
+          "confidence": 0.33457326356526984,
+          "correct": false
+        },
+        "after": {
+          "category": "Education",
+          "confidence": 0.6899604914501429,
+          "correct": false
+        },
+        "after_suggestion_accepted": true
+      },
+      {
+        "description": "globe gosurf promo",
+        "expected_category": "Communication",
+        "before": {
+          "category": "Others",
+          "confidence": 0.4587218957027035,
+          "correct": false
+        },
+        "after": {
+          "category": "Communication",
+          "confidence": 0.966738303287052,
+          "correct": true
+        },
+        "after_suggestion_accepted": true
+      },
+      {
+        "description": "mercury drug vitamins",
+        "expected_category": "Health",
+        "before": {
+          "category": "Personal Care",
+          "confidence": 0.41346936890770564,
+          "correct": false
+        },
+        "after": {
+          "category": "Health",
+          "confidence": 0.756038358041533,
+          "correct": true
+        },
+        "after_suggestion_accepted": true
+      },
+      {
+        "description": "konsulta sa doktor",
+        "expected_category": "Health",
+        "before": {
+          "category": "Food",
+          "confidence": 0.2729547939900096,
+          "correct": false
+        },
+        "after": {
+          "category": "Health",
+          "confidence": 0.9176516020738277,
+          "correct": true
+        },
+        "after_suggestion_accepted": true
+      },
+      {
+        "description": "hospital consultation fee",
+        "expected_category": "Health",
+        "before": {
+          "category": "Others",
+          "confidence": 0.8443538789286834,
+          "correct": false
+        },
+        "after": {
+          "category": "Health",
+          "confidence": 0.9583610670434765,
+          "correct": true
+        },
+        "after_suggestion_accepted": true
+      },
+      {
+        "description": "university tuition installment",
+        "expected_category": "Education",
+        "before": {
+          "category": "Education",
+          "confidence": 0.8556162400995857,
+          "correct": true
+        },
+        "after": {
+          "category": "Education",
+          "confidence": 0.8759292512833462,
+          "correct": true
+        },
+        "after_suggestion_accepted": true
+      },
+      {
+        "description": "print ng school project",
+        "expected_category": "Education",
+        "before": {
+          "category": "Others",
+          "confidence": 0.314686554448398,
+          "correct": false
+        },
+        "after": {
+          "category": "Education",
+          "confidence": 0.9984232448670219,
+          "correct": true
+        },
+        "after_suggestion_accepted": true
+      },
+      {
+        "description": "review class enrollment",
+        "expected_category": "Education",
+        "before": {
+          "category": "Others",
+          "confidence": 0.22270282566310354,
+          "correct": false
+        },
+        "after": {
+          "category": "Education",
+          "confidence": 0.9846271027419004,
+          "correct": true
+        },
+        "after_suggestion_accepted": true
+      },
+      {
+        "description": "shopee school backpack",
+        "expected_category": "Shopping & Clothing",
+        "before": {
+          "category": "Food",
+          "confidence": 0.49388740729779657,
+          "correct": false
+        },
+        "after": {
+          "category": "Education",
+          "confidence": 0.9342024063794524,
+          "correct": false
+        },
+        "after_suggestion_accepted": true
+      },
+      {
+        "description": "bagong sapatos sa mall",
+        "expected_category": "Shopping & Clothing",
+        "before": {
+          "category": "Food",
+          "confidence": 0.39048050495454745,
+          "correct": false
+        },
+        "after": {
+          "category": "Shopping & Clothing",
+          "confidence": 0.8841072542394249,
+          "correct": true
+        },
+        "after_suggestion_accepted": true
+      },
+      {
+        "description": "lazada household organizer",
+        "expected_category": "Shopping & Clothing",
+        "before": {
+          "category": "Food",
+          "confidence": 0.4564244398053366,
+          "correct": false
+        },
+        "after": {
+          "category": "Shopping & Clothing",
+          "confidence": 0.7302427642948465,
+          "correct": true
+        },
+        "after_suggestion_accepted": true
+      },
+      {
+        "description": "cinema tickets with friends",
+        "expected_category": "Entertainment",
+        "before": {
+          "category": "Entertainment",
+          "confidence": 0.909843231938712,
+          "correct": true
+        },
+        "after": {
+          "category": "Entertainment",
+          "confidence": 0.9874793658736862,
+          "correct": true
+        },
+        "after_suggestion_accepted": true
+      },
+      {
+        "description": "sine kasama ang barkada",
+        "expected_category": "Entertainment",
+        "before": {
+          "category": "Entertainment",
+          "confidence": 0.4000959965246984,
+          "correct": true
+        },
+        "after": {
+          "category": "Entertainment",
+          "confidence": 0.9054523749090684,
+          "correct": true
+        },
+        "after_suggestion_accepted": true
+      },
+      {
+        "description": "arcade tokens at timezone",
+        "expected_category": "Entertainment",
+        "before": {
+          "category": "Communication",
+          "confidence": 0.8773064842394676,
+          "correct": false
+        },
+        "after": {
+          "category": "Entertainment",
+          "confidence": 0.7133986223947687,
+          "correct": true
+        },
+        "after_suggestion_accepted": true
+      },
+      {
+        "description": "haircut at bench fix",
+        "expected_category": "Personal Care",
+        "before": {
+          "category": "Communication",
+          "confidence": 0.7532365323102429,
+          "correct": false
+        },
+        "after": {
+          "category": "Personal Care",
+          "confidence": 0.5907597188835897,
+          "correct": true
+        },
+        "after_suggestion_accepted": true
+      },
+      {
+        "description": "nagpagupit sa barbero",
+        "expected_category": "Personal Care",
+        "before": {
+          "category": "Food",
+          "confidence": 0.31283829299095517,
+          "correct": false
+        },
+        "after": {
+          "category": "Personal Care",
+          "confidence": 0.7108958128064681,
+          "correct": true
+        },
+        "after_suggestion_accepted": true
+      },
+      {
+        "description": "facial wash and soap",
+        "expected_category": "Personal Care",
+        "before": {
+          "category": "Transport",
+          "confidence": 0.5215409708849559,
+          "correct": false
+        },
+        "after": {
+          "category": "Personal Care",
+          "confidence": 0.5351860081411514,
+          "correct": true
+        },
+        "after_suggestion_accepted": true
+      },
+      {
+        "description": "gcash convenience fee",
+        "expected_category": "Others",
+        "before": {
+          "category": "Others",
+          "confidence": 0.9884919861817613,
+          "correct": true
+        },
+        "after": {
+          "category": "Others",
+          "confidence": 0.9252019034491905,
+          "correct": true
+        },
+        "after_suggestion_accepted": true
+      },
+      {
+        "description": "singil sa bank transfer",
+        "expected_category": "Others",
+        "before": {
+          "category": "Food",
+          "confidence": 0.3521939129785587,
+          "correct": false
+        },
+        "after": {
+          "category": "Others",
+          "confidence": 0.607989010722223,
+          "correct": true
+        },
+        "after_suggestion_accepted": true
+      },
+      {
+        "description": "annual insurance renewal",
+        "expected_category": "Others",
+        "before": {
+          "category": "Others",
+          "confidence": 0.8979475793598217,
+          "correct": true
+        },
+        "after": {
+          "category": "Others",
+          "confidence": 0.9444009250150203,
+          "correct": true
+        },
+        "after_suggestion_accepted": true
+      }
+    ],
+    "deployment_readiness": "Not established: 30 curated descriptions, not a representative PH validation set",
+    "dataset_role": "legacy_development_regression"
+  },
+  "anomaly_evaluation": {
+    "status": "not_evaluated_by_issue_8",
+    "limitation": "Personal-history IQR and allowance rules are runtime heuristics; classifier scores do not establish empirical anomaly accuracy"
+  },
+  "api_latency_ms": {
+    "mean": 2.580893999984255,
+    "p50": 2.4730500008445233,
+    "p95": 3.2177550017877357,
+    "count": 50,
+    "scope": "Warm actual classifier inference over local TCP; test-process deployment override only. Not Render/cold-start latency.",
+    "details": {
+      "recorded_at_utc": "2026-12-10T13:25:39.188225+00:00",
+      "transport": "HTTP over TCP loopback, requests.Session, sequential, no concurrency",
+      "python": "3.12.10",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "classifier_sha256": "86d25a9c254447d19b4e1fedb118758315ec14ee4520e6a94c411d736be41975",
+      "warmup_requests_per_mode": 5,
+      "requests_per_mode": 50,
+      "modes": {
+        "configured_release": {
+          "count": 50,
+          "mean": 2.6236400000198046,
+          "p50": 2.561399998739944,
+          "p95": 3.5557350000090078,
+          "samples_ms": [
+            2.2290000015345868,
+            2.6228999995510094,
+            3.493199998047203,
+            3.1310000013036188,
+            2.4281999976665247,
+            2.418300002318574,
+            2.2542999977304135,
+            2.764299999398645,
+            2.3632000011275522,
+            2.685899999050889,
+            2.378799999860348,
+            2.190600000176346,
+            2.1688000015274156,
+            2.5634000012360048,
+            2.5124999992840458,
+            2.563199999713106,
+            2.799000001687091,
+            2.6246999987051822,
+            2.7614999999059364,
+            2.427800001896685,
+            2.4283999991894234,
+            2.7143000006617513,
+            2.5595999977667816,
+            4.590700002154335,
+            2.651200000400422,
+            3.6283000008552335,
+            2.679299999726936,
+            3.026100002898602,
+            2.6612999972712714,
+            2.667299999302486,
+            3.6069000016141217,
+            2.7931000004173256,
+            2.725900001678383,
+            2.6046999992104247,
+            2.355399999942165,
+            2.327299996977672,
+            2.3080999999365304,
+            2.500599999621045,
+            2.2451000004366506,
+            2.318099999683909,
+            2.40000000121654,
+            2.7033000005758367,
+            2.648199999384815,
+            2.2630999992543366,
+            2.2207000001799315,
+            2.2424000017053913,
+            2.167599999665981,
+            2.3815999993530568,
+            2.2468999995908234,
+            3.1358999985968694
+          ],
+          "actions": {
+            "suggest": 40,
+            "choose_category": 10
+          },
+          "health": {
+            "status": "ok",
+            "model_loaded": true,
+            "deployment_enabled": true,
+            "validated_deployment_enabled": false,
+            "release_stage": "beta",
+            "smart_tag_requires_confirmation": true,
+            "anomaly_detection_enabled": false,
+            "categories": [
+              "Food",
+              "Utilities & Housing",
+              "Transport",
+              "Communication",
+              "Health",
+              "Education",
+              "Shopping & Clothing",
+              "Entertainment",
+              "Personal Care",
+              "Others"
+            ]
+          },
+          "mean_under_100ms": true
+        },
+        "test_only_real_inference": {
+          "count": 50,
+          "mean": 2.580893999984255,
+          "p50": 2.4730500008445233,
+          "p95": 3.2177550017877357,
+          "samples_ms": [
+            2.26219999967725,
+            3.5016000001633074,
+            2.602399999886984,
+            2.4727000018174294,
+            2.7791999964392744,
+            2.265899998747045,
+            2.6634999994712416,
+            5.111200000101235,
+            2.7755999981309287,
+            2.5009999990288634,
+            2.610100000310922,
+            2.4723999995330814,
+            3.346500001498498,
+            3.0604000021412503,
+            2.473399999871617,
+            2.2863999984110706,
+            2.686100000573788,
+            2.3733000016363803,
+            2.5468999992881436,
+            2.5194999980158173,
+            2.38300000273739,
+            2.326300000277115,
+            2.3929000017233193,
+            2.389899997069733,
+            2.6413000014144927,
+            2.582199998869328,
+            2.698799999052426,
+            2.68780000260449,
+            2.2291999994195066,
+            2.491700000973651,
+            2.975699997477932,
+            2.2478000028058887,
+            2.331599996978184,
+            2.3465999984182417,
+            2.261400000861613,
+            2.4006000021472573,
+            2.7319000000716187,
+            2.3117999990063254,
+            2.2872000008646864,
+            2.380900001298869,
+            2.200099999754457,
+            2.456099999108119,
+            2.334500000870321,
+            2.4164999995264225,
+            2.7307999989716336,
+            2.5969999987864867,
+            2.2914000001037493,
+            2.3916000027384143,
+            2.497699999366887,
+            2.720100001170067
+          ],
+          "actions": {
+            "suggest": 40,
+            "choose_category": 10
+          },
+          "health": {
+            "status": "ok",
+            "model_loaded": true,
+            "deployment_enabled": true,
+            "validated_deployment_enabled": false,
+            "release_stage": "beta",
+            "smart_tag_requires_confirmation": true,
+            "anomaly_detection_enabled": false,
+            "categories": [
+              "Food",
+              "Utilities & Housing",
+              "Transport",
+              "Communication",
+              "Health",
+              "Education",
+              "Shopping & Clothing",
+              "Entertainment",
+              "Personal Care",
+              "Others"
+            ]
+          },
+          "mean_under_100ms": true
+        }
+      }
+    }
+  },
+  "api_latency_status": "Measured: 50 warm real-inference loopback HTTP requests; deployment policy unchanged",
+  "limitations": [
+    "Synthetic US descriptions are not representative evidence of Philippine accuracy.",
+    "PH evaluation is a small curated smoke test, including seen merchants in unseen descriptions.",
+    "Subscription and Travel map to Others because source labels mix purposes.",
+    "Exact normalized duplicates are removed; near-duplicate merchant templates may remain.",
+    "Confidence threshold selected on ph_validation; synthetic/curated examples are not representative real-user validation.",
+    "95% validation target and Wilson bound do not guarantee future accepted accuracy; selection used multiple candidate thresholds.",
+    "Ablation test scores are reported for comparison only, not used to tune or switch the prescribed model.",
+    "No anomaly accuracy or API latency is inferred from classification metrics.",
+    "Round-two examples were added to fitting data: their after score is training-exposed regression, not independent PH accuracy."
+  ],
+  "localization": {
+    "training": {
+      "sha256": "fcbda39e78b77e9006212cf34be4b8d39d8507d463d32f50e655a7f1af18df67",
+      "source": "manually_authored_english_taglish_descriptions_not_observed_transactions",
+      "protocol": "Fixed corpus partitions; weight and threshold selected on validation only; holdout excluded from selection",
+      "selected_ph_sample_weight": 30.0,
+      "candidate_results": [
+        {
+          "ph_sample_weight": 1.0,
+          "clear_description_accuracy": 0.91,
+          "validation_policy": {
+            "suggestions_enabled": false,
+            "threshold": null,
+            "target_accepted_accuracy": 0.95,
+            "minimum_validation_accepted": 30,
+            "selection_dataset": "ph_validation",
+            "selection_rule": "Maximum coverage with 95% Wilson lower bound >= target; confidence >= threshold",
+            "uncertain_action": "choose_category",
+            "status": "abstain_all_no_supported_threshold",
+            "scope": "Curated English/Taglish validation including ambiguous descriptions; not population calibration",
+            "deployment_enabled": false,
+            "deployment_action": "choose_category",
+            "deployment_reason": "Curated local validation is not independent real-user validation; requires review before deployment",
+            "validation_results": {
+              "sample_count": 120,
+              "accepted_count": 0,
+              "abstained_count": 120,
+              "coverage": 0.0,
+              "accepted_accuracy": null,
+              "accepted_correct_count": 0,
+              "accepted_incorrect_count": 0,
+              "accepted_accuracy_wilson_lower_95": null
+            },
+            "requires_category_evidence": true,
+            "evidence_filter_version": 1
+          }
+        },
+        {
+          "ph_sample_weight": 10.0,
+          "clear_description_accuracy": 0.98,
+          "validation_policy": {
+            "suggestions_enabled": true,
+            "threshold": 0.4802795811763457,
+            "target_accepted_accuracy": 0.95,
+            "minimum_validation_accepted": 30,
+            "selection_dataset": "ph_validation",
+            "selection_rule": "Maximum coverage with 95% Wilson lower bound >= target; confidence >= threshold",
+            "uncertain_action": "choose_category",
+            "status": "validation_target_met",
+            "scope": "Curated English/Taglish validation including ambiguous descriptions; not population calibration",
+            "deployment_enabled": false,
+            "deployment_action": "choose_category",
+            "deployment_reason": "Curated local validation is not independent real-user validation; requires review before deployment",
+            "validation_results": {
+              "sample_count": 120,
+              "accepted_count": 92,
+              "abstained_count": 28,
+              "coverage": 0.7666666666666667,
+              "accepted_accuracy": 1.0,
+              "accepted_correct_count": 92,
+              "accepted_incorrect_count": 0,
+              "accepted_accuracy_wilson_lower_95": 0.9599186107143782
+            },
+            "requires_category_evidence": true,
+            "evidence_filter_version": 1
+          }
+        },
+        {
+          "ph_sample_weight": 30.0,
+          "clear_description_accuracy": 0.99,
+          "validation_policy": {
+            "suggestions_enabled": true,
+            "threshold": 0.5262604286304396,
+            "target_accepted_accuracy": 0.95,
+            "minimum_validation_accepted": 30,
+            "selection_dataset": "ph_validation",
+            "selection_rule": "Maximum coverage with 95% Wilson lower bound >= target; confidence >= threshold",
+            "uncertain_action": "choose_category",
+            "status": "validation_target_met",
+            "scope": "Curated English/Taglish validation including ambiguous descriptions; not population calibration",
+            "deployment_enabled": false,
+            "deployment_action": "choose_category",
+            "deployment_reason": "Curated local validation is not independent real-user validation; requires review before deployment",
+            "validation_results": {
+              "sample_count": 120,
+              "accepted_count": 94,
+              "abstained_count": 26,
+              "coverage": 0.7833333333333333,
+              "accepted_accuracy": 1.0,
+              "accepted_correct_count": 94,
+              "accepted_incorrect_count": 0,
+              "accepted_accuracy_wilson_lower_95": 0.9607379237084551
+            },
+            "requires_category_evidence": true,
+            "evidence_filter_version": 1
+          }
+        }
+      ],
+      "legacy_smoke_test_role": "Previously inspected development regression set, not a fresh holdout"
+    },
+    "validation": {
+      "sample_count": 120,
+      "clear_descriptions": {
+        "sample_count": 100,
+        "accuracy": 0.99,
+        "macro_precision": 0.990909090909091,
+        "macro_recall": 0.99,
+        "macro_f1": 0.9899749373433584,
+        "weighted_f1": 0.9899749373433585,
+        "classification_report": {
+          "Communication": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 10.0
+          },
+          "Education": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 10.0
+          },
+          "Entertainment": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 10.0
+          },
+          "Food": {
+            "precision": 1.0,
+            "recall": 0.9,
+            "f1-score": 0.9473684210526315,
+            "support": 10.0
+          },
+          "Health": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 10.0
+          },
+          "Others": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 10.0
+          },
+          "Personal Care": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 10.0
+          },
+          "Shopping & Clothing": {
+            "precision": 0.9090909090909091,
+            "recall": 1.0,
+            "f1-score": 0.9523809523809523,
+            "support": 10.0
+          },
+          "Transport": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 10.0
+          },
+          "Utilities & Housing": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 10.0
+          },
+          "accuracy": 0.99,
+          "macro avg": {
+            "precision": 0.990909090909091,
+            "recall": 0.99,
+            "f1-score": 0.9899749373433584,
+            "support": 100.0
+          },
+          "weighted avg": {
+            "precision": 0.990909090909091,
+            "recall": 0.99,
+            "f1-score": 0.9899749373433585,
+            "support": 100.0
+          }
+        }
+      },
+      "suggestions": {
+        "sample_count": 120,
+        "accepted_count": 94,
+        "abstained_count": 26,
+        "coverage": 0.7833333333333333,
+        "accepted_accuracy": 1.0,
+        "accepted_correct_count": 94,
+        "accepted_incorrect_count": 0,
+        "accepted_accuracy_wilson_lower_95": 0.9607379237084551
+      },
+      "ambiguous_descriptions": {
+        "sample_count": 20,
+        "correctly_abstained": 20,
+        "incorrectly_suggested": 0
+      },
+      "examples": [
+        {
+          "description": "chicken meal sa kfc",
+          "expected_category": "Food",
+          "expected_action": "suggest_category",
+          "predicted_category": "Food",
+          "confidence": 0.9514380655668039,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "meryenda banana cue",
+          "expected_category": "Food",
+          "expected_action": "suggest_category",
+          "predicted_category": "Food",
+          "confidence": 0.763866295848548,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "bili ng kanin",
+          "expected_category": "Food",
+          "expected_action": "suggest_category",
+          "predicted_category": "Shopping & Clothing",
+          "confidence": 0.5129754929149949,
+          "has_category_evidence": true,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "grocery fruits and meat",
+          "expected_category": "Food",
+          "expected_action": "suggest_category",
+          "predicted_category": "Food",
+          "confidence": 0.8739500808200841,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "foodpanda rice bowl",
+          "expected_category": "Food",
+          "expected_action": "suggest_category",
+          "predicted_category": "Food",
+          "confidence": 0.9584571142681816,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "breakfast at mcdonalds",
+          "expected_category": "Food",
+          "expected_action": "suggest_category",
+          "predicted_category": "Food",
+          "confidence": 0.9830046030555789,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "pandesal para sa umaga",
+          "expected_category": "Food",
+          "expected_action": "suggest_category",
+          "predicted_category": "Food",
+          "confidence": 0.705845358800147,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "mineral water sa tindahan",
+          "expected_category": "Food",
+          "expected_action": "suggest_category",
+          "predicted_category": "Food",
+          "confidence": 0.5751725029936274,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "chowking noodles",
+          "expected_category": "Food",
+          "expected_action": "suggest_category",
+          "predicted_category": "Food",
+          "confidence": 0.8898481820208818,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "barbecue pang dinner",
+          "expected_category": "Food",
+          "expected_action": "suggest_category",
+          "predicted_category": "Food",
+          "confidence": 0.5768976560380968,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "monthly bayad ng kuryente",
+          "expected_category": "Utilities & Housing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Utilities & Housing",
+          "confidence": 0.9908519588919691,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "bedspace rent for this month",
+          "expected_category": "Utilities & Housing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Utilities & Housing",
+          "confidence": 0.8513806851261605,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "lpg replacement tank",
+          "expected_category": "Utilities & Housing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Utilities & Housing",
+          "confidence": 0.7867767234981196,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "bills sa electric cooperative",
+          "expected_category": "Utilities & Housing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Utilities & Housing",
+          "confidence": 0.9158820693231535,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "water utility bill payment",
+          "expected_category": "Utilities & Housing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Utilities & Housing",
+          "confidence": 0.9905869461863955,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "rental payment dorm room",
+          "expected_category": "Utilities & Housing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Utilities & Housing",
+          "confidence": 0.8539837090387749,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "meralco power charges",
+          "expected_category": "Utilities & Housing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Utilities & Housing",
+          "confidence": 0.8539512507889433,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "condo association maintenance",
+          "expected_category": "Utilities & Housing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Utilities & Housing",
+          "confidence": 0.5262604286304396,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "maynilad water charges",
+          "expected_category": "Utilities & Housing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Utilities & Housing",
+          "confidence": 0.9534919426069582,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "pag ibig house amortization",
+          "expected_category": "Utilities & Housing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Utilities & Housing",
+          "confidence": 0.7483587500511211,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "bus ticket pauwi ng bayan",
+          "expected_category": "Transport",
+          "expected_action": "suggest_category",
+          "predicted_category": "Transport",
+          "confidence": 0.7462301146650923,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "toll sa expressway",
+          "expected_category": "Transport",
+          "expected_action": "suggest_category",
+          "predicted_category": "Transport",
+          "confidence": 0.905001750379282,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "parking charge for car",
+          "expected_category": "Transport",
+          "expected_action": "suggest_category",
+          "predicted_category": "Transport",
+          "confidence": 0.9640022383646375,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "shell gasoline refill",
+          "expected_category": "Transport",
+          "expected_action": "suggest_category",
+          "predicted_category": "Transport",
+          "confidence": 0.9936537172457334,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "joyride pamasahe",
+          "expected_category": "Transport",
+          "expected_action": "suggest_category",
+          "predicted_category": "Transport",
+          "confidence": 0.9947150194582826,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "tricycle papunta sa palengke",
+          "expected_category": "Transport",
+          "expected_action": "suggest_category",
+          "predicted_category": "Transport",
+          "confidence": 0.44179381968503423,
+          "has_category_evidence": true,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "grabcar ride home",
+          "expected_category": "Transport",
+          "expected_action": "suggest_category",
+          "predicted_category": "Transport",
+          "confidence": 0.7385968352540054,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "beep card load for lrt",
+          "expected_category": "Transport",
+          "expected_action": "suggest_category",
+          "predicted_category": "Transport",
+          "confidence": 0.785347371046366,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "airfare to cebu",
+          "expected_category": "Transport",
+          "expected_action": "suggest_category",
+          "predicted_category": "Transport",
+          "confidence": 0.925629112366068,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "jeepney fare to work",
+          "expected_category": "Transport",
+          "expected_action": "suggest_category",
+          "predicted_category": "Transport",
+          "confidence": 0.9710902326651696,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "bayad sa wifi connection",
+          "expected_category": "Communication",
+          "expected_action": "suggest_category",
+          "predicted_category": "Communication",
+          "confidence": 0.9812109637091375,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "tnt calls and texts",
+          "expected_category": "Communication",
+          "expected_action": "suggest_category",
+          "predicted_category": "Communication",
+          "confidence": 0.4112288221685789,
+          "has_category_evidence": true,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "globe postpaid plan bill",
+          "expected_category": "Communication",
+          "expected_action": "suggest_category",
+          "predicted_category": "Communication",
+          "confidence": 0.9782328348953662,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "dito prepaid data",
+          "expected_category": "Communication",
+          "expected_action": "suggest_category",
+          "predicted_category": "Communication",
+          "confidence": 0.9939412835373763,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "converge broadband charge",
+          "expected_category": "Communication",
+          "expected_action": "suggest_category",
+          "predicted_category": "Communication",
+          "confidence": 0.9345978224052338,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "prepaid sim top up",
+          "expected_category": "Communication",
+          "expected_action": "suggest_category",
+          "predicted_category": "Communication",
+          "confidence": 0.7618412165868076,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "pldt fiber service",
+          "expected_category": "Communication",
+          "expected_action": "suggest_category",
+          "predicted_category": "Communication",
+          "confidence": 0.9200400894863833,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "load ng phone para sa data",
+          "expected_category": "Communication",
+          "expected_action": "suggest_category",
+          "predicted_category": "Communication",
+          "confidence": 0.9877694190201397,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "smart mobile internet promo",
+          "expected_category": "Communication",
+          "expected_action": "suggest_category",
+          "predicted_category": "Communication",
+          "confidence": 0.9991337246378427,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "piso wifi pang assignment",
+          "expected_category": "Communication",
+          "expected_action": "suggest_category",
+          "predicted_category": "Communication",
+          "confidence": 0.5691716451374473,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "clinic checkup payment",
+          "expected_category": "Health",
+          "expected_action": "suggest_category",
+          "predicted_category": "Health",
+          "confidence": 0.9764831577911283,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "mercury drug cough syrup",
+          "expected_category": "Health",
+          "expected_action": "suggest_category",
+          "predicted_category": "Health",
+          "confidence": 0.4622791003809551,
+          "has_category_evidence": true,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "pambili ng antibiotics",
+          "expected_category": "Health",
+          "expected_action": "suggest_category",
+          "predicted_category": "Health",
+          "confidence": 0.6912188719278419,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "dental cleaning service",
+          "expected_category": "Health",
+          "expected_action": "suggest_category",
+          "predicted_category": "Health",
+          "confidence": 0.9475797853711706,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "cbc test at laboratory",
+          "expected_category": "Health",
+          "expected_action": "suggest_category",
+          "predicted_category": "Health",
+          "confidence": 0.8832020473380948,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "consultation sa pediatrician",
+          "expected_category": "Health",
+          "expected_action": "suggest_category",
+          "predicted_category": "Health",
+          "confidence": 0.9460684971468134,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "maintenance meds refill",
+          "expected_category": "Health",
+          "expected_action": "suggest_category",
+          "predicted_category": "Health",
+          "confidence": 0.8548036098943733,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "generika prescription purchase",
+          "expected_category": "Health",
+          "expected_action": "suggest_category",
+          "predicted_category": "Health",
+          "confidence": 0.6876490691549646,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "diagnostic xray payment",
+          "expected_category": "Health",
+          "expected_action": "suggest_category",
+          "predicted_category": "Health",
+          "confidence": 0.6637537174633554,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "dentist adjustment ng braces",
+          "expected_category": "Health",
+          "expected_action": "suggest_category",
+          "predicted_category": "Health",
+          "confidence": 0.976172410848377,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "school tuition installment",
+          "expected_category": "Education",
+          "expected_action": "suggest_category",
+          "predicted_category": "Education",
+          "confidence": 0.9980643834587779,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "print research paper",
+          "expected_category": "Education",
+          "expected_action": "suggest_category",
+          "predicted_category": "Education",
+          "confidence": 0.945102940776643,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "bayad sa tutorial class",
+          "expected_category": "Education",
+          "expected_action": "suggest_category",
+          "predicted_category": "Education",
+          "confidence": 0.9233902804741709,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "ballpen para sa klase",
+          "expected_category": "Education",
+          "expected_action": "suggest_category",
+          "predicted_category": "Education",
+          "confidence": 0.8909375742058572,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "bookstore school notebook",
+          "expected_category": "Education",
+          "expected_action": "suggest_category",
+          "predicted_category": "Education",
+          "confidence": 0.9854546945891917,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "school graduation charges",
+          "expected_category": "Education",
+          "expected_action": "suggest_category",
+          "predicted_category": "Education",
+          "confidence": 0.9588608099886388,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "board review center payment",
+          "expected_category": "Education",
+          "expected_action": "suggest_category",
+          "predicted_category": "Education",
+          "confidence": 0.9266817508962559,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "photocopy class readings",
+          "expected_category": "Education",
+          "expected_action": "suggest_category",
+          "predicted_category": "Education",
+          "confidence": 0.976210470951291,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "college laboratory charges",
+          "expected_category": "Education",
+          "expected_action": "suggest_category",
+          "predicted_category": "Education",
+          "confidence": 0.5643161014671411,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "thesis hardbound printing",
+          "expected_category": "Education",
+          "expected_action": "suggest_category",
+          "predicted_category": "Education",
+          "confidence": 0.9776851192339496,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "new shorts sa ukay",
+          "expected_category": "Shopping & Clothing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Shopping & Clothing",
+          "confidence": 0.9380550402428605,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "lazada cabinet organizer",
+          "expected_category": "Shopping & Clothing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Shopping & Clothing",
+          "confidence": 0.9410332571028687,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "shopee charger ng phone",
+          "expected_category": "Shopping & Clothing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Shopping & Clothing",
+          "confidence": 0.9197075588945446,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "dress sa department store",
+          "expected_category": "Shopping & Clothing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Shopping & Clothing",
+          "confidence": 0.9671044475239564,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "kitchen appliance purchase",
+          "expected_category": "Shopping & Clothing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Shopping & Clothing",
+          "confidence": 0.8306019592406693,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "shirt from uniqlo",
+          "expected_category": "Shopping & Clothing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Shopping & Clothing",
+          "confidence": 0.9634758150457157,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "new laptop for personal use",
+          "expected_category": "Shopping & Clothing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Shopping & Clothing",
+          "confidence": 0.602844955954003,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "zalora sandals",
+          "expected_category": "Shopping & Clothing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Shopping & Clothing",
+          "confidence": 0.7079789540999621,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "kumot at unan purchase",
+          "expected_category": "Shopping & Clothing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Shopping & Clothing",
+          "confidence": 0.9564031892346336,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "bagong headphones online",
+          "expected_category": "Shopping & Clothing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Shopping & Clothing",
+          "confidence": 0.8949876573726864,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "movie passes sa cinema",
+          "expected_category": "Entertainment",
+          "expected_action": "suggest_category",
+          "predicted_category": "Entertainment",
+          "confidence": 0.9007054953439132,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "videoke session with cousins",
+          "expected_category": "Entertainment",
+          "expected_action": "suggest_category",
+          "predicted_category": "Entertainment",
+          "confidence": 0.7310385621283705,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "spotify music plan",
+          "expected_category": "Entertainment",
+          "expected_action": "suggest_category",
+          "predicted_category": "Entertainment",
+          "confidence": 0.9379835520902705,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "steam downloadable game",
+          "expected_category": "Entertainment",
+          "expected_action": "suggest_category",
+          "predicted_category": "Entertainment",
+          "confidence": 0.9774278836607653,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "swimming entrance tickets",
+          "expected_category": "Entertainment",
+          "expected_action": "suggest_category",
+          "predicted_category": "Entertainment",
+          "confidence": 0.997961848816412,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "concert admission pass",
+          "expected_category": "Entertainment",
+          "expected_action": "suggest_category",
+          "predicted_category": "Entertainment",
+          "confidence": 0.7926566150784827,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "arcade gaming tokens",
+          "expected_category": "Entertainment",
+          "expected_action": "suggest_category",
+          "predicted_category": "Entertainment",
+          "confidence": 0.9238208867153385,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "billiard table rental",
+          "expected_category": "Entertainment",
+          "expected_action": "suggest_category",
+          "predicted_category": "Entertainment",
+          "confidence": 0.8279335702312518,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "weekend resort day pass",
+          "expected_category": "Entertainment",
+          "expected_action": "suggest_category",
+          "predicted_category": "Entertainment",
+          "confidence": 0.6496292522597422,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "disney streaming subscription",
+          "expected_category": "Entertainment",
+          "expected_action": "suggest_category",
+          "predicted_category": "Entertainment",
+          "confidence": 0.979341773816967,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "haircut sa neighborhood barbershop",
+          "expected_category": "Personal Care",
+          "expected_action": "suggest_category",
+          "predicted_category": "Personal Care",
+          "confidence": 0.9030603934911171,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "gym monthly membership",
+          "expected_category": "Personal Care",
+          "expected_action": "suggest_category",
+          "predicted_category": "Personal Care",
+          "confidence": 0.8610872913301316,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "conditioner at shampoo refill",
+          "expected_category": "Personal Care",
+          "expected_action": "suggest_category",
+          "predicted_category": "Personal Care",
+          "confidence": 0.6966311541127616,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "sunscreen and face cleanser",
+          "expected_category": "Personal Care",
+          "expected_action": "suggest_category",
+          "predicted_category": "Personal Care",
+          "confidence": 0.987551409869161,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "nail salon pedicure",
+          "expected_category": "Personal Care",
+          "expected_action": "suggest_category",
+          "predicted_category": "Personal Care",
+          "confidence": 0.9921212266813978,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "body lotion sa watsons",
+          "expected_category": "Personal Care",
+          "expected_action": "suggest_category",
+          "predicted_category": "Personal Care",
+          "confidence": 0.9257304733876648,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "yoga studio class fee",
+          "expected_category": "Personal Care",
+          "expected_action": "suggest_category",
+          "predicted_category": "Personal Care",
+          "confidence": 0.3965597351090183,
+          "has_category_evidence": true,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "razor and shaving gel",
+          "expected_category": "Personal Care",
+          "expected_action": "suggest_category",
+          "predicted_category": "Personal Care",
+          "confidence": 0.8389202989028588,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "sanitary napkin purchase",
+          "expected_category": "Personal Care",
+          "expected_action": "suggest_category",
+          "predicted_category": "Personal Care",
+          "confidence": 0.8057035040926438,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "massage treatment sa spa",
+          "expected_category": "Personal Care",
+          "expected_action": "suggest_category",
+          "predicted_category": "Personal Care",
+          "confidence": 0.971566130336096,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "maya bank transfer fee",
+          "expected_category": "Others",
+          "expected_action": "suggest_category",
+          "predicted_category": "Others",
+          "confidence": 0.9886661185487994,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "nbi document clearance payment",
+          "expected_category": "Others",
+          "expected_action": "suggest_category",
+          "predicted_category": "Others",
+          "confidence": 0.959478962939126,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "convenience fee for payment",
+          "expected_category": "Others",
+          "expected_action": "suggest_category",
+          "predicted_category": "Others",
+          "confidence": 0.9054207233171552,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "renewal ng life insurance",
+          "expected_category": "Others",
+          "expected_action": "suggest_category",
+          "predicted_category": "Others",
+          "confidence": 0.9599138097909937,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "cash birthday present",
+          "expected_category": "Others",
+          "expected_action": "suggest_category",
+          "predicted_category": "Others",
+          "confidence": 0.9584554936966435,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "charity fundraiser donation",
+          "expected_category": "Others",
+          "expected_action": "suggest_category",
+          "predicted_category": "Others",
+          "confidence": 0.8952292938685915,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "real estate tax payment",
+          "expected_category": "Others",
+          "expected_action": "suggest_category",
+          "predicted_category": "Others",
+          "confidence": 0.9117671484833932,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "annual card membership charge",
+          "expected_category": "Others",
+          "expected_action": "suggest_category",
+          "predicted_category": "Others",
+          "confidence": 0.46318405841786836,
+          "has_category_evidence": true,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "psa certificate processing fee",
+          "expected_category": "Others",
+          "expected_action": "suggest_category",
+          "predicted_category": "Others",
+          "confidence": 0.9846483972296394,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "remittance charge sa padala",
+          "expected_category": "Others",
+          "expected_action": "suggest_category",
+          "predicted_category": "Others",
+          "confidence": 0.8877164759244595,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "gcash payment",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Others",
+          "confidence": 0.6047453797706751,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "paid using maya",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Others",
+          "confidence": 0.29032358718624796,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "sm purchase",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Shopping & Clothing",
+          "confidence": 0.6809592922523849,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "robinsons payment",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Food",
+          "confidence": 0.4230627632700268,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "shopee order",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Shopping & Clothing",
+          "confidence": 0.7179365469384347,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "lazada order",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Shopping & Clothing",
+          "confidence": 0.8387492671283622,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "bayad",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Utilities & Housing",
+          "confidence": 0.31125630535970034,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "misc payment",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Others",
+          "confidence": 0.4327503083528414,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "online purchase",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Shopping & Clothing",
+          "confidence": 0.7365006922467725,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "cash spending",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Others",
+          "confidence": 0.33600430628316813,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "bought something",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Food",
+          "confidence": 0.2503671550810066,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "payment to friend",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Food",
+          "confidence": 0.5127486410380871,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "weekly expense",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Others",
+          "confidence": 0.4987227835352037,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "transaction",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Others",
+          "confidence": 0.8710148389487661,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "bank transfer",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Others",
+          "confidence": 0.8694557349647076,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "bayad kay ate",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Utilities & Housing",
+          "confidence": 0.25965282014347846,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "payment receipt",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Utilities & Housing",
+          "confidence": 0.40171199104832084,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "purchase at mall",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Shopping & Clothing",
+          "confidence": 0.31412973816707385,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "transfer via gcash",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Others",
+          "confidence": 0.8505789021810171,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "amount paid",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Health",
+          "confidence": 0.3396003830051881,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        }
+      ]
+    },
+    "fresh_holdout": {
+      "sample_count": 100,
+      "clear_descriptions": {
+        "sample_count": 80,
+        "accuracy": 0.925,
+        "macro_precision": 0.9402272727272727,
+        "macro_recall": 0.925,
+        "macro_f1": 0.9253613199665832,
+        "weighted_f1": 0.9253613199665832,
+        "classification_report": {
+          "Communication": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 8.0
+          },
+          "Education": {
+            "precision": 0.7272727272727273,
+            "recall": 1.0,
+            "f1-score": 0.8421052631578947,
+            "support": 8.0
+          },
+          "Entertainment": {
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1-score": 0.8571428571428571,
+            "support": 8.0
+          },
+          "Food": {
+            "precision": 0.8,
+            "recall": 1.0,
+            "f1-score": 0.8888888888888888,
+            "support": 8.0
+          },
+          "Health": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 8.0
+          },
+          "Others": {
+            "precision": 0.875,
+            "recall": 0.875,
+            "f1-score": 0.875,
+            "support": 8.0
+          },
+          "Personal Care": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 8.0
+          },
+          "Shopping & Clothing": {
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1-score": 0.8571428571428571,
+            "support": 8.0
+          },
+          "Transport": {
+            "precision": 1.0,
+            "recall": 0.875,
+            "f1-score": 0.9333333333333333,
+            "support": 8.0
+          },
+          "Utilities & Housing": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 8.0
+          },
+          "accuracy": 0.925,
+          "macro avg": {
+            "precision": 0.9402272727272727,
+            "recall": 0.925,
+            "f1-score": 0.9253613199665832,
+            "support": 80.0
+          },
+          "weighted avg": {
+            "precision": 0.9402272727272727,
+            "recall": 0.925,
+            "f1-score": 0.9253613199665832,
+            "support": 80.0
+          }
+        }
+      },
+      "suggestions": {
+        "sample_count": 100,
+        "accepted_count": 74,
+        "abstained_count": 26,
+        "coverage": 0.74,
+        "accepted_accuracy": 0.9459459459459459,
+        "accepted_correct_count": 70,
+        "accepted_incorrect_count": 4,
+        "accepted_accuracy_wilson_lower_95": 0.8690962359544764
+      },
+      "ambiguous_descriptions": {
+        "sample_count": 20,
+        "correctly_abstained": 20,
+        "incorrectly_suggested": 0
+      },
+      "examples": [
+        {
+          "description": "adobo rice meal sa food court",
+          "expected_category": "Food",
+          "expected_action": "suggest_category",
+          "predicted_category": "Food",
+          "confidence": 0.8760959845450929,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "ensaymada at hot chocolate",
+          "expected_category": "Food",
+          "expected_action": "suggest_category",
+          "predicted_category": "Food",
+          "confidence": 0.6104961169833328,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "lunch delivery na sisig",
+          "expected_category": "Food",
+          "expected_action": "suggest_category",
+          "predicted_category": "Food",
+          "confidence": 0.8932012580298431,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "gulay at manok para sa hapunan",
+          "expected_category": "Food",
+          "expected_action": "suggest_category",
+          "predicted_category": "Food",
+          "confidence": 0.9011638145139572,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "pabili ng sopas at pandesal",
+          "expected_category": "Food",
+          "expected_action": "suggest_category",
+          "predicted_category": "Food",
+          "confidence": 0.8187307594329393,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "inihaw na bangus lunch",
+          "expected_category": "Food",
+          "expected_action": "suggest_category",
+          "predicted_category": "Food",
+          "confidence": 0.9558574066679226,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "brewed coffee and sandwich",
+          "expected_category": "Food",
+          "expected_action": "suggest_category",
+          "predicted_category": "Food",
+          "confidence": 0.934998203029356,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "weekly grocery rice and eggs",
+          "expected_category": "Food",
+          "expected_action": "suggest_category",
+          "predicted_category": "Food",
+          "confidence": 0.884681273848925,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "bayad sa electric meter ng inuupahan",
+          "expected_category": "Utilities & Housing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Utilities & Housing",
+          "confidence": 0.9491490121208979,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "water bill sa apartment namin",
+          "expected_category": "Utilities & Housing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Utilities & Housing",
+          "confidence": 0.9590934842705197,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "upa sa bedspace ngayong buwan",
+          "expected_category": "Utilities & Housing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Utilities & Housing",
+          "confidence": 0.3547929498478673,
+          "has_category_evidence": true,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "palit ng tangke ng lpg",
+          "expected_category": "Utilities & Housing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Utilities & Housing",
+          "confidence": 0.722095341284669,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "monthly condo dues payment",
+          "expected_category": "Utilities & Housing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Utilities & Housing",
+          "confidence": 0.9626080750029651,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "house loan amortization payment",
+          "expected_category": "Utilities & Housing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Utilities & Housing",
+          "confidence": 0.8696440498920786,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "apartment security deposit paid",
+          "expected_category": "Utilities & Housing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Utilities & Housing",
+          "confidence": 0.844633082236068,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "power utility bill settled",
+          "expected_category": "Utilities & Housing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Utilities & Housing",
+          "confidence": 0.9110155512040822,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "pamasahe sa e jeep papuntang terminal",
+          "expected_category": "Transport",
+          "expected_action": "suggest_category",
+          "predicted_category": "Transport",
+          "confidence": 0.9875677361326037,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "taxi mula terminal pauwi",
+          "expected_category": "Transport",
+          "expected_action": "suggest_category",
+          "predicted_category": "Transport",
+          "confidence": 0.6866256331392302,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "nlex toll for weekend drive",
+          "expected_category": "Transport",
+          "expected_action": "suggest_category",
+          "predicted_category": "Transport",
+          "confidence": 0.8040908819984965,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "gasolina ng motor sa caltex",
+          "expected_category": "Transport",
+          "expected_action": "suggest_category",
+          "predicted_category": "Transport",
+          "confidence": 0.941921344328942,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "uv express papuntang bayan",
+          "expected_category": "Transport",
+          "expected_action": "suggest_category",
+          "predicted_category": "Transport",
+          "confidence": 0.7803608517561292,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "ferry ticket papunta sa isla",
+          "expected_category": "Transport",
+          "expected_action": "suggest_category",
+          "predicted_category": "Transport",
+          "confidence": 0.8698688474235488,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "fare ng move it papunta sa opisina",
+          "expected_category": "Transport",
+          "expected_action": "suggest_category",
+          "predicted_category": "Transport",
+          "confidence": 0.9223937009196178,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "airport parking payment",
+          "expected_category": "Transport",
+          "expected_action": "suggest_category",
+          "predicted_category": "Others",
+          "confidence": 0.8701775961209985,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "renewal ng mobile data promo",
+          "expected_category": "Communication",
+          "expected_action": "suggest_category",
+          "predicted_category": "Communication",
+          "confidence": 0.9908118593167946,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "bayad sa broadband sa boarding house",
+          "expected_category": "Communication",
+          "expected_action": "suggest_category",
+          "predicted_category": "Communication",
+          "confidence": 0.5382347583966246,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "phone postpaid bill settled",
+          "expected_category": "Communication",
+          "expected_action": "suggest_category",
+          "predicted_category": "Communication",
+          "confidence": 0.8603446155763291,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "load ng prepaid wifi router",
+          "expected_category": "Communication",
+          "expected_action": "suggest_category",
+          "predicted_category": "Communication",
+          "confidence": 0.9939371846679951,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "dagdag data sa gomo",
+          "expected_category": "Communication",
+          "expected_action": "suggest_category",
+          "predicted_category": "Communication",
+          "confidence": 0.9865065736203139,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "bayad sa globe internet connection",
+          "expected_category": "Communication",
+          "expected_action": "suggest_category",
+          "predicted_category": "Communication",
+          "confidence": 0.9892650842752052,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "unli calls promo for sim",
+          "expected_category": "Communication",
+          "expected_action": "suggest_category",
+          "predicted_category": "Communication",
+          "confidence": 0.9845065733164622,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "tnt prepaid internet topup",
+          "expected_category": "Communication",
+          "expected_action": "suggest_category",
+          "predicted_category": "Communication",
+          "confidence": 0.9900446395216613,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "reseta ng gamot sa southstar",
+          "expected_category": "Health",
+          "expected_action": "suggest_category",
+          "predicted_category": "Health",
+          "confidence": 0.9822660438895754,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "pabunot ng wisdom tooth",
+          "expected_category": "Health",
+          "expected_action": "suggest_category",
+          "predicted_category": "Health",
+          "confidence": 0.8496203896625111,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "annual checkup sa health clinic",
+          "expected_category": "Health",
+          "expected_action": "suggest_category",
+          "predicted_category": "Health",
+          "confidence": 0.9935050712946172,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "bayad para sa urinalysis",
+          "expected_category": "Health",
+          "expected_action": "suggest_category",
+          "predicted_category": "Health",
+          "confidence": 0.4167711662963302,
+          "has_category_evidence": true,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "consultation with eye doctor",
+          "expected_category": "Health",
+          "expected_action": "suggest_category",
+          "predicted_category": "Health",
+          "confidence": 0.9790168389406925,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "refill ng high blood medication",
+          "expected_category": "Health",
+          "expected_action": "suggest_category",
+          "predicted_category": "Health",
+          "confidence": 0.9506459973723042,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "clinic vaccination appointment",
+          "expected_category": "Health",
+          "expected_action": "suggest_category",
+          "predicted_category": "Health",
+          "confidence": 0.9893229454602994,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "gamot para sa sipon sa botika",
+          "expected_category": "Health",
+          "expected_action": "suggest_category",
+          "predicted_category": "Health",
+          "confidence": 0.8146821211240003,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "ream ng papel pang school project",
+          "expected_category": "Education",
+          "expected_action": "suggest_category",
+          "predicted_category": "Education",
+          "confidence": 0.9984882690424529,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "bayad sa enrollment ng college",
+          "expected_category": "Education",
+          "expected_action": "suggest_category",
+          "predicted_category": "Education",
+          "confidence": 0.7730623842803693,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "hardbound copy ng research thesis",
+          "expected_category": "Education",
+          "expected_action": "suggest_category",
+          "predicted_category": "Education",
+          "confidence": 0.9939716851283552,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "laboratory contribution sa subject",
+          "expected_category": "Education",
+          "expected_action": "suggest_category",
+          "predicted_category": "Education",
+          "confidence": 0.8228850962221428,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "programming course enrollment online",
+          "expected_category": "Education",
+          "expected_action": "suggest_category",
+          "predicted_category": "Education",
+          "confidence": 0.7844304537947664,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "photocopy lecture handouts",
+          "expected_category": "Education",
+          "expected_action": "suggest_category",
+          "predicted_category": "Education",
+          "confidence": 0.9332717631031621,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "school workbook for next term",
+          "expected_category": "Education",
+          "expected_action": "suggest_category",
+          "predicted_category": "Education",
+          "confidence": 0.9946310672977262,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "bayad sa academic seminar registration",
+          "expected_category": "Education",
+          "expected_action": "suggest_category",
+          "predicted_category": "Education",
+          "confidence": 0.9627660745017486,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "bumili ng polo at slacks",
+          "expected_category": "Shopping & Clothing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Food",
+          "confidence": 0.6214419575210107,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "replacement laptop charger from online shop",
+          "expected_category": "Shopping & Clothing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Shopping & Clothing",
+          "confidence": 0.9736810982557486,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "unan at bedsheet para sa kwarto",
+          "expected_category": "Shopping & Clothing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Shopping & Clothing",
+          "confidence": 0.8150497451518497,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "new sneakers from shoe store",
+          "expected_category": "Shopping & Clothing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Shopping & Clothing",
+          "confidence": 0.9390081144881615,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "lazada desk lamp purchase",
+          "expected_category": "Shopping & Clothing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Shopping & Clothing",
+          "confidence": 0.8922163921010934,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "ukay na sweater at jacket",
+          "expected_category": "Shopping & Clothing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Food",
+          "confidence": 0.5733841356362166,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "cooking pot and utensils purchase",
+          "expected_category": "Shopping & Clothing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Shopping & Clothing",
+          "confidence": 0.7355158243241131,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "bagong cellphone sa electronics shop",
+          "expected_category": "Shopping & Clothing",
+          "expected_action": "suggest_category",
+          "predicted_category": "Shopping & Clothing",
+          "confidence": 0.9373541020856029,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "bayad sa cinema para manood ng pelikula",
+          "expected_category": "Entertainment",
+          "expected_action": "suggest_category",
+          "predicted_category": "Education",
+          "confidence": 0.42484343932685337,
+          "has_category_evidence": true,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "barkada karaoke room booking",
+          "expected_category": "Entertainment",
+          "expected_action": "suggest_category",
+          "predicted_category": "Entertainment",
+          "confidence": 0.9837976197142195,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "concert pass para sa live band",
+          "expected_category": "Entertainment",
+          "expected_action": "suggest_category",
+          "predicted_category": "Entertainment",
+          "confidence": 0.5015865817932604,
+          "has_category_evidence": true,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "tokens para sa arcade machines",
+          "expected_category": "Entertainment",
+          "expected_action": "suggest_category",
+          "predicted_category": "Education",
+          "confidence": 0.3787991857302575,
+          "has_category_evidence": true,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "mobile game topup for diamonds",
+          "expected_category": "Entertainment",
+          "expected_action": "suggest_category",
+          "predicted_category": "Entertainment",
+          "confidence": 0.839969289857959,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "premium music streaming renewal",
+          "expected_category": "Entertainment",
+          "expected_action": "suggest_category",
+          "predicted_category": "Entertainment",
+          "confidence": 0.9552622604728568,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "bayad sa bowling lane rental",
+          "expected_category": "Entertainment",
+          "expected_action": "suggest_category",
+          "predicted_category": "Entertainment",
+          "confidence": 0.8111175895396986,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "entrance sa amusement park",
+          "expected_category": "Entertainment",
+          "expected_action": "suggest_category",
+          "predicted_category": "Entertainment",
+          "confidence": 0.8170014351860535,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "salon hair color appointment",
+          "expected_category": "Personal Care",
+          "expected_action": "suggest_category",
+          "predicted_category": "Personal Care",
+          "confidence": 0.9803583456914622,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "nagpa manicure at pedicure",
+          "expected_category": "Personal Care",
+          "expected_action": "suggest_category",
+          "predicted_category": "Personal Care",
+          "confidence": 0.6812822278314237,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "pambili ng deodorant at toothpaste",
+          "expected_category": "Personal Care",
+          "expected_action": "suggest_category",
+          "predicted_category": "Personal Care",
+          "confidence": 0.8920826253794658,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "facial wash at moisturizer",
+          "expected_category": "Personal Care",
+          "expected_action": "suggest_category",
+          "predicted_category": "Personal Care",
+          "confidence": 0.5893181754837045,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "fitness gym renewal payment",
+          "expected_category": "Personal Care",
+          "expected_action": "suggest_category",
+          "predicted_category": "Personal Care",
+          "confidence": 0.9913101632730419,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "barber shave and haircut",
+          "expected_category": "Personal Care",
+          "expected_action": "suggest_category",
+          "predicted_category": "Personal Care",
+          "confidence": 0.9610041633892284,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "spa massage appointment",
+          "expected_category": "Personal Care",
+          "expected_action": "suggest_category",
+          "predicted_category": "Personal Care",
+          "confidence": 0.9296768166552241,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "bayad sa pilikmata at eyebrow threading",
+          "expected_category": "Personal Care",
+          "expected_action": "suggest_category",
+          "predicted_category": "Personal Care",
+          "confidence": 0.35558888406198935,
+          "has_category_evidence": true,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "bank charged an atm service fee",
+          "expected_category": "Others",
+          "expected_action": "suggest_category",
+          "predicted_category": "Others",
+          "confidence": 0.9970214307642328,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "nbi clearance application charge",
+          "expected_category": "Others",
+          "expected_action": "suggest_category",
+          "predicted_category": "Others",
+          "confidence": 0.9203101367082058,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "renew insurance policy for vehicle",
+          "expected_category": "Others",
+          "expected_action": "suggest_category",
+          "predicted_category": "Others",
+          "confidence": 0.6247788266959079,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "donasyon para sa outreach",
+          "expected_category": "Others",
+          "expected_action": "suggest_category",
+          "predicted_category": "Education",
+          "confidence": 0.6528603057900324,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "pamasko na cash gift",
+          "expected_category": "Others",
+          "expected_action": "suggest_category",
+          "predicted_category": "Others",
+          "confidence": 0.6016172862902114,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "certificate documentary stamp payment",
+          "expected_category": "Others",
+          "expected_action": "suggest_category",
+          "predicted_category": "Others",
+          "confidence": 0.8655106802087821,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "credit card annual membership fee",
+          "expected_category": "Others",
+          "expected_action": "suggest_category",
+          "predicted_category": "Others",
+          "confidence": 0.761329616140808,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "processing charge for government id",
+          "expected_category": "Others",
+          "expected_action": "suggest_category",
+          "predicted_category": "Others",
+          "confidence": 0.9166519078294061,
+          "has_category_evidence": true,
+          "suggestion_accepted": true
+        },
+        {
+          "description": "binayaran gamit gcash",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Others",
+          "confidence": 0.3047322245631582,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "transfer sa account",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Others",
+          "confidence": 0.809956423100148,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "order received",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Food",
+          "confidence": 0.4013069585438059,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "expense yesterday",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Others",
+          "confidence": 0.5066590190272388,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "purchase from sm mall",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Shopping & Clothing",
+          "confidence": 0.41242225271135197,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "paid with debit card",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Health",
+          "confidence": 0.31026208109745157,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "online order payment",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Shopping & Clothing",
+          "confidence": 0.468666279858531,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "maya payment receipt",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Others",
+          "confidence": 0.4772056274772588,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "bayad sa kasama",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Entertainment",
+          "confidence": 0.4132174157484672,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "cash out",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Food",
+          "confidence": 0.6935674275278528,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "robinsons shopping receipt",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Food",
+          "confidence": 0.3999183515649066,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "binili sa app",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Shopping & Clothing",
+          "confidence": 0.7649654203601176,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "transaction sa bank",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Others",
+          "confidence": 0.7304891950711891,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "payment successful",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Others",
+          "confidence": 0.53039819842105,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "bili sa mall",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Shopping & Clothing",
+          "confidence": 0.38159261404708683,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "send money",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Entertainment",
+          "confidence": 0.15400858519595242,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "nakalimutang expense",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Others",
+          "confidence": 0.3207496594085698,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "order sa lazada app",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Shopping & Clothing",
+          "confidence": 0.8234505848749418,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "shopee checkout",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Shopping & Clothing",
+          "confidence": 0.594946247286352,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        },
+        {
+          "description": "payment this morning",
+          "expected_category": null,
+          "expected_action": "choose_category",
+          "predicted_category": "Shopping & Clothing",
+          "confidence": 0.22291657940942178,
+          "has_category_evidence": false,
+          "suggestion_accepted": false
+        }
+      ]
+    },
+    "protocol": "Weight and threshold frozen on PH validation before fresh holdout predictions; original 30 examples are regression only; reused in round-two regression after earlier results were inspected",
+    "limitations": [
+      "Manually authored descriptions, not actual bank/receipt records or a representative population sample.",
+      "Training, validation and holdout share an author and may share vocabulary or merchant families.",
+      "No empirical guarantee for real Filipino users or dialects beyond these examples."
+    ],
+    "fresh_holdout_confusion_matrix": {
+      "labels": [
+        "Communication",
+        "Education",
+        "Entertainment",
+        "Food",
+        "Health",
+        "Others",
+        "Personal Care",
+        "Shopping & Clothing",
+        "Transport",
+        "Utilities & Housing"
+      ],
+      "counts": [
+        [
+          8,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          8,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          6,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          8,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          8,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          7,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          8,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          6,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          7,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          8
+        ]
+      ],
+      "chart": "charts/06_ph_localization_confusion_matrix.png"
+    },
+    "fresh_holdout_target_met": false,
+    "deployment_readiness": "Not established: curated same-author examples require independent real-user validation",
+    "holdout_role": "Previously exposed fixed development regression; not a new blind final test"
+  },
+  "user_round2": {
+    "report": "round2_retraining.json",
+    "role": "training_exposed_development_regression",
+    "sample_count": 57,
+    "before": {
+      "classifier_sha256": "70ee382bbb34ef0465319ad6ee12900d83d81eed7851632b15d8367610945db6",
+      "deployment_enabled": false,
+      "results": {
+        "sample_count": 57,
+        "clear_descriptions": {
+          "sample_count": 49,
+          "accuracy": 0.5714285714285714,
+          "macro_precision": 0.7459649122807017,
+          "macro_recall": 0.4819230769230769,
+          "macro_f1": 0.5475,
+          "weighted_f1": 0.6035714285714285,
+          "classification_report": {
+            "Food": {
+              "precision": 0.5263157894736842,
+              "recall": 0.7692307692307693,
+              "f1-score": 0.625,
+              "support": 13.0
+            },
+            "Utilities & Housing": {
+              "precision": 1.0,
+              "recall": 0.3333333333333333,
+              "f1-score": 0.5,
+              "support": 3.0
+            },
+            "Transport": {
+              "precision": 0.6,
+              "recall": 0.75,
+              "f1-score": 0.6666666666666666,
+              "support": 4.0
+            },
+            "Communication": {
+              "precision": 1.0,
+              "recall": 0.6666666666666666,
+              "f1-score": 0.8,
+              "support": 3.0
+            },
+            "Health": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1-score": 0.6666666666666666,
+              "support": 4.0
+            },
+            "Education": {
+              "precision": 1.0,
+              "recall": 0.6666666666666666,
+              "f1-score": 0.8,
+              "support": 6.0
+            },
+            "Shopping & Clothing": {
+              "precision": 0.3333333333333333,
+              "recall": 0.3333333333333333,
+              "f1-score": 0.3333333333333333,
+              "support": 6.0
+            },
+            "Entertainment": {
+              "precision": 1.0,
+              "recall": 0.6,
+              "f1-score": 0.75,
+              "support": 5.0
+            },
+            "Personal Care": {
+              "precision": 1.0,
+              "recall": 0.2,
+              "f1-score": 0.3333333333333333,
+              "support": 5.0
+            },
+            "Others": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 0.0
+            },
+            "accuracy": 0.5714285714285714,
+            "macro avg": {
+              "precision": 0.7459649122807017,
+              "recall": 0.4819230769230769,
+              "f1-score": 0.5475,
+              "support": 49.0
+            },
+            "weighted avg": {
+              "precision": 0.7600429645542428,
+              "recall": 0.5714285714285714,
+              "f1-score": 0.6035714285714285,
+              "support": 49.0
+            }
+          }
+        },
+        "suggestions": {
+          "sample_count": 57,
+          "accepted_count": 18,
+          "abstained_count": 39,
+          "coverage": 0.3157894736842105,
+          "accepted_accuracy": 0.8888888888888888,
+          "accepted_correct_count": 16,
+          "accepted_incorrect_count": 2,
+          "accepted_accuracy_wilson_lower_95": 0.6720023486982118
+        },
+        "ambiguous_descriptions": {
+          "sample_count": 8,
+          "correctly_abstained": 6,
+          "incorrectly_suggested": 2
+        },
+        "examples": [
+          {
+            "description": "mcdo 1pc",
+            "expected_category": "Food",
+            "expected_action": "suggest_category",
+            "predicted_category": "Food",
+            "confidence": 0.4170062333568882,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "chickenjoo",
+            "expected_category": "Food",
+            "expected_action": "suggest_category",
+            "predicted_category": "Food",
+            "confidence": 0.8241196590907294,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "mango royal",
+            "expected_category": "Food",
+            "expected_action": "suggest_category",
+            "predicted_category": "Others",
+            "confidence": 0.4141398091445073,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "coke",
+            "expected_category": "Food",
+            "expected_action": "suggest_category",
+            "predicted_category": "Food",
+            "confidence": 0.4116094895719058,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "cornetto",
+            "expected_category": "Food",
+            "expected_action": "suggest_category",
+            "predicted_category": "Shopping & Clothing",
+            "confidence": 0.20464477772045572,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "palamig",
+            "expected_category": "Food",
+            "expected_action": "suggest_category",
+            "predicted_category": "Food",
+            "confidence": 0.40651629342273815,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "siomai",
+            "expected_category": "Food",
+            "expected_action": "suggest_category",
+            "predicted_category": "Food",
+            "confidence": 0.43935712340215677,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "fries",
+            "expected_category": "Food",
+            "expected_action": "suggest_category",
+            "predicted_category": "Food",
+            "confidence": 0.7739518436724693,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "tusoktusok",
+            "expected_category": "Food",
+            "expected_action": "suggest_category",
+            "predicted_category": "Food",
+            "confidence": 0.5550744495300313,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "proben",
+            "expected_category": "Food",
+            "expected_action": "suggest_category",
+            "predicted_category": "Others",
+            "confidence": 0.2541157162141094,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "isaw",
+            "expected_category": "Food",
+            "expected_action": "suggest_category",
+            "predicted_category": "Food",
+            "confidence": 0.6518752936042255,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "ihaw",
+            "expected_category": "Food",
+            "expected_action": "suggest_category",
+            "predicted_category": "Food",
+            "confidence": 0.4421233132219638,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "tusok tusok",
+            "expected_category": "Food",
+            "expected_action": "suggest_category",
+            "predicted_category": "Food",
+            "confidence": 0.8802090946790229,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "renta dorm",
+            "expected_category": "Utilities & Housing",
+            "expected_action": "suggest_category",
+            "predicted_category": "Utilities & Housing",
+            "confidence": 0.8545328884134404,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "jeep -bauan-bats batangas",
+            "expected_category": "Transport",
+            "expected_action": "suggest_category",
+            "predicted_category": "Transport",
+            "confidence": 0.7080073445611759,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "gas- shell diesel",
+            "expected_category": "Transport",
+            "expected_action": "suggest_category",
+            "predicted_category": "Transport",
+            "confidence": 0.9970443630317514,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "crudo",
+            "expected_category": "Transport",
+            "expected_action": "suggest_category",
+            "predicted_category": "Others",
+            "confidence": 0.40408719513220503,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "angkas",
+            "expected_category": "Transport",
+            "expected_action": "suggest_category",
+            "predicted_category": "Transport",
+            "confidence": 0.7176089245336811,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "dito load",
+            "expected_category": "Communication",
+            "expected_action": "suggest_category",
+            "predicted_category": "Communication",
+            "confidence": 0.956939883329743,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "globe promo 99",
+            "expected_category": "Communication",
+            "expected_action": "suggest_category",
+            "predicted_category": "Communication",
+            "confidence": 0.8875991896628852,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "gounli 59",
+            "expected_category": "Communication",
+            "expected_action": "suggest_category",
+            "predicted_category": "Food",
+            "confidence": 0.3337538931713251,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "biogesis",
+            "expected_category": "Health",
+            "expected_action": "suggest_category",
+            "predicted_category": "Health",
+            "confidence": 0.2248086185260996,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "cetirizine",
+            "expected_category": "Health",
+            "expected_action": "suggest_category",
+            "predicted_category": "Shopping & Clothing",
+            "confidence": 0.2432976099635954,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "checkup doc-name",
+            "expected_category": "Health",
+            "expected_action": "suggest_category",
+            "predicted_category": "Health",
+            "confidence": 0.48462214149233124,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "bandaid",
+            "expected_category": "Health",
+            "expected_action": "suggest_category",
+            "predicted_category": "Food",
+            "confidence": 0.34795644097877826,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "thesis",
+            "expected_category": "Education",
+            "expected_action": "suggest_category",
+            "predicted_category": "Education",
+            "confidence": 0.7969608483920876,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "1 ream bond paper 200",
+            "expected_category": "Education",
+            "expected_action": "suggest_category",
+            "predicted_category": "Education",
+            "confidence": 0.4012010906407982,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "ambag sa subject project",
+            "expected_category": "Education",
+            "expected_action": "suggest_category",
+            "predicted_category": "Education",
+            "confidence": 0.3148308331423884,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "appdev application development",
+            "expected_category": "Education",
+            "expected_action": "suggest_category",
+            "predicted_category": "Others",
+            "confidence": 0.42262820171236487,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "rph reading philippine history",
+            "expected_category": "Education",
+            "expected_action": "suggest_category",
+            "predicted_category": "Transport",
+            "confidence": 0.3242196021709802,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "sch supplies",
+            "expected_category": "Education",
+            "expected_action": "suggest_category",
+            "predicted_category": "Education",
+            "confidence": 0.3061530769535243,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "cln handbag",
+            "expected_category": "Shopping & Clothing",
+            "expected_action": "suggest_category",
+            "predicted_category": "Food",
+            "confidence": 0.23471773032356044,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "shoulder bag",
+            "expected_category": "Shopping & Clothing",
+            "expected_action": "suggest_category",
+            "predicted_category": "Shopping & Clothing",
+            "confidence": 0.6097440761007995,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "takuri",
+            "expected_category": "Shopping & Clothing",
+            "expected_action": "suggest_category",
+            "predicted_category": "Food",
+            "confidence": 0.4241575118962907,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "plato",
+            "expected_category": "Shopping & Clothing",
+            "expected_action": "suggest_category",
+            "predicted_category": "Transport",
+            "confidence": 0.18810872704254292,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "sapatos",
+            "expected_category": "Shopping & Clothing",
+            "expected_action": "suggest_category",
+            "predicted_category": "Shopping & Clothing",
+            "confidence": 0.8353677393674644,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "pants",
+            "expected_category": "Shopping & Clothing",
+            "expected_action": "suggest_category",
+            "predicted_category": "Food",
+            "confidence": 0.3946582807093574,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "pickleball",
+            "expected_category": "Entertainment",
+            "expected_action": "suggest_category",
+            "predicted_category": "Food",
+            "confidence": 0.345027776158777,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "badminton",
+            "expected_category": "Entertainment",
+            "expected_action": "suggest_category",
+            "predicted_category": "Entertainment",
+            "confidence": 0.6310352051871666,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "bball",
+            "expected_category": "Entertainment",
+            "expected_action": "suggest_category",
+            "predicted_category": "Food",
+            "confidence": 0.3190839940279816,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "netflix",
+            "expected_category": "Entertainment",
+            "expected_action": "suggest_category",
+            "predicted_category": "Entertainment",
+            "confidence": 0.4723144153356522,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "disney",
+            "expected_category": "Entertainment",
+            "expected_action": "suggest_category",
+            "predicted_category": "Entertainment",
+            "confidence": 0.4723609680527049,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "tissue",
+            "expected_category": "Personal Care",
+            "expected_action": "suggest_category",
+            "predicted_category": "Others",
+            "confidence": 0.20915934121775567,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "cotton buds",
+            "expected_category": "Personal Care",
+            "expected_action": "suggest_category",
+            "predicted_category": "Food",
+            "confidence": 0.27691736925059734,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "sunscreen",
+            "expected_category": "Personal Care",
+            "expected_action": "suggest_category",
+            "predicted_category": "Personal Care",
+            "confidence": 0.6425635034923002,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "offlotion",
+            "expected_category": "Personal Care",
+            "expected_action": "suggest_category",
+            "predicted_category": "Shopping & Clothing",
+            "confidence": 0.38121870193739066,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "eskinol",
+            "expected_category": "Personal Care",
+            "expected_action": "suggest_category",
+            "predicted_category": "Food",
+            "confidence": 0.2018084868000565,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "miscellaneous",
+            "expected_category": null,
+            "expected_action": "choose_category",
+            "predicted_category": "Food",
+            "confidence": 0.21840654049793037,
+            "has_category_evidence": false,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "maintenance",
+            "expected_category": null,
+            "expected_action": "choose_category",
+            "predicted_category": "Health",
+            "confidence": 0.5777556497593923,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "bayad sa paayos kay manong",
+            "expected_category": null,
+            "expected_action": "choose_category",
+            "predicted_category": "Health",
+            "confidence": 0.23378858712045142,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "bayad kay kuya",
+            "expected_category": null,
+            "expected_action": "choose_category",
+            "predicted_category": "Utilities & Housing",
+            "confidence": 0.21055360356961314,
+            "has_category_evidence": false,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "utang ko kay",
+            "expected_category": null,
+            "expected_action": "choose_category",
+            "predicted_category": "Food",
+            "confidence": 0.2790777342145841,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "gcash ko kay",
+            "expected_category": null,
+            "expected_action": "choose_category",
+            "predicted_category": "Others",
+            "confidence": 0.3264948560953624,
+            "has_category_evidence": false,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "bayad ko kay kuya ate",
+            "expected_category": null,
+            "expected_action": "choose_category",
+            "predicted_category": "Others",
+            "confidence": 0.2708218515835829,
+            "has_category_evidence": false,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "utang sakin ni",
+            "expected_category": null,
+            "expected_action": "choose_category",
+            "predicted_category": "Food",
+            "confidence": 0.52995863675746,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "first bay",
+            "expected_category": "Utilities & Housing",
+            "expected_action": "suggest_category",
+            "predicted_category": "Shopping & Clothing",
+            "confidence": 0.21173155870207205,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "bmpc bolo multipurpose ccoperative",
+            "expected_category": "Utilities & Housing",
+            "expected_action": "suggest_category",
+            "predicted_category": "Others",
+            "confidence": 0.17412750908297475,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          }
+        ]
+      }
+    },
+    "after": {
+      "classifier_sha256": "86d25a9c254447d19b4e1fedb118758315ec14ee4520e6a94c411d736be41975",
+      "deployment_enabled": false,
+      "results": {
+        "sample_count": 57,
+        "clear_descriptions": {
+          "sample_count": 49,
+          "accuracy": 1.0,
+          "macro_precision": 0.9,
+          "macro_recall": 0.9,
+          "macro_f1": 0.9,
+          "weighted_f1": 1.0,
+          "classification_report": {
+            "Food": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 13.0
+            },
+            "Utilities & Housing": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 3.0
+            },
+            "Transport": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 4.0
+            },
+            "Communication": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 3.0
+            },
+            "Health": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 4.0
+            },
+            "Education": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 6.0
+            },
+            "Shopping & Clothing": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 6.0
+            },
+            "Entertainment": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 5.0
+            },
+            "Personal Care": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 5.0
+            },
+            "Others": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 0.0
+            },
+            "accuracy": 1.0,
+            "macro avg": {
+              "precision": 0.9,
+              "recall": 0.9,
+              "f1-score": 0.9,
+              "support": 49.0
+            },
+            "weighted avg": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 49.0
+            }
+          }
+        },
+        "suggestions": {
+          "sample_count": 57,
+          "accepted_count": 49,
+          "abstained_count": 8,
+          "coverage": 0.8596491228070176,
+          "accepted_accuracy": 0.9795918367346939,
+          "accepted_correct_count": 48,
+          "accepted_incorrect_count": 1,
+          "accepted_accuracy_wilson_lower_95": 0.8930647847660838
+        },
+        "ambiguous_descriptions": {
+          "sample_count": 8,
+          "correctly_abstained": 7,
+          "incorrectly_suggested": 1
+        },
+        "examples": [
+          {
+            "description": "mcdo 1pc",
+            "expected_category": "Food",
+            "expected_action": "suggest_category",
+            "predicted_category": "Food",
+            "confidence": 0.922755794249508,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "chickenjoo",
+            "expected_category": "Food",
+            "expected_action": "suggest_category",
+            "predicted_category": "Food",
+            "confidence": 0.9457556548190618,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "mango royal",
+            "expected_category": "Food",
+            "expected_action": "suggest_category",
+            "predicted_category": "Food",
+            "confidence": 0.8989495353429406,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "coke",
+            "expected_category": "Food",
+            "expected_action": "suggest_category",
+            "predicted_category": "Food",
+            "confidence": 0.920207500791241,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "cornetto",
+            "expected_category": "Food",
+            "expected_action": "suggest_category",
+            "predicted_category": "Food",
+            "confidence": 0.8983631456026802,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "palamig",
+            "expected_category": "Food",
+            "expected_action": "suggest_category",
+            "predicted_category": "Food",
+            "confidence": 0.920874560875091,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "siomai",
+            "expected_category": "Food",
+            "expected_action": "suggest_category",
+            "predicted_category": "Food",
+            "confidence": 0.9217363730375515,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "fries",
+            "expected_category": "Food",
+            "expected_action": "suggest_category",
+            "predicted_category": "Food",
+            "confidence": 0.9419165370799116,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "tusoktusok",
+            "expected_category": "Food",
+            "expected_action": "suggest_category",
+            "predicted_category": "Food",
+            "confidence": 0.9397709920645725,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "proben",
+            "expected_category": "Food",
+            "expected_action": "suggest_category",
+            "predicted_category": "Food",
+            "confidence": 0.909933730677581,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "isaw",
+            "expected_category": "Food",
+            "expected_action": "suggest_category",
+            "predicted_category": "Food",
+            "confidence": 0.9387694552069699,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "ihaw",
+            "expected_category": "Food",
+            "expected_action": "suggest_category",
+            "predicted_category": "Food",
+            "confidence": 0.9260775555850759,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "tusok tusok",
+            "expected_category": "Food",
+            "expected_action": "suggest_category",
+            "predicted_category": "Food",
+            "confidence": 0.9638404240009563,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "renta dorm",
+            "expected_category": "Utilities & Housing",
+            "expected_action": "suggest_category",
+            "predicted_category": "Utilities & Housing",
+            "confidence": 0.9586131399122343,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "jeep -bauan-bats batangas",
+            "expected_category": "Transport",
+            "expected_action": "suggest_category",
+            "predicted_category": "Transport",
+            "confidence": 0.9565997395531423,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "gas- shell diesel",
+            "expected_category": "Transport",
+            "expected_action": "suggest_category",
+            "predicted_category": "Transport",
+            "confidence": 0.9908895872627774,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "crudo",
+            "expected_category": "Transport",
+            "expected_action": "suggest_category",
+            "predicted_category": "Transport",
+            "confidence": 0.9337471931880321,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "angkas",
+            "expected_category": "Transport",
+            "expected_action": "suggest_category",
+            "predicted_category": "Transport",
+            "confidence": 0.9544513102285322,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "dito load",
+            "expected_category": "Communication",
+            "expected_action": "suggest_category",
+            "predicted_category": "Communication",
+            "confidence": 0.9798202325178532,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "globe promo 99",
+            "expected_category": "Communication",
+            "expected_action": "suggest_category",
+            "predicted_category": "Communication",
+            "confidence": 0.976428844914672,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "gounli 59",
+            "expected_category": "Communication",
+            "expected_action": "suggest_category",
+            "predicted_category": "Communication",
+            "confidence": 0.9548280353826676,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "biogesis",
+            "expected_category": "Health",
+            "expected_action": "suggest_category",
+            "predicted_category": "Health",
+            "confidence": 0.9513482086311987,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "cetirizine",
+            "expected_category": "Health",
+            "expected_action": "suggest_category",
+            "predicted_category": "Health",
+            "confidence": 0.943286778035948,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "checkup doc-name",
+            "expected_category": "Health",
+            "expected_action": "suggest_category",
+            "predicted_category": "Health",
+            "confidence": 0.953378838996774,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "bandaid",
+            "expected_category": "Health",
+            "expected_action": "suggest_category",
+            "predicted_category": "Health",
+            "confidence": 0.9406647436725417,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "thesis",
+            "expected_category": "Education",
+            "expected_action": "suggest_category",
+            "predicted_category": "Education",
+            "confidence": 0.9627340104664761,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "1 ream bond paper 200",
+            "expected_category": "Education",
+            "expected_action": "suggest_category",
+            "predicted_category": "Education",
+            "confidence": 0.9544304396448701,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "ambag sa subject project",
+            "expected_category": "Education",
+            "expected_action": "suggest_category",
+            "predicted_category": "Education",
+            "confidence": 0.9494377127676955,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "appdev application development",
+            "expected_category": "Education",
+            "expected_action": "suggest_category",
+            "predicted_category": "Education",
+            "confidence": 0.9426835348581881,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "rph reading philippine history",
+            "expected_category": "Education",
+            "expected_action": "suggest_category",
+            "predicted_category": "Education",
+            "confidence": 0.9447327022185125,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "sch supplies",
+            "expected_category": "Education",
+            "expected_action": "suggest_category",
+            "predicted_category": "Education",
+            "confidence": 0.9518495374977474,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "cln handbag",
+            "expected_category": "Shopping & Clothing",
+            "expected_action": "suggest_category",
+            "predicted_category": "Shopping & Clothing",
+            "confidence": 0.9322321575474533,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "shoulder bag",
+            "expected_category": "Shopping & Clothing",
+            "expected_action": "suggest_category",
+            "predicted_category": "Shopping & Clothing",
+            "confidence": 0.9564176899195465,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "takuri",
+            "expected_category": "Shopping & Clothing",
+            "expected_action": "suggest_category",
+            "predicted_category": "Shopping & Clothing",
+            "confidence": 0.9409588899840524,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "plato",
+            "expected_category": "Shopping & Clothing",
+            "expected_action": "suggest_category",
+            "predicted_category": "Shopping & Clothing",
+            "confidence": 0.9373206408804223,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "sapatos",
+            "expected_category": "Shopping & Clothing",
+            "expected_action": "suggest_category",
+            "predicted_category": "Shopping & Clothing",
+            "confidence": 0.9648386983925474,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "pants",
+            "expected_category": "Shopping & Clothing",
+            "expected_action": "suggest_category",
+            "predicted_category": "Shopping & Clothing",
+            "confidence": 0.9373302808745534,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "pickleball",
+            "expected_category": "Entertainment",
+            "expected_action": "suggest_category",
+            "predicted_category": "Entertainment",
+            "confidence": 0.95025959796535,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "badminton",
+            "expected_category": "Entertainment",
+            "expected_action": "suggest_category",
+            "predicted_category": "Entertainment",
+            "confidence": 0.9604290206467336,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "bball",
+            "expected_category": "Entertainment",
+            "expected_action": "suggest_category",
+            "predicted_category": "Entertainment",
+            "confidence": 0.9502485289034398,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "netflix",
+            "expected_category": "Entertainment",
+            "expected_action": "suggest_category",
+            "predicted_category": "Entertainment",
+            "confidence": 0.49254376187668575,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "disney",
+            "expected_category": "Entertainment",
+            "expected_action": "suggest_category",
+            "predicted_category": "Entertainment",
+            "confidence": 0.9454775137894252,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "tissue",
+            "expected_category": "Personal Care",
+            "expected_action": "suggest_category",
+            "predicted_category": "Personal Care",
+            "confidence": 0.9393163338845726,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "cotton buds",
+            "expected_category": "Personal Care",
+            "expected_action": "suggest_category",
+            "predicted_category": "Personal Care",
+            "confidence": 0.9386190335158787,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "sunscreen",
+            "expected_category": "Personal Care",
+            "expected_action": "suggest_category",
+            "predicted_category": "Personal Care",
+            "confidence": 0.9491158710210716,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "offlotion",
+            "expected_category": "Personal Care",
+            "expected_action": "suggest_category",
+            "predicted_category": "Personal Care",
+            "confidence": 0.9414538099250217,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "eskinol",
+            "expected_category": "Personal Care",
+            "expected_action": "suggest_category",
+            "predicted_category": "Personal Care",
+            "confidence": 0.946765772841864,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "miscellaneous",
+            "expected_category": null,
+            "expected_action": "choose_category",
+            "predicted_category": "Food",
+            "confidence": 0.2171717311480167,
+            "has_category_evidence": false,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "maintenance",
+            "expected_category": null,
+            "expected_action": "choose_category",
+            "predicted_category": "Health",
+            "confidence": 0.5891694295837606,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "bayad sa paayos kay manong",
+            "expected_category": null,
+            "expected_action": "choose_category",
+            "predicted_category": "Health",
+            "confidence": 0.23515325493399494,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "bayad kay kuya",
+            "expected_category": null,
+            "expected_action": "choose_category",
+            "predicted_category": "Utilities & Housing",
+            "confidence": 0.22050621058344108,
+            "has_category_evidence": false,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "utang ko kay",
+            "expected_category": null,
+            "expected_action": "choose_category",
+            "predicted_category": "Food",
+            "confidence": 0.2750197497325614,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "gcash ko kay",
+            "expected_category": null,
+            "expected_action": "choose_category",
+            "predicted_category": "Others",
+            "confidence": 0.3252133196301657,
+            "has_category_evidence": false,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "bayad ko kay kuya ate",
+            "expected_category": null,
+            "expected_action": "choose_category",
+            "predicted_category": "Others",
+            "confidence": 0.26195552440826786,
+            "has_category_evidence": false,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "utang sakin ni",
+            "expected_category": null,
+            "expected_action": "choose_category",
+            "predicted_category": "Food",
+            "confidence": 0.5128385688271473,
+            "has_category_evidence": true,
+            "suggestion_accepted": false
+          },
+          {
+            "description": "first bay",
+            "expected_category": "Utilities & Housing",
+            "expected_action": "suggest_category",
+            "predicted_category": "Utilities & Housing",
+            "confidence": 0.9038981437491326,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          },
+          {
+            "description": "bmpc bolo multipurpose ccoperative",
+            "expected_category": "Utilities & Housing",
+            "expected_action": "suggest_category",
+            "predicted_category": "Utilities & Housing",
+            "confidence": 0.9120018300490891,
+            "has_category_evidence": true,
+            "suggestion_accepted": true
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,8 +1,4 @@
-fastapi
-uvicorn
-pandas
-scikit-learn
-joblib
-requests
-matplotlib
-seaborn
+-r requirements-runtime.txt
+# Training/report tools are intentionally excluded from Render's runtime install.
+matplotlib==3.11.2
+seaborn==0.13.2

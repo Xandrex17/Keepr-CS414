@@ -1,0 +1,25 @@
+{
+  "suggestions_enabled": true,
+  "threshold": 0.18461967962138054,
+  "target_accepted_accuracy": 0.95,
+  "minimum_validation_accepted": 100,
+  "selection_dataset": "hf_validation",
+  "selection_rule": "Maximum coverage with 95% Wilson lower bound >= target; confidence >= threshold",
+  "uncertain_action": "choose_category",
+  "status": "validation_target_met",
+  "scope": "Synthetic US validation only; not calibrated or validated for Philippine deployment",
+  "deployment_enabled": false,
+  "deployment_action": "choose_category",
+  "deployment_reason": "Requires an independent Philippine validation set before enabling Smart Tag suggestions",
+  "validation_results": {
+    "sample_count": 5527,
+    "accepted_count": 5527,
+    "abstained_count": 0,
+    "coverage": 1.0,
+    "accepted_accuracy": 0.9934865207164827,
+    "accepted_correct_count": 5491,
+    "accepted_incorrect_count": 36,
+    "accepted_accuracy_wilson_lower_95": 0.9909962199894862
+  },
+  "classifier_sha256": "7ee0340eba58ba658b1b35312164e9b6cec7ba473bac9e7c06cf74cc9039285e"
+}

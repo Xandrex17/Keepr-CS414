@@ -51,3 +51,13 @@ app.*.map.json
 backend/.venv/
 backend/__pycache__/
 backend/**/__pycache__/
+backend/data/transactions-synthetic.csv
+# The current prepared classifier is a versioned deployment artifact.
+# Previous snapshots and local tooling remain excluded through the archive rule.
+.playwright-mcp/
+.cleanup-archive/
+backend/.env
+backend/.env.*
+backend/.venv*/
+/.venv/
+assets/config/keepr.local.json

@@ -1,0 +1,22 @@
+# Optional Blueprint for a NEW service. For the existing dashboard service,
+# apply the matching settings in backend/RENDER_SETUP.md instead of duplicating it.
+services:
+  - type: web
+    name: keepr-api
+    runtime: python
+    plan: free
+    region: singapore
+    rootDir: backend
+    autoDeployTrigger: "off"
+    buildCommand: pip install -r requirements-runtime.txt && python verify_deployment.py
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /health
+    envVars:
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: MKL_NUM_THREADS
+        value: "1"
+      - key: PYTHONUNBUFFERED
+        value: "1"

@@ -1,0 +1,27 @@
+{
+  "suggestions_enabled": true,
+  "threshold": 0.5262604286304396,
+  "target_accepted_accuracy": 0.95,
+  "minimum_validation_accepted": 30,
+  "selection_dataset": "ph_validation",
+  "selection_rule": "Maximum coverage with 95% Wilson lower bound >= target; confidence >= threshold",
+  "uncertain_action": "choose_category",
+  "status": "validation_target_met",
+  "scope": "Curated English/Taglish validation including ambiguous descriptions; not population calibration",
+  "deployment_enabled": false,
+  "deployment_action": "choose_category",
+  "deployment_reason": "Curated local validation is not independent real-user validation; requires review before deployment",
+  "validation_results": {
+    "sample_count": 120,
+    "accepted_count": 94,
+    "abstained_count": 26,
+    "coverage": 0.7833333333333333,
+    "accepted_accuracy": 1.0,
+    "accepted_correct_count": 94,
+    "accepted_incorrect_count": 0,
+    "accepted_accuracy_wilson_lower_95": 0.9607379237084551
+  },
+  "requires_category_evidence": true,
+  "evidence_filter_version": 1,
+  "classifier_sha256": "86d25a9c254447d19b4e1fedb118758315ec14ee4520e6a94c411d736be41975"
+}

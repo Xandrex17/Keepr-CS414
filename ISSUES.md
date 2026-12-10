@@ -53,7 +53,7 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
 - **References:** `Context.md` (§5.A, §5.B.4) · `PRD.md` (FR-DS-3)
 - **Goal:** Fetch live Philippine annual CPI inflation (`%`) from the World Bank Open Data API with cached offline fallback to calculate real purchasing power erosion.
 - **Step-by-Step Guide:**
-  1. Create `backend/macro.py` calling `https://api.worldbank.org/v2/country/PHL/indicator/FP.CPI.TOTL.ZG?format=json&per_page=10` (3–5s timeout).
+  1. Create `backend/macro.py` calling `https://api.worldbank.org/v2/country/PHL/indicator/FP.CPI.TOTL.ZG?format=json&per_page=10` (1s connect/read timeout; successful responses cached for 1 hour, offline fallback cached for 15s to reduce repeated waits within Flutter’s 3s timeout).
   2. Iterate through `response[1]` to extract the **most recent non-null** `value` and its `date` (`cpi_year`), plus a clean multi-year list `[{"year": ..., "cpi_pct": ...}]` for Chart 4.
   3. Cache the successful response in memory and provide a realistic hardcoded fallback (`ph_cpi_inflation_pct: 3.2`, `cpi_year: 2024`, recent PH CPI history, `is_cached_fallback: true`) if offline or timed out.
   4. Add helper `compute_inflation_erosion(amount_php, cpi_pct)` returning nominal erosion (`amount_php * cpi_pct / 100.0`) and real purchasing power (`amount_php / (1 + cpi_pct / 100.0)`).
@@ -115,26 +115,29 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
   5. Build `Pipeline([("features", FeatureUnion([("word", TfidfVectorizer(analyzer="word", ngram_range=(1, 2))), ("char", TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4)))])), ("clf", LogisticRegression(class_weight="balanced", max_iter=1000, random_state=42))])`.
 - **Expected Result:** Trained scikit-learn `Pipeline` predicting `(category, confidence)` with zero test-set leakage.
 - **Acceptance Criteria:**
-  - [ ] Uses Hugging Face `transactions-synthetic.csv` (zero Kaggle data).
-  - [ ] Stratified 80/20 split is performed before adding the ~50 PH merchant examples to `X_train` only.
-  - [ ] Pipeline uses `FeatureUnion` (`word (1,2)` + `char_wb (2,4)`) + `LogisticRegression(class_weight="balanced", max_iter=1000)`.
+  - [x] Uses Hugging Face `transactions-synthetic.csv` (zero Kaggle data).
+  - [x] Stratified 80/20 split is performed before adding the ~50 PH merchant examples to `X_train` only.
+  - [x] Pipeline uses `FeatureUnion` (`word (1,2)` + `char_wb (2,4)`) + `LogisticRegression(class_weight="balanced", max_iter=1000)`.
+- **Implementation notes:** Normalized duplicates/conflicts are removed before the fixed HF split; the training pool reserves validation data. Current PH fitting count is 480, including the original 50 examples. Existing evaluation partitions remain separate. Metrics and partition fingerprints are in `backend/artifacts/`. The source has no amounts; #7 now uses user-provided category history and allowance.
 
 ---
 
-### Issue #7: `[AI] Implement per-category IQR upper fence anomaly detector & serialize keepr_ai_bundle.joblib`
+### Issue #7: `[AI] Personal category-history IQR and allowance warnings`
+- **Approved scope change:** Personal history plus allowance replaces the invalid PSA regional-total bundle. No shared/global regional purchase thresholds are used.
 - **Labels:** `track:ai-backend`, `enhancement`
 - **References:** `Context.md` (§6.A.2, §6.B) · `PRD.md` (FR-AI-3, FR-AI-4)
-- **Goal:** Fit deterministic per-category IQR upper fences on PHP-normalized expense amounts and bundle them with the classifier into `backend/artifacts/keepr_ai_bundle.joblib`.
+- **Goal:** Return non-blocking warnings from prior same-category PHP expenses or a supplied allowance, preserving manual category choices.
 - **Step-by-Step Guide:**
-  1. Convert synthetic USD transaction amounts to realistic PHP-scale expense amounts (or calibrate per-category PHP distributions) and compute per-category `q1`, `q3`, `iqr = q3 - q1`, `median`, and `upper_fence = q3 + 1.5 * iqr`.
-  2. Compute a global fallback fence (`"__global__"`) for `"Others"` or sparse categories, handling `iqr == 0` edge cases cleanly.
-  3. Implement `check_anomaly(category, amount_php, fences)` returning `(is_anomaly: bool, alert: str | None)`.
-  4. Serialize `{ "classifier": pipe, "anomaly_fences": fences, "categories": classes }` to `backend/artifacts/keepr_ai_bundle.joblib` using `joblib.dump`.
-- **Expected Result:** `backend/artifacts/keepr_ai_bundle.joblib` verified via a load-and-predict smoke test.
+  1. Accept finite, nonnegative `history_amounts` and `allowance_php`; exclude current expense and income from history.
+  2. Flag amount above a positive allowance or, with at least five history entries, above Q3 + 1.5 IQR. For zero IQR use 1.5 × Q3.
+  3. Return `is_anomaly`, optional `alert` and accurate `anomaly_detection_enabled` metadata. Fewer than five entries without allowance produce no warning.
+  4. Keep these runtime rules in `backend/ai_runtime.py`; do not serialize or rebuild regional aggregate fences.
+- **Expected Result:** Tested API warnings. Flutter supplies category-specific history and displays Save anyway in its separate integration work.
 - **Acceptance Criteria:**
-  - [ ] Per-category IQR fences (`Q3 + 1.5 * IQR`) + global fallback are computed and stored in `keepr_ai_bundle.joblib`.
-  - [ ] Normal PH expense (e.g., `₱320` Food) returns `is_anomaly=False, alert=None`.
-  - [ ] Extreme outlier (e.g., `₱50,000` Food) returns `is_anomaly=True` with a clear alert string.
+  - [x] Prior same-category IQR history and positive allowance checks work through the API.
+  - [x] Normal and insufficient-history inputs return no warning; sufficient-history outliers return a clear alert.
+  - [x] Negative/non-finite references are rejected; manual category choices are preserved.
+  - [ ] Flutter supplies the correct historical subset and presents non-blocking warnings (#12/#14).
 
 ---
 
@@ -149,20 +152,21 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
   4. Run a dedicated **PH merchant smoke-test** (held-out PH descriptions like `"Jollibee chickenjoy"`, `"Angkas to Batangas"`, `"Meralco electric bill"`, `"Jeepney pamasahe"`, `"SM Supermarket grocery"`) before vs. after the ~50 PH training examples; record results in `metrics.json`.
 - **Expected Result:** `backend/artifacts/metrics.json` and `backend/artifacts/charts/05_confusion_matrix.png`.
 - **Acceptance Criteria:**
-  - [ ] Primary Precision, Recall, and Macro F1 are computed strictly on the untouched 20% Hugging Face test split.
-  - [ ] Word-only vs. word+char ablation scores are recorded in `metrics.json`.
-  - [ ] `05_confusion_matrix.png` is exported and readable.
-  - [ ] Before/after PH merchant domain-shift test results are documented in `metrics.json`.
+  - [x] Primary Precision, Recall, and Macro F1 are computed strictly on the untouched 20% Hugging Face test split.
+  - [x] Word-only vs. word+char ablation scores are recorded in `metrics.json`.
+  - [x] `05_confusion_matrix.png` is exported and readable.
+  - [x] Before/after PH merchant domain-shift test results are documented in `metrics.json`.
+- **Evaluation findings:** Current PH fitting count 480. HF accuracy 99.23%, Macro F1 99.32%. Previously inspected PH regression: 70/74 accepted correct (94.59%), 74% coverage; all 20 ambiguous inputs abstain. User-round training-exposed regression: 48/49 accepted correct (97.96%), 85.96% coverage; not independent accuracy. Beta API enabled by explicit release approval with confirmation required, separately from the unchanged validated-deployment flag. Metrics, ablation and confusion charts are retained. Independent evaluation now excludes actual corpus partitions and prior round-two descriptions. Run `python -m backend.train_models --localize --classifier-only` to reproduce; no regional bundle is exported.
 
 ---
 
 ### Issue #9: `[Backend] Build FastAPI app skeleton (main.py), CORSMiddleware, model loader & /api/ai/predict`
 - **Labels:** `track:ai-backend`, `enhancement`
 - **References:** `Context.md` (§3.4, §4, §6.B) · `PRD.md` (FR-AI-4, §5, NFR #3 & #5)
-- **Goal:** Build the unified FastAPI server entry point (`backend/main.py`) that loads `keepr_ai_bundle.joblib` once at startup, serves `/health` and `/api/ai/predict`, and mounts Member 1's `/api/ds/*` router.
+- **Goal:** Load the prepared current classifier and matching policy once at startup, serve health/prediction, and mount the DS router. Personal-history warnings replace bundled aggregate fences.
 - **Step-by-Step Guide:**
   1. Create `backend/main.py` with `FastAPI(title="Keepr Intelligence API")` and `CORSMiddleware` (`allow_origins=["*"]`).
-  2. Load `backend/artifacts/keepr_ai_bundle.joblib` once on startup.
+  2. Load `backend/artifacts/classifier.joblib` and hash-matched `classification_policy.json`; read separate `smart_tag_release.json` beta approval.
   3. Implement `GET /health` → `{"status": "ok", "model_loaded": true}`.
   4. Implement `POST /api/ai/predict` accepting `{ "name": str, "amount": float, "wallet_type": str = "solo" }`:
      - Strip any leading `[...]` tag before classifying `name`.
@@ -170,10 +174,11 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
   5. Mount `ds_routes.router` (`app.include_router(ds_router)`).
 - **Expected Result:** `uvicorn main:app --host 0.0.0.0 --port 8000` serves `/health`, `/docs`, `/api/ai/predict`, and `/api/ds/*`.
 - **Acceptance Criteria:**
-  - [ ] Server starts cleanly and loads `keepr_ai_bundle.joblib` once at startup.
-  - [ ] `GET /health` returns `200 OK`.
-  - [ ] `POST /api/ai/predict` strips existing `[Category] ` tags and returns valid JSON matching `PRD.md` §5.
-  - [ ] `CORSMiddleware` is enabled and `ds_routes.router` is mounted.
+  - [x] Server starts cleanly and loads the current classifier and matching policy once at startup.
+  - [x] `GET /health` returns `200 OK`.
+  - [x] `POST /api/ai/predict` strips existing `[Category] ` tags and returns valid JSON matching `PRD.md` §5.
+  - [x] `CORSMiddleware` is enabled and `ds_routes.router` is mounted.
+- **QA status:** Beta API active locally with confirmation metadata, manual overrides, evidence/threshold checks, personal-history warnings, CORS and DS routing. Shared prediction helpers live in `ai_runtime.py`; the API does not import the training script. Unavailable models return 503. Render and Flutter integration remain pending; independent validation is not claimed.
 
 ---
 
@@ -187,9 +192,10 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
   3. Test with Wi-Fi disabled (or mocked timeout) to confirm `/api/ds/macro-benchmarks` and `/api/ds/insights` return `200 OK` with `"is_cached_fallback": true`.
 - **Expected Result:** Verified Swagger `/docs`, `< 100 ms` latency recorded in `metrics.json`, and confirmed offline fallback.
 - **Acceptance Criteria:**
-  - [ ] All 6 endpoints return `200 OK` with valid JSON.
-  - [ ] Mean `/api/ai/predict` latency is `< 100 ms` and saved in `metrics.json`.
-  - [ ] Offline test succeeds with cached World Bank CPI fallback.
+  - [x] All 6 endpoints return `200 OK` with valid JSON.
+  - [x] Mean `/api/ai/predict` latency is `< 100 ms` and saved in `metrics.json`.
+  - [x] Offline test succeeds with cached World Bank CPI fallback.
+- **QA evidence:** Current model: 37 Python tests and 54 Playwright MCP checks passed, including all seven Swagger operations, beta confirmation, history/allowance warnings and mocked offline CPI. Fifty warm inference requests averaged 2.58 ms (p50 2.47 ms, p95 3.22 ms); configured beta averaged 2.62 ms. Saved in `metrics.json` and `api_benchmark.json`. See `backend/QA_REPORT.md`. Local timings do not measure Render cold starts or Flutter integration.
 
 ---
 

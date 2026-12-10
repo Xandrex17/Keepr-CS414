@@ -1,0 +1,205 @@
+{
+  "raw_rows": 68000,
+  "eligible_expense_rows": 57457,
+  "conflicting_description_rows_removed": 37,
+  "duplicate_description_rows_removed": 22878,
+  "clean_rows": 34542,
+  "class_counts": {
+    "Others": 8056,
+    "Food": 6860,
+    "Utilities & Housing": 5384,
+    "Shopping & Clothing": 3674,
+    "Transport": 2778,
+    "Personal Care": 2044,
+    "Health": 1969,
+    "Entertainment": 1839,
+    "Education": 1477,
+    "Communication": 461
+  },
+  "dataset_url": "https://huggingface.co/datasets/DoDataThings/us-bank-transaction-categories-v2/resolve/main/transactions-synthetic.csv",
+  "dataset_sha256": "0424aed6e76f74a5b3b1ff61ccec43bc321622e6806da353b910b3b2c8108f6e",
+  "seed": 42,
+  "sklearn_version": "1.10.0",
+  "split_policy": "80/20 HF pool/test; pool split 80/20 fit/validation; PH added only to fit",
+  "partitions": {
+    "hf_fit": {
+      "rows": 22106,
+      "sha256": "dfa838ce502e84adbd2642f33b5e70a95e3fff2db0a2b04a64e77b6cf7f60b58"
+    },
+    "hf_validation": {
+      "rows": 5527,
+      "sha256": "3765361d1077a0644ec3529987ea63dd645f79823d678317fb0f5029ddc3a470"
+    },
+    "hf_test": {
+      "rows": 6909,
+      "sha256": "43dba60724a8c470ab968922562ad544c670ab8810c6b45279f17f0ac5664b53"
+    },
+    "ph_training": {
+      "rows": 480,
+      "sha256": "a2c0ad02490d7105627de87275a2f6c8c0b678e2c12f522f83abce695d6d60b8"
+    },
+    "ph_evaluation": {
+      "rows": 30,
+      "sha256": "a84f77f19ae00a7f3dae8ac756733511f89eaaef5853ef9b2a129867d9360532"
+    },
+    "ph_validation": {
+      "rows": 120,
+      "sha256": "6de4e50507a9e00cddbb8f20f8a45156012ac2056545dd06d272818acc6bb050"
+    },
+    "ph_holdout": {
+      "rows": 100,
+      "sha256": "698e1b49a8bad92988084bc52bed5b15fca395fa10e5e831d4e7fdd135f8e42c"
+    }
+  },
+  "fitted_rows": 22586,
+  "categories": [
+    "Communication",
+    "Education",
+    "Entertainment",
+    "Food",
+    "Health",
+    "Others",
+    "Personal Care",
+    "Shopping & Clothing",
+    "Transport",
+    "Utilities & Housing"
+  ],
+  "raw_category_mapping": {
+    "Restaurants": "Food",
+    "Groceries": "Food",
+    "Utilities": "Utilities & Housing",
+    "Mortgage": "Utilities & Housing",
+    "Rent": "Utilities & Housing",
+    "Transportation": "Transport",
+    "Healthcare": "Health",
+    "Education": "Education",
+    "Shopping": "Shopping & Clothing",
+    "Entertainment": "Entertainment",
+    "Personal Care": "Personal Care",
+    "Insurance": "Others",
+    "Fees": "Others",
+    "Subscription": "Others",
+    "Travel": "Others"
+  },
+  "communication_rule": "Utilities rows naming Comcast, Xfinity, Verizon, Spectrum, T-Mobile, AT&T",
+  "amounts_available": false,
+  "anomaly_bundle_exported_this_run": false,
+  "evaluation_status": "Issue #8 complete; final test reported only, weight/threshold selected on validation",
+  "localization": {
+    "sha256": "fcbda39e78b77e9006212cf34be4b8d39d8507d463d32f50e655a7f1af18df67",
+    "source": "manually_authored_english_taglish_descriptions_not_observed_transactions",
+    "protocol": "Fixed corpus partitions; weight and threshold selected on validation only; holdout excluded from selection",
+    "selected_ph_sample_weight": 30.0,
+    "candidate_results": [
+      {
+        "ph_sample_weight": 1.0,
+        "clear_description_accuracy": 0.91,
+        "validation_policy": {
+          "suggestions_enabled": false,
+          "threshold": null,
+          "target_accepted_accuracy": 0.95,
+          "minimum_validation_accepted": 30,
+          "selection_dataset": "ph_validation",
+          "selection_rule": "Maximum coverage with 95% Wilson lower bound >= target; confidence >= threshold",
+          "uncertain_action": "choose_category",
+          "status": "abstain_all_no_supported_threshold",
+          "scope": "Curated English/Taglish validation including ambiguous descriptions; not population calibration",
+          "deployment_enabled": false,
+          "deployment_action": "choose_category",
+          "deployment_reason": "Curated local validation is not independent real-user validation; requires review before deployment",
+          "validation_results": {
+            "sample_count": 120,
+            "accepted_count": 0,
+            "abstained_count": 120,
+            "coverage": 0.0,
+            "accepted_accuracy": null,
+            "accepted_correct_count": 0,
+            "accepted_incorrect_count": 0,
+            "accepted_accuracy_wilson_lower_95": null
+          },
+          "requires_category_evidence": true,
+          "evidence_filter_version": 1
+        }
+      },
+      {
+        "ph_sample_weight": 10.0,
+        "clear_description_accuracy": 0.98,
+        "validation_policy": {
+          "suggestions_enabled": true,
+          "threshold": 0.4802795811763457,
+          "target_accepted_accuracy": 0.95,
+          "minimum_validation_accepted": 30,
+          "selection_dataset": "ph_validation",
+          "selection_rule": "Maximum coverage with 95% Wilson lower bound >= target; confidence >= threshold",
+          "uncertain_action": "choose_category",
+          "status": "validation_target_met",
+          "scope": "Curated English/Taglish validation including ambiguous descriptions; not population calibration",
+          "deployment_enabled": false,
+          "deployment_action": "choose_category",
+          "deployment_reason": "Curated local validation is not independent real-user validation; requires review before deployment",
+          "validation_results": {
+            "sample_count": 120,
+            "accepted_count": 92,
+            "abstained_count": 28,
+            "coverage": 0.7666666666666667,
+            "accepted_accuracy": 1.0,
+            "accepted_correct_count": 92,
+            "accepted_incorrect_count": 0,
+            "accepted_accuracy_wilson_lower_95": 0.9599186107143782
+          },
+          "requires_category_evidence": true,
+          "evidence_filter_version": 1
+        }
+      },
+      {
+        "ph_sample_weight": 30.0,
+        "clear_description_accuracy": 0.99,
+        "validation_policy": {
+          "suggestions_enabled": true,
+          "threshold": 0.5262604286304396,
+          "target_accepted_accuracy": 0.95,
+          "minimum_validation_accepted": 30,
+          "selection_dataset": "ph_validation",
+          "selection_rule": "Maximum coverage with 95% Wilson lower bound >= target; confidence >= threshold",
+          "uncertain_action": "choose_category",
+          "status": "validation_target_met",
+          "scope": "Curated English/Taglish validation including ambiguous descriptions; not population calibration",
+          "deployment_enabled": false,
+          "deployment_action": "choose_category",
+          "deployment_reason": "Curated local validation is not independent real-user validation; requires review before deployment",
+          "validation_results": {
+            "sample_count": 120,
+            "accepted_count": 94,
+            "abstained_count": 26,
+            "coverage": 0.7833333333333333,
+            "accepted_accuracy": 1.0,
+            "accepted_correct_count": 94,
+            "accepted_incorrect_count": 0,
+            "accepted_accuracy_wilson_lower_95": 0.9607379237084551
+          },
+          "requires_category_evidence": true,
+          "evidence_filter_version": 1
+        }
+      }
+    ],
+    "legacy_smoke_test_role": "Previously inspected development regression set, not a fresh holdout"
+  },
+  "inference_normalization": "Strip debit/credit prefix; lowercase; collapse whitespace",
+  "limitations": [
+    "Synthetic US descriptions are not representative evidence of Philippine accuracy.",
+    "PH evaluation is a small curated smoke test, including seen merchants in unseen descriptions.",
+    "Subscription and Travel map to Others because source labels mix purposes.",
+    "Exact normalized duplicates are removed; near-duplicate merchant templates may remain."
+  ],
+  "evaluation_summary": {
+    "test_accuracy": 0.9923288464321899,
+    "test_macro_f1": 0.993227075865701,
+    "ph_before_accuracy": 0.3333333333333333,
+    "ph_after_accuracy": 0.9333333333333333,
+    "confidence_threshold": 0.5262604286304396,
+    "fresh_ph_clear_accuracy": 0.925,
+    "fresh_ph_accepted_accuracy": 0.9459459459459459,
+    "fresh_ph_coverage": 0.74,
+    "fresh_ph_ambiguous_abstained": 20
+  }
+}

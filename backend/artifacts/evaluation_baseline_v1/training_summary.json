@@ -1,0 +1,94 @@
+{
+  "raw_rows": 68000,
+  "eligible_expense_rows": 57457,
+  "conflicting_description_rows_removed": 37,
+  "duplicate_description_rows_removed": 22878,
+  "clean_rows": 34542,
+  "class_counts": {
+    "Others": 8056,
+    "Food": 6860,
+    "Utilities & Housing": 5384,
+    "Shopping & Clothing": 3674,
+    "Transport": 2778,
+    "Personal Care": 2044,
+    "Health": 1969,
+    "Entertainment": 1839,
+    "Education": 1477,
+    "Communication": 461
+  },
+  "dataset_url": "https://huggingface.co/datasets/DoDataThings/us-bank-transaction-categories-v2/resolve/main/transactions-synthetic.csv",
+  "dataset_sha256": "0424aed6e76f74a5b3b1ff61ccec43bc321622e6806da353b910b3b2c8108f6e",
+  "seed": 42,
+  "sklearn_version": "1.10.0",
+  "split_policy": "80/20 HF pool/test; pool split 80/20 fit/validation; PH added only to fit",
+  "partitions": {
+    "hf_fit": {
+      "rows": 22106,
+      "sha256": "dfa838ce502e84adbd2642f33b5e70a95e3fff2db0a2b04a64e77b6cf7f60b58"
+    },
+    "hf_validation": {
+      "rows": 5527,
+      "sha256": "3765361d1077a0644ec3529987ea63dd645f79823d678317fb0f5029ddc3a470"
+    },
+    "hf_test": {
+      "rows": 6909,
+      "sha256": "43dba60724a8c470ab968922562ad544c670ab8810c6b45279f17f0ac5664b53"
+    },
+    "ph_training": {
+      "rows": 50,
+      "sha256": "efaf8d6a239929354886eb6eea773157869a9e0beffa77c7b9a210eebb718d5d"
+    },
+    "ph_evaluation": {
+      "rows": 30,
+      "sha256": "a84f77f19ae00a7f3dae8ac756733511f89eaaef5853ef9b2a129867d9360532"
+    }
+  },
+  "fitted_rows": 22156,
+  "categories": [
+    "Communication",
+    "Education",
+    "Entertainment",
+    "Food",
+    "Health",
+    "Others",
+    "Personal Care",
+    "Shopping & Clothing",
+    "Transport",
+    "Utilities & Housing"
+  ],
+  "raw_category_mapping": {
+    "Restaurants": "Food",
+    "Groceries": "Food",
+    "Utilities": "Utilities & Housing",
+    "Mortgage": "Utilities & Housing",
+    "Rent": "Utilities & Housing",
+    "Transportation": "Transport",
+    "Healthcare": "Health",
+    "Education": "Education",
+    "Shopping": "Shopping & Clothing",
+    "Entertainment": "Entertainment",
+    "Personal Care": "Personal Care",
+    "Insurance": "Others",
+    "Fees": "Others",
+    "Subscription": "Others",
+    "Travel": "Others"
+  },
+  "communication_rule": "Utilities rows naming Comcast, Xfinity, Verizon, Spectrum, T-Mobile, AT&T",
+  "amounts_available": false,
+  "anomaly_bundle_exported_this_run": false,
+  "evaluation_status": "Issue #8 complete; final test reported only, threshold selected on validation",
+  "inference_normalization": "Strip debit/credit prefix; lowercase; collapse whitespace",
+  "limitations": [
+    "Synthetic US descriptions are not representative evidence of Philippine accuracy.",
+    "PH evaluation is a small curated smoke test, including seen merchants in unseen descriptions.",
+    "Subscription and Travel map to Others because source labels mix purposes.",
+    "Exact normalized duplicates are removed; near-duplicate merchant templates may remain."
+  ],
+  "evaluation_summary": {
+    "test_accuracy": 0.9927630626718773,
+    "test_macro_f1": 0.9920458512422888,
+    "ph_before_accuracy": 0.3333333333333333,
+    "ph_after_accuracy": 0.4666666666666667,
+    "confidence_threshold": 0.18461967962138054
+  }
+}

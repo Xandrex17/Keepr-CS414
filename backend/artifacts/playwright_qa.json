@@ -1,0 +1,261 @@
+{
+  "tool": "Playwright MCP",
+  "checked_at": "2026-12-10T13:25:52.135Z",
+  "passed": 54,
+  "checks": [
+    {
+      "name": "Swagger loads",
+      "pass": true
+    },
+    {
+      "name": "Seven documented API operations",
+      "pass": true,
+      "detail": 7
+    },
+    {
+      "name": "Swagger execute operations-Data_Science-get_ds_locations_api_ds_locations_get",
+      "pass": true
+    },
+    {
+      "name": "Swagger execute operations-Data_Science-get_ds_benchmarks_api_ds_benchmarks_get",
+      "pass": true
+    },
+    {
+      "name": "Swagger execute operations-Data_Science-get_ds_macro_benchmarks_api_ds_macro_benchmarks_get",
+      "pass": true
+    },
+    {
+      "name": "Swagger execute operations-Data_Science-get_ds_insights_api_ds_insights_get",
+      "pass": true
+    },
+    {
+      "name": "Swagger execute operations-Data_Science-post_ds_analyze_live_api_ds_analyze_live_post",
+      "pass": true
+    },
+    {
+      "name": "Swagger separates income/expense and computes shares",
+      "pass": true
+    },
+    {
+      "name": "Swagger execute operations-default-health_health_get",
+      "pass": true
+    },
+    {
+      "name": "Swagger execute operations-default-predict_api_ai_predict_post",
+      "pass": true
+    },
+    {
+      "name": "Beta suggestion requires confirmation",
+      "pass": true
+    },
+    {
+      "name": "OpenAPI paths",
+      "pass": true,
+      "detail": 200
+    },
+    {
+      "name": "manual wins",
+      "pass": true,
+      "detail": 200
+    },
+    {
+      "name": "Beta health metadata",
+      "pass": true,
+      "detail": 200
+    },
+    {
+      "name": "Personal history outlier",
+      "pass": true,
+      "detail": 200
+    },
+    {
+      "name": "Personal history normal",
+      "pass": true,
+      "detail": 200
+    },
+    {
+      "name": "Insufficient history",
+      "pass": true,
+      "detail": 200
+    },
+    {
+      "name": "Allowance warning",
+      "pass": true,
+      "detail": 200
+    },
+    {
+      "name": "Reject negative history",
+      "pass": true,
+      "detail": 422
+    },
+    {
+      "name": "Reject infinite allowance",
+      "pass": true,
+      "detail": 422
+    },
+    {
+      "name": "predict blank",
+      "pass": true,
+      "detail": 422
+    },
+    {
+      "name": "predict tag only",
+      "pass": true,
+      "detail": 422
+    },
+    {
+      "name": "predict negative",
+      "pass": true,
+      "detail": 422
+    },
+    {
+      "name": "predict wallet",
+      "pass": true,
+      "detail": 422
+    },
+    {
+      "name": "predict category",
+      "pass": true,
+      "detail": 422
+    },
+    {
+      "name": "predict missing amount",
+      "pass": true,
+      "detail": 422
+    },
+    {
+      "name": "predict long name",
+      "pass": true,
+      "detail": 422
+    },
+    {
+      "name": "predict infinite string",
+      "pass": true,
+      "detail": 422
+    },
+    {
+      "name": "predict raw NaN",
+      "pass": true,
+      "detail": 422
+    },
+    {
+      "name": "analyze raw NaN",
+      "pass": true,
+      "detail": 422
+    },
+    {
+      "name": "predict raw Infinity",
+      "pass": true,
+      "detail": 422
+    },
+    {
+      "name": "analyze raw Infinity",
+      "pass": true,
+      "detail": 422
+    },
+    {
+      "name": "predict raw -Infinity",
+      "pass": true,
+      "detail": 422
+    },
+    {
+      "name": "analyze raw -Infinity",
+      "pass": true,
+      "detail": 422
+    },
+    {
+      "name": "predict raw 1e999",
+      "pass": true,
+      "detail": 422
+    },
+    {
+      "name": "analyze raw 1e999",
+      "pass": true,
+      "detail": 422
+    },
+    {
+      "name": "bad region",
+      "pass": true,
+      "detail": 400
+    },
+    {
+      "name": "bad decile",
+      "pass": true,
+      "detail": 400
+    },
+    {
+      "name": "empty transactions",
+      "pass": true,
+      "detail": 200
+    },
+    {
+      "name": "income only",
+      "pass": true,
+      "detail": 200
+    },
+    {
+      "name": "untagged expense",
+      "pass": true,
+      "detail": 200
+    },
+    {
+      "name": "analyze negative",
+      "pass": true,
+      "detail": 422
+    },
+    {
+      "name": "analyze type",
+      "pass": true,
+      "detail": 422
+    },
+    {
+      "name": "analyze timestamp",
+      "pass": true,
+      "detail": 422
+    },
+    {
+      "name": "analyze blank",
+      "pass": true,
+      "detail": 422
+    },
+    {
+      "name": "location City of Las Piñas",
+      "pass": true,
+      "detail": 200
+    },
+    {
+      "name": "location City of Parañaque",
+      "pass": true,
+      "detail": 200
+    },
+    {
+      "name": "CORS across local origins",
+      "pass": true
+    },
+    {
+      "name": "Forced upstream timeout /api/ds/macro-benchmarks",
+      "pass": true
+    },
+    {
+      "name": "Forced upstream timeout /api/ds/insights",
+      "pass": true
+    },
+    {
+      "name": "Enabled inference abstains GCash payment",
+      "pass": true
+    },
+    {
+      "name": "Enabled inference abstains SM purchase",
+      "pass": true
+    },
+    {
+      "name": "Enabled inference abstains Shopee order",
+      "pass": true
+    },
+    {
+      "name": "Enabled actual classifier suggests Food",
+      "pass": true
+    }
+  ],
+  "classifier_sha256": "86d25a9c254447d19b4e1fedb118758315ec14ee4520e6a94c411d736be41975"
+}
