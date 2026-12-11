@@ -1,3 +1,6 @@
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:keepr/services/category_memory.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -28,6 +31,8 @@ class StubService extends KeeprIntelligenceService {
   final Future<AiPredictionResult?> Function() reply;
   int calls = 0;
   String? walletType;
+  String? selected;
+  List<int>? history;
   @override
   Future<AiPredictionResult?> analyzeTransaction({
     required String name,
@@ -39,6 +44,8 @@ class StubService extends KeeprIntelligenceService {
   }) async {
     calls++;
     this.walletType = walletType;
+    selected = selectedCategory;
+    history = historyAmountCents;
     return reply();
   }
 }
@@ -47,13 +54,19 @@ Future<void> openForm(
   WidgetTester tester,
   StubService service, {
   Tx? existing,
+  List<Tx> transactions = const [],
+  ThemeData? theme,
+  CategoryMemory? categoryMemory,
+  List<Wallet>? wallets,
+  Size size = const Size(390, 844),
   void Function(TxInput?)? onResult,
 }) async {
-  await tester.binding.setSurfaceSize(const Size(390, 844));
+  if (categoryMemory == null) SharedPreferences.setMockInitialValues({});
+  await tester.binding.setSurfaceSize(size);
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(
     MaterialApp(
-      theme: AppTheme.light,
+      theme: theme ?? AppTheme.light,
       home: Scaffold(
         body: Builder(
           builder: (context) => TextButton(
@@ -61,17 +74,21 @@ Future<void> openForm(
               final result = await Navigator.of(context).push<TxInput>(
                 MaterialPageRoute(
                   builder: (_) => TransactionForm(
-                    wallets: [
-                      Wallet(
-                        id: 1,
-                        name: 'Group wallet',
-                        icon: 'wallet',
-                        isGroup: true,
-                      ),
-                    ],
+                    wallets:
+                        wallets ??
+                        [
+                          Wallet(
+                            id: 1,
+                            name: 'Group wallet',
+                            icon: 'wallet',
+                            isGroup: true,
+                          ),
+                        ],
                     initialWalletId: 1,
                     existing: existing,
+                    transactions: transactions,
                     intelligenceService: service,
+                    categoryMemory: categoryMemory,
                   ),
                 ),
               );
@@ -88,6 +105,16 @@ Future<void> openForm(
 }
 
 Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+  if (finder.evaluate().isEmpty &&
+      (find.text('Choose manually').evaluate().isNotEmpty ||
+          find.text('Change category').evaluate().isNotEmpty)) {
+    final manual = find.text('Choose manually').evaluate().isNotEmpty
+        ? find.text('Choose manually')
+        : find.text('Change category');
+    await tester.ensureVisible(manual);
+    await tester.tap(manual);
+    await tester.pump();
+  }
   await tester.ensureVisible(finder);
   await tester.pump();
   await tester.tap(finder);
@@ -98,7 +125,7 @@ Future<void> fill(WidgetTester tester, {String name = 'Jollibee lunch'}) async {
   await tester.enterText(find.byKey(const ValueKey('transaction-name')), name);
   final amount = find.byKey(const ValueKey('transaction-amount'));
   await tester.ensureVisible(amount);
-  await tester.enterText(amount, '15000');
+  await tester.enterText(amount, '150');
   await tester.pump();
 }
 
@@ -161,7 +188,9 @@ void main() {
       );
       expect(
         tester
-            .widget<TextButton>(find.byKey(const ValueKey('smart-tag-button')))
+            .widget<FilledButton>(
+              find.byKey(const ValueKey('smart-tag-button')),
+            )
             .onPressed,
         isNull,
       );

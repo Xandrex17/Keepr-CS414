@@ -222,7 +222,8 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
   - [x] Android debug APK and release manifest processing pass. INTERNET exists in both; release has no cleartext override.
   - [x] macOS Debug/Release client entitlements verified; iOS keeps secure HTTPS defaults.
   - [x] Real Dart HTTP probe to hosted Render `/health` passes. API/config code has clean focused analysis.
-  - [ ] Physical Android connection and iOS/macOS execution verified on their target devices.
+  - [x] Physical Android connection verified on Infinix X6873.
+  - [ ] iOS/macOS execution verified on their target devices.
 - **Implementation notes:** Fixed the existing 108px HomeCard header overflow using bounded flex and text ellipsis; verified 320/390/800px widths, larger text and long wallet names. AGP patched from 9.1.0 to 9.1.1 to satisfy the installed Flutter SDK. Full analysis has 20 Material import deprecation infos, no errors/warnings with `--no-fatal-infos`; the broad API migration is outside #11. Smart Tag requests/UI remain #12/#13.
 
 ---
@@ -258,7 +259,8 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
   - [x] `Name` input accepts up to 60 characters.
   - [x] Smart Tag is hidden/skipped when `_type == TxType.income`.
   - [x] Accepting or editing a tagged transaction never duplicates `[Category]`.
-  - [x] `ExpenseRow` renders long tagged names cleanly with ellipsis.
+  - [x] `ExpenseRow` renders clean descriptions with ellipsis and shows the confirmed category beneath Expenses; internal prefix storage is retained.
+  - [x] Amount entry treats 100, 120.10 and 100.00 as literal pesos and preserves integer centavos.
 
 - **Verification:** Implemented locally. All 28 Flutter tests pass, including explicit-tap requests, confirmation, manual overrides, stale responses, unavailable API, editing, income exclusion and narrow-row overflow. Android debug APK builds. Infinix X6873 live Render request returned Food (97%) for Jollibee lunch at PHP 150; confirmation saved `[Food] Jollibee lunch` correctly. SQLite schema unchanged.
 
@@ -266,18 +268,23 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
 
 ### Issue #14: `[Flutter] Add non-blocking spending anomaly warning banner in TransactionForm`
 - **Labels:** `track:flutter`, `enhancement`
-- **References:** `Context.md` (§6.B, §7.2) · `PRD.md` (FR-UI-3, US-2)
-- **Goal:** Display a non-blocking warning banner above **Save** when `is_anomaly == true` on an expense.
-- **Step-by-Step Guide:**
-  1. Store `AiPredictionResult?` in `TransactionForm` state.
-  2. When `_type == TxType.expense && prediction?.isAnomaly == true`, render a theme-aware warning banner (`Icons.warning_amber_rounded` + `prediction.alert`) above **Discard / Save**.
-  3. Clear the banner when switching to `TxType.income` or re-running Smart Tag with a normal amount.
-  4. Keep **Save** enabled at all times.
-- **Expected Result:** Clear, light/dark-mode-safe anomaly warning banner that never blocks saving.
+- **Readiness audit:** NOT ready to close: the Apply & Save shortcut confirms/persists a pending category without starting the anomaly check. Reproduced with five earlier Food expenses and a PHP 900 Dinner entry; zero API calls before closing. Separate chip-confirmation flow works. Fix this path before marking #14 complete.
+- **Goal:** Automatically check personal same-category spending after Smart Tag confirmation or manual category selection, without blocking saving.
+- **Behavior:**
+  1. Smart Tag is the primary action; Choose manually reveals the shared ten categories. Suggestions still require confirmation and classification only runs on explicit tap.
+  2. A 500ms debounce checks a confirmed category and positive amount using earlier same-wallet, same-category expenses. Exclude the edited entry, income, future entries and uncategorized expenses; send up to the latest 1,000 valid entries. Require at least five.
+  3. Send selected_category so the API preserves the user's choice. Convert centavos through the existing #12 client. Do not infer allowance from balance.
+  4. Show the API alert above Discard/Save in a rounded, theme-aware panel. Loading/unavailable states remain non-blocking.
+  5. Invalidate warnings and pending results on description, amount, category, wallet, date or type changes, closing and disposal.
 - **Acceptance Criteria:**
-  - [ ] Banner displays above **Save** when `is_anomaly == true` on an `Expense`.
-  - [ ] Banner never shows for `TxType.income`.
-  - [ ] **Save** remains clickable while the warning is visible.
+  - [ ] Apply & Save must offer the spending warning check for eligible history while preserving non-blocking saving.
+  - [x] Warning appears above Save for an unusual expense and never for income.
+  - [x] Save remains available during a warning, request or API failure.
+  - [x] Automatic checks preserve manual/confirmed categories and skip insufficient history.
+  - [x] Stale results do not restore outdated warnings; normal rechecks clear warnings.
+  - [x] Light/dark and 320px layouts pass without overflow; SQLite schema unchanged.
+- **Entry refinements:** Save/Discard are pinned below scrollable fields. Default entry wallet follows the selected filter, otherwise the last successful entry wallet. Smart Tag uses exact-description local manual-choice memory, then obvious meal-name seeds, then the API; local suggestions still require confirmation and do not claim a model confidence. Memory writes occur only after a successful explicit manual expense save.
+- **Verification:** All 62 Flutter tests pass; Android debug build succeeds. Infinix X6873 live API test: five PHP 150 Food entries produced a PHP 225 upper range and a warning for PHP 900; saving succeeded, then editing to PHP 150 cleared the warning and saved. Final APK installed without clearing data. New work remains uncommitted and unpushed. Apple device and Render memory checks remain pending.
 
 ---
 

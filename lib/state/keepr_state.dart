@@ -4,11 +4,14 @@ import 'package:keepr/data/keepr_database.dart';
 import 'package:keepr/models/tx.dart';
 import 'package:keepr/models/wallet.dart';
 import 'package:keepr/utils/totals.dart';
+import 'package:keepr/services/category_memory.dart';
+import 'package:keepr/utils/category_tags.dart';
 
 class KeeprState extends ChangeNotifier {
   KeeprState(this._prefs, this._db);
 
   static const _selectedKey = 'selectedWalletId';
+  static const _lastEntryWalletKey = 'lastEntryWalletId';
 
   final SharedPreferences _prefs;
   final KeeprDatabase _db;
@@ -51,7 +54,22 @@ class KeeprState extends ChangeNotifier {
   // ---------- What the screens can read ----------
 
   List<Wallet> get wallets => List.unmodifiable(_wallets);
+  List<Tx> get transactions => List.unmodifiable(_transactions);
   int? get selectedId => _selectedId;
+
+  int? get preferredEntryWalletId {
+    final preferred = _selectedId ?? _prefs.getInt(_lastEntryWalletKey);
+    if (_wallets.any((wallet) => wallet.id == preferred)) return preferred;
+    return _wallets.isEmpty ? null : _wallets.first.id;
+  }
+
+  Future<void> _rememberEntryWallet(int walletId) async {
+    try {
+      await _prefs.setInt(_lastEntryWalletKey, walletId);
+    } catch (_) {
+      // Entry persistence already succeeded; this optional preference can fail.
+    }
+  }
 
   // Entries for the selected wallet, newest first
   List<Tx> get visible {
@@ -109,6 +127,7 @@ class KeeprState extends ChangeNotifier {
     required int amount,
     required TxType type,
     required DateTime createdAt,
+    bool rememberCategory = false,
   }) async {
     // The database hands back the new id.
     final id = await _db.insertTransaction(Tx(
@@ -128,6 +147,13 @@ class KeeprState extends ChangeNotifier {
       type: type,
       createdAt: createdAt,
     ));
+    if (rememberCategory && type == TxType.expense) {
+      final category = categoryFromName(name);
+      if (category != null) {
+        await CategoryMemory(preferences: _prefs).remember(name, category);
+      }
+    }
+    await _rememberEntryWallet(walletId);
     notifyListeners();
   }
 
@@ -138,6 +164,7 @@ class KeeprState extends ChangeNotifier {
     required int amount,
     required TxType type,
     required DateTime createdAt,
+    bool rememberCategory = false,
   }) async {
     final updated = Tx(
       id: id,
@@ -152,6 +179,13 @@ class KeeprState extends ChangeNotifier {
     final i = _transactions.indexWhere((t) => t.id == id);
     if (i == -1) return;
     _transactions[i] = updated;
+    if (rememberCategory && type == TxType.expense) {
+      final category = categoryFromName(name);
+      if (category != null) {
+        await CategoryMemory(preferences: _prefs).remember(name, category);
+      }
+    }
+    await _rememberEntryWallet(walletId);
     notifyListeners();
   }
 

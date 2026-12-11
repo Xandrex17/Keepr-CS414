@@ -18,6 +18,7 @@ class HomeScreen extends StatelessWidget {
     final input = await showTransactionForm(
       context,
       wallets: state.wallets,
+      transactions: state.transactions,
       existing: tx,
       onDelete: () => deleteRequested = true,
     );
@@ -42,14 +43,13 @@ class HomeScreen extends StatelessWidget {
       amount: input.amount,
       type: input.type,
       createdAt: input.createdAt,
+      rememberCategory: input.rememberCategory,
     );
 
     final moved = input.walletId != tx.walletId;
     showKeeprSnack(
       messenger,
-      moved
-          ? 'Moved to ${state.walletName(input.walletId)}'
-          : 'Changes saved',
+      moved ? 'Moved to ${state.walletName(input.walletId)}' : 'Changes saved',
     );
   }
 

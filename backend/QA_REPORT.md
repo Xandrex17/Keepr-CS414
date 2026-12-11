@@ -85,9 +85,71 @@ Do not claim independent PH validation, measured cold-start latency or productio
 readiness from these checks. See README.md to reproduce local QA.
 
 
-Issue #13 local verification
+Issue #13 checkpoint (superseded by the #14 verification below)
 - Expense form now provides the shared ten category buttons and explicit-tap Smart Tag. Suggestions require confirmation; confidence is secondary information. Manual choices win, stale responses are discarded, and unavailable API does not block saving.
 - Category helpers keep one prefix when saving/editing; names allow 60 characters; long expense rows use ellipsis. SQLite schema unchanged.
 - All 28 Flutter tests pass. Android debug APK builds; focused analysis has only material import deprecation infos.
 - Physical Infinix X6873 (Android 16): installed without clearing data; created isolated QA_SmartTagi wallet; live Render suggestion for Jollibee lunch / PHP 150 returned Food, confidence 97%; confirmed and saved as [Food] Jollibee lunch. Screenshot inspected with no category layout overflow. QA wallet and one test expense remain on the device.
-- Offline/stale-response/manual/edit cases were automated widget tests, not physical offline tests. Apple device and Render memory dashboard checks remain pending. Issue #14 warning UI has not been implemented. Issues #11?#13 are included in this change.
+- Offline/stale-response/manual/edit cases were automated widget tests, not physical offline tests. Apple device and Render memory dashboard checks remain pending. Issue #14 was pending at that checkpoint.
+
+
+## Flutter issues #11-#14 verification
+
+- All 41 Flutter tests pass (13 new warning tests); Android debug APK builds. Full analysis has 22 Material import deprecation infos and no errors/warnings. Existing Gradle/AGP/Kotlin future-support notices remain; no validation bypass was used.
+- Existing networking, strict typed responses, centavo conversions, three-second cancellation, manual choice, category prefixes and row/header overflow checks pass alongside #14.
+- Frontend-design skill applied: preserve Quicksand, indigo/lavender palette and rounded controls; prioritize Smart Tag with manual options collapsed by default. Theme-aware warning with live-region semantics sits above Save; 320px light/dark widget tests and rendered screenshots reviewed.
+- Spending checks debounce 500ms, use only earlier same-wallet/category expense history, exclude the edited entry and cap history at 1,000. Minimum five; no allowance guessed. Manual selection is sent explicitly, preserving the user's category.
+- Pending/late checks, category clearing, wallet/type changes, insufficient history and unavailable requests cannot block saving or restore stale warnings.
+- Infinix X6873: installed without clearing data. Added four marked QA history rows; five PHP 150 entries produced the live API upper fence of PHP 225 and a warning at PHP 900. Saved with the warning, edited that entry to PHP 150 and confirmed the warning cleared and saved. The QA_SmartTagi wallet now contains six PHP 150 QA expenses (including the original #13 lunch). No unrelated data changed.
+- Final APK primary flow also passed on Infinix: Jollibee lunch -> Smart Tag Food suggestion -> confirmation -> personal warning at PHP 900 -> Discard without adding an entry.
+- Hosted health probe passed. Physical offline failure is covered by simulated network/widget tests, not phone connectivity toggling. Apple execution, Render memory measurement and #15 Insights UI remain pending.
+- Issue #14 changes are local, uncommitted and unpushed. QA screenshots/scripts stay in ignored .cleanup-archive/issue14; AI_HANDOFF_CONTEXT.txt stays excluded.
+
+
+### Literal peso entry and Home category follow-up
+
+- Home expense rows display the description without the internal prefix, then amount / Expenses / confirmed category on the right. Untagged entries and income do not invent categories. Amount text scales down rather than overflowing narrow rows.
+- Replaced implicit centavo-shifting entry with explicit decimal pesos: 100 -> 10000 cents, 120.10 -> 12010 cents, 100.00 -> 10000 cents. Optional decimal keyboard, at most two fractional digits, integer parsing without floating-point rounding, selection/cursor editing retained. Existing stored amounts and SQLite schema unchanged.
+- All 48 tests pass, including three requested input examples, decimal edit round-trip, formatter boundaries and Home category placement. Full analysis has 23 Material import deprecation infos, no errors/warnings. Android debug APK builds; new Home and warning screenshots rendered with real Quicksand font and reviewed.
+- The Infinix disconnected before this follow-up APK could be installed. Prior #14 phone QA remains valid for that earlier build; the latest amount-entry/Home layout is verified by automated tests/screenshots only. No commit or push.
+
+
+### Fresh-device reset and form order
+
+At the user's explicit request, the latest APK was installed on Infinix and
+`pm clear com.example.keepr` succeeded. All Keepr wallets, transactions and
+preferences were cleared; no new test entries were added afterward. App opened
+at zero balance with no transactions. The form order is Amount -> Name -> Date
+-> Smart Tag/manual options. All 48 regression tests and real-font visual checks
+pass; Android debug build succeeds. The earlier phone-disconnection note is
+superseded for installation: this latest build is now installed for user testing.
+
+
+### Personalization, obvious meal names and pinned entry actions
+
+- Smart Tag precedence: exact normalized saved manual preference -> built-in clear meal names -> hosted classifier. Case/whitespace/trailing punctuation normalize; no substring guesses. Local source captions replace model confidence for local matches. Confirmation is still required.
+- Device-only SharedPreferences memory holds up to 500 descriptions; latest manual correction wins, even over meal seeds. Add/edit callers pass learning intent; state records only after successful SQLite writes. Income, discarded/failed saves and accepted automatic suggestions do not teach memory. No fake expense rows or classifier retraining.
+- Entry wallet defaults to the selected filter or the last successful entry wallet, with a safe fallback if unavailable. Preference survives reload. Smart Tag dismisses the keyboard; Save/Discard are pinned outside the scrolling form.
+- All 62 tests pass, including preference persistence/override, seed boundaries, corrupted preferences, cap eviction, successful-save-only learning, editing corrections, last-wallet reload/fallback, discard and Save visibility with keyboard/small screens. Full analysis: 24 Material import deprecation infos, no errors/warnings. Debug APK builds. Real-font light/dark/meal screenshots reviewed.
+- Updated APK installed on Infinix with install -r, preserving user data. The phone displayed Breakfast -> Food and the local-source caption. The screen returned to Home and the expense total changed during automation before its confirmation/discard checks could finish, so further device input was stopped; no automated Save was issued and no user entry was deleted. Do not claim a completed device confirmation/discard or persistence test. Those behaviors are covered by automated tests. No app-data clear was run for this update.
+- When a suggestion is pending, the pinned action reads Apply & Save and explicitly confirms that category on saving. This prevents a displayed suggestion from being silently dropped while retaining explicit confirmation. This final refinement is regression-tested and included in the final APK installed on Infinix without clearing data. No commit/push.
+
+
+## Readiness audit of #11-#15
+
+Current suite:62 tests pass, analyze succeeds with24 Material deprecation infos,
+no errors/warnings. No product code changed in this audit. Android #11-#13 are
+ready on the tested scope; Apple execution remains unverified.
+
+#14 is NOT ready to close. The new Apply & Save path uses _pendingCategory
+inside _save and closes directly, bypassing _selectCategory and its scheduled
+history check. Reproduced in ignored audit_shortcut_test.dart: Dinner/PHP900,
+five earlier same-wallet Food entries, seed suggestion, Apply & Save -> saved
+[Food] Dinner with ZERO analyzeTransaction calls. Existing chip-confirmation tests
+pass but do not cover this shortcut's warning behavior. Keep local saving
+non-blocking when fixing; do not treat a pending network request as save failure.
+
+#15 is NOT implemented: AppShell has no Insights action and there is no
+insights_sheet.dart. Typed insights models/client exist, but the sheet, location
+picker/client, fresh-data refresh and empty/offline UI acceptance are unfinished.
+No push or device mutation performed by this audit.

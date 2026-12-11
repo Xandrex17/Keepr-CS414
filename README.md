@@ -11,18 +11,17 @@ Shared DS modules remain here as runtime integration dependencies; their presenc
 does not merge the two course submissions or transfer authorship.
 
 The API is hosted at https://keepr-intelligence-api.onrender.com.
-The current local update names its mode `smart_tag` and uses no Beta or Assisted
+The deployed API names its mode `smart_tag` and uses no Beta or Assisted
 badge. It still requires confirmation and keeps confidence secondary. See
 [the mobile contract](backend/SMART_TAG.md) and [current QA](backend/QA_REPORT.md).
-Mobile HTTP integration and its UI checks remain separate follow-up work.
+Flutter networking, Smart Tag UI and personal spending warnings are integrated (#11-#14); the Insights sheet remains #15.
 
 ### Flutter networking setup (#11)
 
 `http` is installed, with the Render HTTPS URL in `lib/config/api_config.dart`.
 `checkApiHealth` is a three-second readiness probe that returns false on network,
 timeout or malformed-response failure. It is not called during normal startup
-and does not block local expense entry. The full intelligence client/button remain
-issues #12/#13.
+and does not block local expense entry. The typed client and Smart Tag button are integrated in #12/#13.
 
 ```sh
 flutter pub get
@@ -41,13 +40,12 @@ flutter run --dart-define=KEEPR_API_URL=http://10.0.2.2:8000
 Android INTERNET permission applies to release too, while cleartext is allowed
 only by debug/profile overlays. macOS has outgoing-network entitlements in both
 build configurations. iOS uses its existing HTTPS defaults; Apple local HTTP is
-not enabled here. Neither Apple target nor a physical phone was available for
-runtime verification on this Windows workspace.
+not enabled here. Infinix X6873 runtime checks pass; Apple device execution remains unverified on this Windows workspace.
 
 Verified: seven Flutter tests, real Dart HTTPS health request, Android debug APK,
 and debug/release manifest checks. The existing HomeCard header overflow is fixed
 and tested at narrow/wide widths with long wallet names and larger text.
-Focused networking analysis is clean. Whole-project analysis reports 20 Material
+Focused networking analysis is clean. Whole-project analysis reports Material
 import deprecation infos; `flutter analyze --no-fatal-infos` passes. AGP was patched
 to 9.1.1 for the current Flutter SDK; broader Gradle/Material migration is deferred.
 
@@ -85,8 +83,55 @@ owned by the caller. There are no automatic retries or startup requests.
 All 20 Flutter tests pass (13 new client tests), focused client/model analysis is
 clean, and real Render checks passed using the actual Flutter client. That live
 diagnostic warms Render separately; normal prediction/insight deadlines remain
-three seconds. Physical-device/Apple checks and UI wiring remain pending. Next
-is #13: tap-only Smart Tag, manual confirmation, prefix handling and offline UI.
+three seconds. Smart Tag and spending-warning UI are integrated and tested on Infinix. Apple device checks remain pending.
+
+### Smart Tag and personal spending warnings (#13-#14)
+
+Enter **Amount**, **Name**, and **Date**, then tap **Smart Tag** and confirm its category.
+Alternatively use **Choose manually**. The selected category can be changed or
+cleared. Saving stores one `[Category]` prefix internally; Home shows the clean
+description with the category beneath Expenses. Income has no Smart Tag.
+
+Amount entry uses literal pesos: `100` means PHP 100, `120.10` means PHP 120.10,
+and `100.00` also means PHP 100. Fractional digits are optional (at most two),
+editing preserves centavos, and storage/API conversion still uses integer centavos.
+
+After a category is confirmed and the amount is valid, spending checks run after
+500ms without further typing. They use at least five earlier expenses in the
+same wallet and category, excluding the entry being edited. No allowance is
+assumed. Unusual expenses show a warning above Save; unavailable checks and
+pending requests never block saving. Changing inputs clears stale warnings.
+
+The UI retains Keepr's Quicksand font, indigo/lavender palette and rounded forms.
+The warning uses theme-aware colors and a text/icon cue. All 62 Flutter tests
+pass, including 320px light/dark layouts, cancellation and offline-safe saving.
+Android debug builds and the hosted health probe pass. Infinix testing confirmed
+a PHP 900 warning against five PHP 150 entries, saving with the warning, and
+clearing it by editing to PHP 150. Apple execution and Render memory verification
+remain pending. Insights UI (#15) is not implemented.
+
+### Personalized Smart Tag and faster entry
+
+Smart Tag first checks your saved manual choices for the same description, then
+clear meal names (Breakfast, Lunch, Dinner, Brunch, Snacks, Almusal, Tanghalian,
+Hapunan and Merienda), then calls the hosted classifier for other descriptions.
+Matching ignores case, extra spaces and trailing sentence punctuation; it does
+not use substring rules such as treating Dinner table as Food. Your latest saved
+manual correction overrides a built-in meal suggestion. Every suggestion still
+needs confirmation: tap its chip or use **Apply & Save** to confirm and save in one tap. Local matches show their source rather than model confidence.
+
+Preferences stay on this device in SharedPreferences (up to 500 descriptions).
+They are recorded only after an expense is successfully saved with an explicit
+manual choice, including corrections while editing. Discarded entries, income,
+failed saves and accepted automatic suggestions do not teach the memory. This
+personalizes Smart Tag without retraining or changing the hosted classifier.
+Built-in meal names do not create fake expenses or affect spending history.
+
+New entries use the selected Home wallet, or the last wallet used for a successful
+save when viewing All Wallets; stale preferences fall back to an available wallet.
+Save and Discard stay below the scrolling fields, including with the keyboard
+open. Tapping Smart Tag dismisses the keyboard. Existing wallets/transactions are
+preserved when installing an update.
 
 Keepr is a Flutter personal and group expense-tracking app. Organize your
 money into wallets, record income and expenses, and keep an at-a-glance view
@@ -214,11 +259,3 @@ requirement. This repository is a root/beta version of Keepr; a future release
 will be developed separately and may have a different contributor group or be
 continued by one developer from this team. The code layout may also change in
 that future repository while retaining Keepr's core functionality.
-
-
-Issue #13 local verification
-- Expense form now provides the shared ten category buttons and explicit-tap Smart Tag. Suggestions require confirmation; confidence is secondary information. Manual choices win, stale responses are discarded, and unavailable API does not block saving.
-- Category helpers keep one prefix when saving/editing; names allow 60 characters; long expense rows use ellipsis. SQLite schema unchanged.
-- All 28 Flutter tests pass. Android debug APK builds; focused analysis has only material import deprecation infos.
-- Physical Infinix X6873 (Android 16): installed without clearing data; created isolated QA_SmartTagi wallet; live Render suggestion for Jollibee lunch / PHP 150 returned Food, confidence 97%; confirmed and saved as [Food] Jollibee lunch. Screenshot inspected with no category layout overflow. QA wallet and one test expense remain on the device.
-- Offline/stale-response/manual/edit cases were automated widget tests, not physical offline tests. Apple device and Render memory dashboard checks remain pending. Issue #14 warning UI has not been implemented. Issues #11?#13 are included in this change.

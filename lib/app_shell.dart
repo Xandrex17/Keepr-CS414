@@ -49,7 +49,8 @@ class _AppShellState extends State<AppShell> {
           final input = await showTransactionForm(
             context,
             wallets: state.wallets,
-            initialWalletId: state.selectedId,
+            transactions: state.transactions,
+            initialWalletId: state.preferredEntryWalletId,
           );
           if (input == null) return;
 
@@ -59,6 +60,7 @@ class _AppShellState extends State<AppShell> {
             amount: input.amount,
             type: input.type,
             createdAt: input.createdAt,
+            rememberCategory: input.rememberCategory,
           );
           showKeeprSnack(
             messenger,

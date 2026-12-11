@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:keepr/models/tx.dart';
 import 'package:keepr/theme/app_theme.dart';
 import 'package:keepr/utils/format.dart';
+import 'package:keepr/utils/category_tags.dart';
 
 class ExpenseRow extends StatelessWidget {
   const ExpenseRow({super.key, required this.tx, this.onTap});
@@ -15,6 +16,7 @@ class ExpenseRow extends StatelessWidget {
         ? context.appColors.negativeAmountColor
         : context.appColors.incomeColor;
     final sign = tx.isExpense ? '-' : '+';
+    final category = tx.isExpense ? categoryFromName(tx.name) : null;
 
     return InkWell(
       onTap: onTap,
@@ -31,7 +33,7 @@ class ExpenseRow extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        tx.name,
+                        category == null ? tx.name : stripCategoryTags(tx.name),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -53,25 +55,43 @@ class ExpenseRow extends StatelessWidget {
                 const SizedBox(width: 12),
 
                 // Right side: amount and type
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      '$sign${formatPeso(tx.amount)}',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: amountColor,
+                Flexible(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          '$sign${formatPeso(tx.amount)}',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: amountColor,
+                          ),
+                        ),
                       ),
-                    ),
-                    Text(
-                      tx.typeLabel,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: context.appColors.secondaryTextColor,
+                      Text(
+                        tx.typeLabel,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: context.appColors.secondaryTextColor,
+                        ),
                       ),
-                    ),
-                  ],
+                      if (category != null)
+                        Text(
+                          category,
+                          key: const ValueKey('expense-category'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: context.appColors.primaryColor,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ],
             ),
