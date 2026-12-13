@@ -309,5 +309,5 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
   - [ ] Adding a transaction updates live insights when reopened (the open sheet also reloads on data or selection changes). (Automated test passes.)
   - [ ] Stopping FastAPI displays the offline fallback state cleanly without crashing. (Automated with a failed service reply; live stop-FastAPI device check pending.)
   - [x] `flutter test` passes with zero regressions (92 tests).
-- **Status:** Implemented on branch `ken/dev`. Per REMAINING_WORK.md, the UI boxes above are ticked only after the Infinix check.
+- **Status:** Implemented on branch `ken/dev`. Per HANDOFF.md and the PR checkpoint, the UI boxes above are ticked only after the Infinix check.
 - **Verification (branch `ken/dev`):** `lib/widgets/insights_sheet.dart`, typed bounded `fetchLocations` (256 KiB, 1,000 locations, 32 deciles) and `LocationCatalog`; tests in `test/insights_sheet_test.dart` and `test/keepr_intelligence_service_test.dart`. Android debug build succeeds. Infinix and Apple checks pending.

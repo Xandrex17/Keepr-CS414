@@ -2,7 +2,19 @@
 
 Prepared: **2026-12-13, Asia/Manila**. Audience: the teammate implementing the remaining Flutter work and the member owning AI evaluation.
 
-This is a documentation-only handoff. Preparing it did not change product code, retrain a model, push, deploy, modify GitHub issues or interact with phone data. Implementation and evaluation changes below are future work, not completed results.
+The original preparation of this handoff was documentation-only: no product edits, retraining, push, deployment, GitHub issue edits or phone-data changes. The PR checkpoint below records subsequent implementation and documentation reconciliation; the original baseline follows it as historical context.
+
+## PR #16 checkpoint — 2026-12-13
+
+This checkpoint supersedes the original baseline's statements that #14 is unfixed and #15 is absent. The original technical plan and AI evaluation proposals below remain as historical implementation guidance; their baseline line numbers refer to commit `6d0b8e8`.
+
+- [PR #16](https://github.com/Xandrex17/Keepr-CS414/pull/16), source `ken/dev`, contains implementation commit `af771b6`. The documentation reconciliation merges `remaining-work` so its removal of `REMAINING_WORK.md` is preserved. This file is the retained handoff; do not recreate the superseded document.
+- Source inspection confirms `_checkCategory` resolves confirmed or provisional suggestions, `_categoryHistory(String category)` scopes history, and `_smartTag` schedules checks for both local and hosted suggestions. `_scheduleSpendingCheck` captures request values, rejects late results and reuses an identical completed check. `_spendingFeedback` is pinned above the actions. Save still does not wait for the 500ms debounce or network; an immediate save can precede any warning.
+- `lib/widgets/insights_sheet.dart` now exists with `showInsightsSheet`, `InsightsSheet` and `insightsScope`. The Home-only action, typed `fetchLocations` and `LocationCatalog` are implemented. The sheet scopes current wallet data, handles loading/failure/Retry, and distinguishes user spending from benchmark fallback.
+- Implementation choices recorded by the PR author: This month is the device-local calendar month to date; All time includes all past/present entries; both exclude future entries. Only spent categories appear for live data. Group wallets use recorded totals. These are PR implementation choices, not evidence of prior user approval; product review can still request a change.
+- PR author reports 92 passing Flutter tests, 38 passing backend tests, analysis with no errors/warnings and a successful Android debug build. Independent review verification is recorded at the end of `backend/QA_REPORT.md`; do not confuse author-reported results with rerun results.
+- Still open: Infinix shortcut and Insights/unavailable checks, Apple execution, hosted memory/cold-start measurements, and the independent AI evaluation/calibration/warning-usefulness work in sections 7–9. No model was retrained or score recalibrated by this PR.
+- The PR remains a draft pending physical-device checks. Updating its source branch does not merge it into `main` or certify issue closure. All original implementation checklists below must be interpreted against this checkpoint and fresh evidence.
 
 ## 1. Starting point and evidence labels
 
@@ -34,7 +46,7 @@ Read directly in the browser on 2026-12-13:
 
 **Verified discussion scope:** both visible Activity sections contained the author's label-addition event and no discussion comments. There are no comment-derived decisions to quote. This is a public browser inspection, not an authenticated API export or a claim about inaccessible activity. Web lookup failed and `gh` was unavailable; browser navigation succeeded. The GitHub connector was discoverable but not installed; nothing was installed for this task.
 
-The remote #14 description predates the more specific personal-history flow and shortcut defect recorded locally. Use [ISSUES.md](ISSUES.md), [REMAINING_WORK.md](REMAINING_WORK.md) and the current source to understand that extension; do not describe it as a GitHub comment agreement. The final sections of [backend/QA_REPORT.md](backend/QA_REPORT.md) supersede earlier readiness statements in that same file.
+The remote #14 description predates the more specific personal-history flow and shortcut defect recorded locally. Use [ISSUES.md](ISSUES.md), this handoff and the current source to understand that extension; do not describe it as a GitHub comment agreement. The final sections of [backend/QA_REPORT.md](backend/QA_REPORT.md) supersede earlier readiness statements in that same file.
 
 ## 3. Architecture, dependencies and boundaries
 
@@ -68,7 +80,7 @@ Home AppBar -> proposed Insights sheet -> scoped real local transactions
 
 Dependencies already declared in `pubspec.yaml`: Dart `^3.13.2`, Flutter, `http ^1.6.0`, `provider ^6.1.5+1`, `shared_preferences ^2.5.6`, `sqflite ^2.4.6`, `intl ^0.20.3`; tests use `flutter_test`. Preserve the lockfile-resolved versions unless an implementation requires a reviewed change. Backend uses Python 3.12 with the pins in `backend/requirements-runtime.txt`, notably scikit-learn 1.10.0; training/report tools are in `requirements.txt`, test dependencies in `requirements-dev.txt`. The local usable interpreter is `backend/.venv312/Scripts/python.exe`; the default system Python is a different version. `backend/verify_deployment.py:verify` checks version compatibility and trusted model/policy loading without training.
 
-For future Insights UI implementation, apply the installed `frontend-design` skill as requested in `REMAINING_WORK.md`, retaining Quicksand, indigo/lavender, rounded surfaces and existing theme tokens. This documentation task does not implement UI or apply that skill.
+For future Insights UI implementation, apply the installed `frontend-design` skill as preserved in this handoff, retaining Quicksand, indigo/lavender, rounded surfaces and existing theme tokens. This documentation task does not implement UI or apply that skill.
 
 Preserve these invariants:
 
@@ -89,7 +101,7 @@ Preserve these invariants:
 
 `_smartTag` returns after a local suggestion or stores a hosted suggestion; neither branch schedules a provisional spending check. `_save` uses `_category ?? _pendingCategory`, returns `TxInput` through `_close`, and `_close` cancels/invalidate checks. Consequently Apply & Save can store a tag without any history check. Hosted classification also omits history, so a classifier request is not proof that spending was checked.
 
-**Historical reproduction:** five earlier Food expenses, Dinner at PHP 900, Smart Tag local seed, Apply & Save -> `[Food] Dinner` saved with zero `analyzeTransaction` calls. Recorded in `REMAINING_WORK.md` and the final QA audit; the audit script is ignored, not a maintained regression test. The bypass is independently visible in current source; this handoff did not rerun the phone reproduction.
+**Historical reproduction:** five earlier Food expenses, Dinner at PHP 900, Smart Tag local seed, Apply & Save -> `[Food] Dinner` saved with zero `analyzeTransaction` calls. Recorded in the final QA audit and preserved in this handoff; the audit script is ignored, not a maintained regression test. The bypass is independently visible in current source; this handoff did not rerun the phone reproduction.
 
 ### Proposal: check a provisional category while retaining explicit confirmation
 
@@ -323,7 +335,7 @@ Unresolved decisions to record before dependent implementation:
 
 | Decision | Suggested default; current authority |
 | --- | --- |
-| Reporting period | This month with All time; proposal in `REMAINING_WORK.md`, not a selected user decision. |
+| Reporting period | This month with All time; proposal preserved in this handoff, not a selected user decision. |
 | Calendar and future entries | Device-local calendar boundaries; explicitly choose whether All time includes future dates and whether This month means month-to-date or the full month. Proposal only. |
 | Scope changes while sheet is open | Follow current Home selection, invalidate/reload if it changes; reopening must always use current data. Record exact behavior. |
 | Ten-category display | Existing API returns spent categories only; choose sparse display or an explicit additional benchmark request. |
@@ -365,7 +377,7 @@ Future physical Android acceptance should use an isolated QA wallet/unsaved form
 - [ ] New independent data and evaluation protocol are documented, or explicitly remain blocked/unmeasured.
 - [ ] Classifier/calibration/warning metrics are reported separately with support, uncertainty, hashes and frozen-test provenance. Exposed examples remain labeled regression.
 - [ ] Hosted memory/cold starts and physical/Apple checks are measured or explicitly pending; no borrowed local timings presented as hosted results.
-- [ ] Update `ISSUES.md`, `REMAINING_WORK.md`, root README, `backend/README.md`, `backend/SMART_TAG.md` and `backend/QA_REPORT.md` to the final state. Backend README/Smart Tag contract currently contain obsolete statements about deployment/mobile integration; older QA sections also contain superseded milestones.
+- [ ] Update `ISSUES.md`, this handoff, root README, `backend/README.md`, `backend/SMART_TAG.md` and `backend/QA_REPORT.md` to the final state. Backend README/Smart Tag contract currently contain obsolete statements about deployment/mobile integration; older QA sections also contain superseded milestones.
 - [ ] Review diff and artifact identity. Keep generated noise, `.cleanup-archive/`, private corpora, screenshots/build outputs and `AI_HANDOFF_CONTEXT.txt` out of commits by default. Do not rewrite original model metrics to reflect UI completion.
 - [ ] Teammate handback names implemented changes, exact test commands/results, remaining decisions/gates, limitations and rollback procedure for any future artifact change. GitHub acceptance boxes change only after the corresponding evidence exists and an authorized GitHub update task is given.
 

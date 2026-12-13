@@ -153,3 +153,14 @@ non-blocking when fixing; do not treat a pending network request as save failure
 insights_sheet.dart. Typed insights models/client exist, but the sheet, location
 picker/client, fresh-data refresh and empty/offline UI acceptance are unfinished.
 No push or device mutation performed by this audit.
+
+## PR #16 review and handoff reconciliation — 13 December 2026
+
+This checkpoint supersedes the earlier baseline's statement that #14 is unfixed and #15 is absent. Source reviewed: implementation commit `af771b6` from `ken/dev`, reconciled with `remaining-work` (`afb7162`).
+
+- Source review confirms provisional suggestion history checks, category preservation, stale-response guards and pinned spending feedback. The Insights action/sheet and bounded typed locations catalog are present. Immediate Save remains non-blocking and may precede the debounced check.
+- Independent rerun: `flutter test --concurrency=1 --reporter expanded` passed all **92 tests**, exit 0. An initial parallel run and the first serial attempt hit Dart out-of-memory crashes; the five expense-entry tests then passed separately and the final complete serial run passed in about 25 seconds. These initial crashes are environment/runtime evidence, not silently discarded passing runs.
+- Independent rerun: `flutter analyze --no-fatal-infos` returned exit 0, **26 Material deprecation infos, no errors or warnings**. No product changes were needed for this reconciliation.
+- `REMAINING_WORK.md` was removed as requested; `HANDOFF.md` retains the implementation checkpoint, pending checks and independent AI evaluation/calibration plan. Its local Markdown links and code-fence balance were checked. `ISSUES.md` now points to the retained handoff.
+- The PR author's 38 passing backend tests and Android debug build remain author-reported evidence; neither was rerun for this documentation-only reconciliation. No training, model/policy replacement, deployment or phone mutation occurred.
+- Still pending: physical Infinix shortcut and Insights/unavailable checks; Apple runtime checks; hosted memory/cold starts; independent PH evaluation, calibrated score evidence and empirical warning-usefulness validation. The draft PR is not certified ready to merge solely by these automated checks.
