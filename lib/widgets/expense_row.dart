@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:keepr/models/tx.dart';
 import 'package:keepr/theme/app_theme.dart';
+import 'package:keepr/utils/category_style.dart';
 import 'package:keepr/utils/format.dart';
 import 'package:keepr/utils/category_tags.dart';
+import 'package:keepr/widgets/ai_widgets.dart';
 
 class ExpenseRow extends StatelessWidget {
   const ExpenseRow({super.key, required this.tx, this.onTap});
@@ -12,96 +14,108 @@ class ExpenseRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final amountColor = tx.isExpense
-        ? context.appColors.negativeAmountColor
-        : context.appColors.incomeColor;
+        ? colors.negativeAmountColor
+        : colors.incomeColor;
     final sign = tx.isExpense ? '-' : '+';
     final category = tx.isExpense ? categoryFromName(tx.name) : null;
 
-    return InkWell(
-      onTap: onTap,
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                // Left side: name and date
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: KeeprCard(
+        onTap: onTap,
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            tx.isExpense
+                ? CategoryIcon(category)
+                : Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: colors.incomeColor.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      Icons.south_west_rounded,
+                      size: 20,
+                      color: colors.incomeColor,
+                    ),
+                  ),
+            const SizedBox(width: 12),
+            // Name, then category pill (or type) and date
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    category == null ? tx.name : stripCategoryTags(tx.name),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: colors.primaryTextColor,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Text(
-                        category == null ? tx.name : stripCategoryTags(tx.name),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: context.appColors.primaryTextColor,
+                      if (category != null)
+                        StatusPill(
+                          key: const ValueKey('expense-category'),
+                          label: category,
+                          color: categoryStyle(category).color,
                         ),
-                      ),
                       Text(
                         formatDay(tx.createdAt),
                         style: TextStyle(
-                          fontSize: 14,
-                          color: context.appColors.secondaryTextColor,
+                          fontSize: 13,
+                          color: colors.secondaryTextColor,
                         ),
                       ),
                     ],
                   ),
-                ),
-                const SizedBox(width: 12),
-
-                // Right side: amount and type
-                Flexible(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerRight,
-                        child: Text(
-                          '$sign${formatPeso(tx.amount)}',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: amountColor,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        tx.typeLabel,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: context.appColors.secondaryTextColor,
-                        ),
-                      ),
-                      if (category != null)
-                        Text(
-                          category,
-                          key: const ValueKey('expense-category'),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: context.appColors.primaryColor,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          Divider(
-            height: 1,
-            thickness: 1,
-            color: context.appColors.dividerColor,
-          ),
-        ],
+            const SizedBox(width: 8),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 120),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      '$sign${formatPeso(tx.amount)}',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: amountColor,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    tx.typeLabel,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: colors.secondaryTextColor,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

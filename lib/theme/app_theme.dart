@@ -170,19 +170,19 @@ class AppTheme {
     primaryColor: Color(0xFF3F51B5),
     groupTextColor: Color(0xFF1A237E),
     defaultHomeCardColor: Color(0xFFC5CAE9),
-    appBackgroundColor: Color(0xFFF4F5FB),
+    appBackgroundColor: Color(0xFFF2F4F9),
     popupBackgroundColor: Color(0xFFF4F5FB),
     formBackgroundColor: Colors.white,
     bottomBarColor: Colors.white,
     surfaceColor: Colors.white,
-    formFieldColor: Color(0xFFC5CAE9),
+    formFieldColor: Color(0xFFE6E9F4),
     highlightColor: Color(0xFFE8EAF6),
     primaryTextColor: Colors.black,
     secondaryTextColor: Color(0xFF757575),
     tertiaryTextColor: Color(0xFF9E9E9E),
     invertedTextColor: Colors.white,
     disabledIconColor: Color(0xFFBDBDBD),
-    dividerColor: Color(0xFFE0E0E0),
+    dividerColor: Color(0xFFE3E7F0),
     errorColor: Color(0xFFD32F2F),
     negativeAmountColor: Color(0xFFC62828),
     incomeColor: Color(0xFF2E7D32),
@@ -210,25 +210,32 @@ class AppTheme {
         foregroundColor: colors.invertedTextColor,
       ),
       navigationBarTheme: NavigationBarThemeData(
-        labelTextStyle: WidgetStatePropertyAll(
-          TextStyle(color: colors.primaryTextColor),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => TextStyle(
+            fontWeight: states.contains(WidgetState.selected)
+                ? FontWeight.w700
+                : FontWeight.w500,
+            color: states.contains(WidgetState.selected)
+                ? colors.primaryColor
+                : colors.secondaryTextColor,
+          ),
         ),
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: colors.primaryColor,
-        foregroundColor: colors.surfaceColor,
-        centerTitle: true,
+        backgroundColor: colors.appBackgroundColor,
+        foregroundColor: colors.primaryTextColor,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: false,
+        titleSpacing: 20,
         scrolledUnderElevation: 0,
         titleTextStyle: TextStyle(
           fontFamily: 'Quicksand',
           fontSize: 28,
           fontWeight: FontWeight.bold,
-          color: colors.surfaceColor,
+          color: colors.primaryTextColor,
           height: 1.0,
           leadingDistribution: TextLeadingDistribution.even,
-        ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
         ),
       ),
     );
