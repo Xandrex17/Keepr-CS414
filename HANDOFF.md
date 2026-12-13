@@ -53,7 +53,8 @@ The remote #14 description predates the more specific personal-history flow and 
 ```text
 Flutter local SQLite/state -> TransactionForm
   explicit Smart Tag tap
-    -> exact saved manual preference -> exact meal-name seed -> hosted classifier
+    -> exact saved manual preference -> exact meal-name seed
+    -> exact common PH expense name -> hosted classifier
   spending check -> previous same-wallet/category expenses -> predict(selected_category)
   explicit confirmation/save -> caller -> SQLite -> optional device category memory
 
@@ -86,7 +87,8 @@ Preserve these invariants:
 
 - Local amounts are integer centavos. Literal input `100`, `120.10`, `100.00` means those peso amounts. Convert only at the API boundary; do not reinterpret existing SQLite values.
 - Classification is explicit-tap only; suggestions require a chip confirmation or clearly labeled Apply & Save. A provisional warning check must not silently confirm the category or train memory.
-- Latest successfully saved manual preference wins over exact meal seeds, then hosted classification. No substring rules such as treating `Dinner table` as Food. Local matches have source captions, not fabricated model confidence.
+- Latest successfully saved manual preference wins over exact meal seeds, then exact common PH expense names (`CategoryMemory.commonNames`), then hosted classification. No substring rules such as treating `Dinner table` or `Meralco bill for lola` as a seed match. Local matches have source captions (`Your saved category`, `Common meal name`, `Common expense name`), not fabricated model confidence.
+- Names whose category the team has not settled stay out of `commonNames` and go to the classifier: water refill, pet food, laundry, PhilHealth, SSS, Pag-IBIG, maintenance, bare `load` or `gas`. Add a name only when it clearly belongs to one category; never add substring rules.
 - Never learn from discarded/failed saves, income, or accepted automatic suggestions. Keep memory local and bounded; it is not hosted retraining.
 - Save/Discard remain pinned and usable with keyboard/small screens. Network requests never become a prerequisite for local saving.
 - Do not infer an allowance from balance, use PSA regional totals as personal anomaly fences, reset the user's phone, or alter unrelated transactions.

@@ -164,3 +164,14 @@ This checkpoint supersedes the earlier baseline's statement that #14 is unfixed 
 - `REMAINING_WORK.md` was removed as requested; `HANDOFF.md` retains the implementation checkpoint, pending checks and independent AI evaluation/calibration plan. Its local Markdown links and code-fence balance were checked. `ISSUES.md` now points to the retained handoff.
 - The PR author's 38 passing backend tests and Android debug build remain author-reported evidence; neither was rerun for this documentation-only reconciliation. No training, model/policy replacement, deployment or phone mutation occurred.
 - Still pending: physical Infinix shortcut and Insights/unavailable checks; Apple runtime checks; hosted memory/cold starts; independent PH evaluation, calibrated score evidence and empirical warning-usefulness validation. The draft PR is not certified ready to merge solely by these automated checks.
+
+## Common PH expense-name suggestions — 13 December 2026
+
+Commit `c1a5f9c` on `ken/dev` (PR #16) adds a built-in list of common Philippine expense names, `CategoryMemory.commonNames` (about 230 names across all ten categories).
+
+- Smart Tag precedence is now: exact normalized saved manual preference -> built-in clear meal names -> exact common PH expense names -> hosted classifier. Examples: Meralco bill -> Utilities & Housing, Globe load -> Communication, Beep load and Jeepney -> Transport, Netflix -> Entertainment, Biogesic -> Health, Tuition fee -> Education, Gupit -> Personal Care.
+- Matching is exact on the whole normalized description, as for meal names. `Meralco bill for lola` goes to the classifier. No substring rules.
+- Names with an unsettled category are left out on purpose: water refill, pet food, laundry, PhilHealth, SSS, Pag-IBIG, maintenance, bare `load` or `gas`.
+- The form shows `Common expense name. Tap to apply.` with no confidence value. The suggestion makes no classifier call and still needs confirmation. A saved manual choice overrides it. These matches are not model confidence observations and must stay out of classifier calibration.
+- Motivation: a read-only probe of the hosted classifier found low confidence on PH billers, transport cards and food words. The list covers clear cases without retraining or changing the model.
+- Verification: `flutter test` passed all **96 tests** (new: one name per category, exact-only and excluded names, every value in `keeprCategories`, saved choice overrides a common name, form caption without API call). `flutter analyze --no-fatal-infos`: 26 Material deprecation infos, no errors or warnings. Not yet checked on the emulator or the Infinix phone.
