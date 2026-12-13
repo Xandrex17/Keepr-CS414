@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:keepr/services/category_memory.dart';
 import 'package:keepr/data/keepr_database.dart';
+import 'package:keepr/models/intelligence.dart';
 import 'package:keepr/models/tx.dart';
 import 'package:keepr/models/wallet.dart';
 import 'package:keepr/state/keepr_state.dart';
@@ -74,6 +75,57 @@ void main() {
       expect(prefs.containsKey(CategoryMemory.storageKey), false);
     },
   );
+  test(
+    'common PH expense names suggest one category by exact name only',
+    () async {
+      const expected = {
+        'Meralco bill': 'Utilities & Housing',
+        'Globe load': 'Communication',
+        'Beep load': 'Transport',
+        'JEEPNEY': 'Transport',
+        'Netflix': 'Entertainment',
+        'Biogesic': 'Health',
+        'Tuition fee': 'Education',
+        'Ukay-ukay': 'Shopping & Clothing',
+        'Gupit': 'Personal Care',
+        'Tapsilog.': 'Food',
+        'Abuloy': 'Others',
+      };
+      for (final entry in expected.entries) {
+        final result = await memory.suggest(entry.key);
+        expect(result?.category, entry.value, reason: entry.key);
+        expect(result?.remembered, false);
+        expect(result?.meal, false);
+      }
+      for (final name in [
+        'Meralco bill for lola',
+        'netflix and chill snacks',
+        'water refill',
+        'pet food',
+        'laundry',
+        'philhealth',
+        'sss',
+        'pag-ibig',
+        'load',
+        'gas',
+      ]) {
+        expect(await memory.suggest(name), isNull, reason: name);
+      }
+      expect((await memory.suggest('dinner'))?.meal, true);
+    },
+  );
+  test('every common name maps to a Keepr category in normalized form', () {
+    for (final entry in CategoryMemory.commonNames.entries) {
+      expect(keeprCategories, contains(entry.value), reason: entry.key);
+      expect(entry.key, entry.key.toLowerCase().trim(), reason: entry.key);
+    }
+  });
+  test('saved choice overrides a common expense name', () async {
+    await memory.remember('Netflix', 'Others');
+    final result = await memory.suggest('netflix');
+    expect(result?.category, 'Others');
+    expect(result?.remembered, true);
+  });
   test('latest correction survives a fresh instance and overrides built-in meal seed', () async {
     await memory.remember('  Dinner  ', 'Entertainment');
     expect(
@@ -230,6 +282,19 @@ void main() {
       expect(saved?.rememberCategory, false);
     },
   );
+  testWidgets('common expense name shows its own caption without the API', (
+    tester,
+  ) async {
+    final service = StubService(() async => null);
+    await openForm(tester, service, categoryMemory: memory);
+    await fill(tester, name: 'Meralco bill');
+    await tapVisible(tester, find.byKey(const ValueKey('smart-tag-button')));
+    await tester.pumpAndSettle();
+    expect(service.calls, 0);
+    expect(find.text('Suggested: Utilities & Housing'), findsOneWidget);
+    expect(find.text('Common expense name. Tap to apply.'), findsOneWidget);
+    expect(find.textContaining('Confidence'), findsNothing);
+  });
   testWidgets('saved preference wins, with no fabricated model confidence', (
     tester,
   ) async {

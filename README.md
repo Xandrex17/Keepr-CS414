@@ -151,10 +151,15 @@ debug APK builds. Device checks are pending.
 
 Smart Tag first checks your saved manual choices for the same description, then
 clear meal names (Breakfast, Lunch, Dinner, Brunch, Snacks, Almusal, Tanghalian,
-Hapunan and Merienda), then calls the hosted classifier for other descriptions.
-Matching ignores case, extra spaces and trailing sentence punctuation; it does
-not use substring rules such as treating Dinner table as Food. Your latest saved
-manual correction overrides a built-in meal suggestion. Every suggestion still
+Hapunan and Merienda), then common Philippine expense names (for example
+Meralco bill, Globe load, Beep load, Jeepney, Netflix, Biogesic, Tuition fee,
+Gupit; see `CategoryMemory.commonNames`), then calls the hosted classifier for
+other descriptions. Matching ignores case, extra spaces and trailing sentence
+punctuation; it does not use substring rules such as treating Dinner table as
+Food. Names whose category the team has not settled (water refill, pet food,
+laundry, PhilHealth, SSS, Pag-IBIG, maintenance, a bare "load" or "gas") are
+left to the classifier. Your latest saved manual correction overrides any
+built-in suggestion. Every suggestion still
 needs confirmation: tap its chip or use **Apply & Save** to confirm and save in one tap. Local matches show their source rather than model confidence.
 
 Preferences stay on this device in SharedPreferences (up to 500 descriptions).
@@ -162,7 +167,8 @@ They are recorded only after an expense is successfully saved with an explicit
 manual choice, including corrections while editing. Discarded entries, income,
 failed saves and accepted automatic suggestions do not teach the memory. This
 personalizes Smart Tag without retraining or changing the hosted classifier.
-Built-in meal names do not create fake expenses or affect spending history.
+Built-in meal and expense names do not create fake expenses or affect spending
+history.
 
 New entries use the selected Home wallet, or the last wallet used for a successful
 save when viewing All Wallets; stale preferences fall back to an available wallet.

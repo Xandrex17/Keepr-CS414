@@ -565,7 +565,9 @@ class _TransactionFormState extends State<TransactionForm> {
           _localSuggestion != null
               ? (_localSuggestion!.remembered
                     ? 'Your saved category. Tap to apply.'
-                    : 'Common meal name. Tap to apply.')
+                    : _localSuggestion!.meal
+                    ? 'Common meal name. Tap to apply.'
+                    : 'Common expense name. Tap to apply.')
               : 'Tap suggestion to apply. Confidence ${(_suggestion!.confidence * 100).round()}%',
           style: TextStyle(
             fontSize: 12,
