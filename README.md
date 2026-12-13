@@ -187,6 +187,111 @@ of each wallet's balance.
 > repository, by a different contributor group or an individual team member.
 > Its code layout may change while retaining Keepr's core functionality.
 
+## AI algorithms
+
+Keepr uses two algorithms. Both run in the Python API (`backend/`); the
+Flutter app calls them over HTTP and never blocks saving when the API is
+unavailable.
+
+### 1. Smart Tag: TF-IDF features + Logistic Regression
+
+**Problem.** Keepr entries are free-text names such as `Jollibee lunch` or
+`Meralco bill`, with no category. Benchmarks and spending checks need one of
+ten categories (Food, Utilities & Housing, Transport, Communication, Health,
+Education, Shopping & Clothing, Entertainment, Personal Care, Others).
+
+**Algorithm.** Supervised multi-class text classification
+([`backend/train_models.py`](backend/train_models.py)):
+
+1. `normalize_description` lowercases and cleans the name
+   ([`backend/ai_runtime.py`](backend/ai_runtime.py)).
+2. Two TF-IDF vectorizers are combined with `FeatureUnion`: word unigrams and
+   bigrams (`analyzer="word", ngram_range=(1, 2)`) and character 2-4 grams
+   inside word boundaries (`analyzer="char_wb", ngram_range=(2, 4)`). Character
+   n-grams help with typos, Taglish and merchant spellings.
+3. `LogisticRegression(class_weight="balanced", max_iter=1000)` predicts the
+   category and a probability-like score.
+4. A confidence policy decides what the app shows: suggest only when the score
+   is at least **0.5263** and the name carries category evidence; otherwise the
+   app asks the user to choose. The threshold was chosen on the PH validation
+   set as the maximum coverage whose 95% Wilson lower bound on accepted
+   accuracy stays at or above 95% ([`backend/artifacts/classification_policy.json`](backend/artifacts/classification_policy.json)).
+
+**Why this algorithm.** It trains in seconds, runs in about 3 ms per request,
+is small enough for a free hosted API, and its word and character features are
+easy to explain. A suggestion always needs the user's confirmation.
+
+**Data.** A public synthetic bank-transaction dataset from Hugging Face
+(`DoDataThings/us-bank-transaction-categories-v2`), split 80/20 into a pool
+and a test set, with the pool split 80/20 into fit and validation (22,106 /
+5,527 / 6,909 rows). Its labels are mapped to Keepr's ten categories. 480
+hand-written Philippine English/Taglish examples (weight 30) are added to the
+fitting data only; separate PH validation (120) and holdout (100) sets are
+never used for fitting.
+
+**Results** ([`backend/artifacts/metrics.json`](backend/artifacts/metrics.json)):
+
+| Evaluation | Result |
+|---|---|
+| Bank-data test set (6,909 rows) | accuracy 99.2%, macro F1 0.993 |
+| Word-only features vs word + character | macro F1 0.985 vs 0.993 |
+| 30 PH merchant names, before vs after PH examples | accuracy 33.3% vs 93.3% (+60 points) |
+| PH validation (120), at the threshold | 78% suggested, 100% of those correct; 20/20 ambiguous names left to the user |
+| PH fresh holdout (100), at the threshold | 74% suggested, 94.6% of those correct; 20/20 ambiguous names left to the user |
+| API latency (50 warm requests) | mean 2.8 ms, p95 3.9 ms |
+
+**Limits.** The PH examples were written by the team, not collected from real
+users, so real-world accuracy is not yet established. The score is not a
+calibrated probability. Before calling the model, the app also checks the
+user's saved choices and exact meal and common PH expense names on the device;
+those lookups are rules, not part of the model.
+
+### 2. Spending check: IQR outlier rule (Tukey's fence)
+
+**Problem.** Flag an expense that is unusually high for this user, before
+saving, without a population model.
+
+**Algorithm** (`check_personal_anomaly` in
+[`backend/ai_runtime.py`](backend/ai_runtime.py)):
+
+1. Take the user's earlier expenses in the same wallet and category (the app
+   sends up to the latest 1,000).
+2. Run only with at least 5 of them.
+3. Compute Q1 and Q3 (25th and 75th percentiles) and IQR = Q3 - Q1.
+4. Flag the expense if it is above the upper fence **Q3 + 1.5 x IQR** (when
+   IQR is 0, the fence is 1.5 x Q3).
+5. If the request includes an allowance and the amount exceeds it, flag it too.
+
+Example: earlier Food expenses of PHP 120-180 give Q1 = 132.50 and
+Q3 = 157.50, so the fence is PHP 195.00 and a PHP 900 dinner is flagged. The
+app shows the warning with a chart of recent amounts, the typical range and
+the multiple of the median, and the user can still save.
+
+**Why this algorithm.** It is robust to a few past outliers, needs no training
+data, works per user from a handful of entries, and its reason can be shown in
+pesos.
+
+**Limits.** It is a rule, not a trained model, and its usefulness has not been
+measured with real users (`anomaly_evaluation.status` in `metrics.json`). With
+fewer than 5 earlier expenses it does not run.
+
+### Integration with the app
+
+- `POST /api/ai/predict` (FastAPI, [`backend/main.py`](backend/main.py))
+  receives the name, amount in pesos, wallet type, and optionally a selected
+  category and history amounts, and returns the action, category, score and
+  any anomaly alert.
+- The Flutter client ([`lib/services/keepr_intelligence_service.dart`](lib/services/keepr_intelligence_service.dart))
+  converts centavos to pesos, validates every response and returns nothing on
+  timeouts or errors, so local saving always works.
+- The entry form ([`lib/widgets/transaction_form.dart`](lib/widgets/transaction_form.dart))
+  calls Smart Tag only on an explicit tap and runs the spending check when a
+  category is chosen or suggested.
+- Hosted at https://keepr-intelligence-api.onrender.com. Retrain with
+  `python -m backend.train_models --localize --classifier-only` and run the
+  backend tests with the `python -m unittest ...` command in
+  [`backend/README.md`](backend/README.md).
+
 ## Features
 
 - Create and manage multiple wallets, each with a customizable name, icon,
@@ -272,6 +377,36 @@ lib/
   widgets/    Reusable cards, forms, history and Insights components
   services/   Keepr API client and on-device category memory
 ```
+
+## References
+
+- Cox, D. R. (1958). The regression analysis of binary sequences. *Journal of
+  the Royal Statistical Society: Series B, 20*(2), 215-242.
+- DoDataThings. (n.d.). *us-bank-transaction-categories-v2* [Data set].
+  Hugging Face. https://huggingface.co/datasets/DoDataThings/us-bank-transaction-categories-v2
+- Engel, E. (1857). Die Productions- und Consumtionsverhältnisse des
+  Königreichs Sachsen. *Zeitschrift des Statistischen Bureaus des Königlich
+  Sächsischen Ministeriums des Innern, 8-9*, 1-54.
+- Manning, C. D., Raghavan, P., & Schütze, H. (2008). *Introduction to
+  information retrieval*. Cambridge University Press.
+- Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel,
+  O., Blondel, M., Prettenhofer, P., Weiss, R., Dubourg, V., Vanderplas, J.,
+  Passos, A., Cournapeau, D., Brucher, M., Perrot, M., & Duchesnay, É. (2011).
+  Scikit-learn: Machine learning in Python. *Journal of Machine Learning
+  Research, 12*, 2825-2830.
+- Philippine Statistics Authority. (2024). *2023 Family Income and Expenditure
+  Survey* [Data set, Table 7]. PSA OpenSTAT. https://openstat.psa.gov.ph/
+- Salton, G., & Buckley, C. (1988). Term-weighting approaches in automatic
+  text retrieval. *Information Processing & Management, 24*(5), 513-523.
+- Tukey, J. W. (1977). *Exploratory data analysis*. Addison-Wesley.
+- Wilson, E. B. (1927). Probable inference, the law of succession, and
+  statistical inference. *Journal of the American Statistical Association,
+  22*(158), 209-212.
+- World Bank. (n.d.). *Inflation, consumer prices (annual %) - Philippines*
+  (FP.CPI.TOTL.ZG) [Data set]. World Development Indicators.
+  https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG?locations=PH
+- Tools: Flutter (https://flutter.dev), FastAPI
+  (https://fastapi.tiangolo.com), pandas (https://pandas.pydata.org).
 
 ## Contributors
 [](https://github.com/ry6969/SwiftConnect#contributors)
