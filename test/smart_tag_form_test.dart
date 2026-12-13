@@ -33,6 +33,10 @@ class StubService extends KeeprIntelligenceService {
   String? walletType;
   String? selected;
   List<int>? history;
+
+  /// Every request in order: a null selected category is a classifier
+  /// request; a non-null one is a spending check.
+  final requests = <({String? selected, List<int>? history, int cents})>[];
   @override
   Future<AiPredictionResult?> analyzeTransaction({
     required String name,
@@ -46,6 +50,11 @@ class StubService extends KeeprIntelligenceService {
     this.walletType = walletType;
     selected = selectedCategory;
     history = historyAmountCents;
+    requests.add((
+      selected: selectedCategory,
+      history: historyAmountCents,
+      cents: amountCents,
+    ));
     return reply();
   }
 }
@@ -59,6 +68,7 @@ Future<void> openForm(
   CategoryMemory? categoryMemory,
   List<Wallet>? wallets,
   Size size = const Size(390, 844),
+  double textScale = 1,
   void Function(TxInput?)? onResult,
 }) async {
   if (categoryMemory == null) SharedPreferences.setMockInitialValues({});
@@ -67,6 +77,11 @@ Future<void> openForm(
   await tester.pumpWidget(
     MaterialApp(
       theme: theme ?? AppTheme.light,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(textScale)),
+        child: child!,
+      ),
       home: Scaffold(
         body: Builder(
           builder: (context) => TextButton(

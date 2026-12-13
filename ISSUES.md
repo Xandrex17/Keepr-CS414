@@ -268,7 +268,7 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
 
 ### Issue #14: `[Flutter] Add non-blocking spending anomaly warning banner in TransactionForm`
 - **Labels:** `track:flutter`, `enhancement`
-- **Readiness audit:** NOT ready to close: the Apply & Save shortcut confirms/persists a pending category without starting the anomaly check. Reproduced with five earlier Food expenses and a PHP 900 Dinner entry; zero API calls before closing. Separate chip-confirmation flow works. Fix this path before marking #14 complete.
+- **Readiness audit:** The Apply & Save bypass (five earlier Food expenses, PHP 900 Dinner, zero API calls) is fixed in code: a visible local or hosted suggestion now starts a provisional check for the suggested category, without confirming or remembering it. Regression tests cover the shortcut. Remaining before closing: an Infinix recheck with isolated test data.
 - **Goal:** Automatically check personal same-category spending after Smart Tag confirmation or manual category selection, without blocking saving.
 - **Behavior:**
   1. Smart Tag is the primary action; Choose manually reveals the shared ten categories. Suggestions still require confirmation and classification only runs on explicit tap.
@@ -277,14 +277,14 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
   4. Show the API alert above Discard/Save in a rounded, theme-aware panel. Loading/unavailable states remain non-blocking.
   5. Invalidate warnings and pending results on description, amount, category, wallet, date or type changes, closing and disposal.
 - **Acceptance Criteria:**
-  - [ ] Apply & Save must offer the spending warning check for eligible history while preserving non-blocking saving.
+  - [ ] Apply & Save must offer the spending warning check for eligible history while preserving non-blocking saving. (Fixed; automated tests pass. Tick after the Infinix recheck. Known limit: a save within the 500ms pause happens before any check is sent.)
   - [x] Warning appears above Save for an unusual expense and never for income.
   - [x] Save remains available during a warning, request or API failure.
   - [x] Automatic checks preserve manual/confirmed categories and skip insufficient history.
   - [x] Stale results do not restore outdated warnings; normal rechecks clear warnings.
   - [x] Light/dark and 320px layouts pass without overflow; SQLite schema unchanged.
 - **Entry refinements:** Save/Discard are pinned below scrollable fields. Default entry wallet follows the selected filter, otherwise the last successful entry wallet. Smart Tag uses exact-description local manual-choice memory, then obvious meal-name seeds, then the API; local suggestions still require confirmation and do not claim a model confidence. Memory writes occur only after a successful explicit manual expense save.
-- **Verification:** All 62 Flutter tests pass; Android debug build succeeds. Infinix X6873 live API test: five PHP 150 Food entries produced a PHP 225 upper range and a warning for PHP 900; saving succeeded, then editing to PHP 150 cleared the warning and saved. Final APK installed without clearing data. New work remains uncommitted and unpushed. Apple device and Render memory checks remain pending.
+- **Verification:** Earlier Infinix X6873 live API test: five PHP 150 Food entries produced a PHP 225 upper range and a warning for PHP 900; saving succeeded, then editing to PHP 150 cleared the warning and saved. Shortcut fix (branch `ken/dev`): 92 Flutter tests pass, including meal-seed, remembered-preference and hosted-suggestion shortcuts, instant save, checked-normal/insufficient-history/did-not-run statuses, the 1,000-row cap, equal timestamps and 320px at 2x text. Android debug build succeeds. The warning now sits in the pinned area above Discard/Save. Infinix recheck, Apple device and Render memory checks remain pending.
 
 ---
 
@@ -302,9 +302,12 @@ This backlog splits the 1-day sprint into **15 focused issues across 3 parallel 
      - Offline fallback UI with **Retry** button if `null`
   3. Run `flutter test` and confirm all tests pass.
 - **Expected Result:** Working Insights sheet with PSA FIES 2023 + World Bank CPI data, offline fallback, and passing `flutter test`.
+- **Decisions recorded:** Period is **This month** (device-local calendar month to date) with **All time**; future-dated entries are excluded from both. Scope follows the Home wallet selection (All Wallets when none). Only categories with spending are listed, as the API returns them. Group wallets use recorded totals.
 - **Acceptance Criteria:**
-  - [ ] Insights icon button appears on the Home tab `AppBar`.
-  - [ ] Sheet displays total `₱` spend, top category, PSA FIES 2023 benchmark comparison, and World Bank PH CPI erosion.
-  - [ ] Adding a transaction updates live insights when reopened.
-  - [ ] Stopping FastAPI displays the offline fallback state cleanly without crashing.
-  - [ ] `flutter test` passes with zero regressions.
+  - [ ] Insights icon button appears on the Home tab `AppBar` (not on Wallets). (Automated test passes.)
+  - [ ] Sheet displays total `₱` spend, top category, PSA FIES 2023 benchmark comparison, and World Bank PH CPI erosion (labelled as an annual-rate illustration). (Automated tests pass.)
+  - [ ] Adding a transaction updates live insights when reopened (the open sheet also reloads on data or selection changes). (Automated test passes.)
+  - [ ] Stopping FastAPI displays the offline fallback state cleanly without crashing. (Automated with a failed service reply; live stop-FastAPI device check pending.)
+  - [x] `flutter test` passes with zero regressions (92 tests).
+- **Status:** Implemented on branch `ken/dev`. Per REMAINING_WORK.md, the UI boxes above are ticked only after the Infinix check.
+- **Verification (branch `ken/dev`):** `lib/widgets/insights_sheet.dart`, typed bounded `fetchLocations` (256 KiB, 1,000 locations, 32 deciles) and `LocationCatalog`; tests in `test/insights_sheet_test.dart` and `test/keepr_intelligence_service_test.dart`. Android debug build succeeds. Infinix and Apple checks pending.

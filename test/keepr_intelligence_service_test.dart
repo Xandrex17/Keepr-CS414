@@ -424,6 +424,126 @@ void main() {
     expect(calls, 0);
   });
 
+  group('fetchLocations', () {
+    Map<String, dynamic> catalog({
+      List<String>? locations,
+      List<String>? deciles,
+      Object? count,
+      String region = 'PHILIPPINES',
+      String decile = 'All Income Groups',
+    }) {
+      final list =
+          locations ?? ['PHILIPPINES', 'City of Las Piñas', 'NCR (Metro)*'];
+      return {
+        'count': count ?? list.length,
+        'default_region': region,
+        'default_decile': decile,
+        'income_deciles':
+            deciles ?? ['All Income Groups', '1st Decile', '10th Decile'],
+        'locations': list,
+      };
+    }
+
+    Future<LocationCatalog?> fetchWith(http.Client client) =>
+        KeeprIntelligenceService(
+          client: client,
+          baseUri: Uri.parse('https://example.test'),
+        ).fetchLocations();
+
+    test('GETs the catalog and keeps canonical identifiers', () async {
+      final client = MockClient((request) async {
+        expect(request.method, 'GET');
+        expect(request.url.toString(), 'https://example.test/api/ds/locations');
+        expect(request.headers.containsKey('content-type'), isFalse);
+        return jsonResponse(catalog());
+      });
+      addTearDown(client.close);
+      final result = await fetchWith(client);
+      expect(result?.locations, [
+        'PHILIPPINES',
+        'City of Las Piñas',
+        'NCR (Metro)*',
+      ]);
+      expect(result?.incomeDeciles.length, 3);
+      expect(result?.defaultRegion, 'PHILIPPINES');
+      expect(result?.defaultDecile, 'All Income Groups');
+    });
+
+    test('malformed catalogs return null', () async {
+      final bad = <Object?>[
+        catalog(count: 2),
+        catalog(locations: ['PHILIPPINES', 'PHILIPPINES']),
+        catalog(region: 'Atlantis'),
+        catalog(decile: '11th Decile'),
+        catalog(locations: []),
+        catalog(deciles: ['All Income Groups', '']),
+        {...catalog(), 'locations': 'PHILIPPINES'},
+        catalog(locations: [for (var i = 0; i < 1001; i++) 'Place $i']),
+        [catalog()],
+      ];
+      for (final body in bad) {
+        final client = MockClient((_) async => jsonResponse(body));
+        addTearDown(client.close);
+        expect(await fetchWith(client), isNull, reason: '$body');
+      }
+    });
+
+    test('HTTP errors return null', () async {
+      final client = MockClient(
+        (_) async => jsonResponse({'detail': 'x'}, 503),
+      );
+      addTearDown(client.close);
+      expect(await fetchWith(client), isNull);
+    });
+
+    test('an oversized body is rejected while streaming', () async {
+      final chunks = <int>[];
+      final client = MockClient.streaming((request, _) async {
+        final big = List<int>.filled(64 * 1024, 0x20);
+        return http.StreamedResponse(
+          Stream.fromIterable([for (var i = 0; i < 8; i++) big]).map((chunk) {
+            chunks.add(chunk.length);
+            return chunk;
+          }),
+          200,
+        );
+      });
+      addTearDown(client.close);
+      expect(await fetchWith(client), isNull);
+      // Reading stopped once the 256 KiB limit was passed.
+      expect(chunks.length, lessThan(8));
+    });
+
+    test('a declared oversized length is rejected', () async {
+      final client = MockClient.streaming(
+        (request, _) async => http.StreamedResponse(
+          Stream.value(utf8.encode(jsonEncode(catalog()))),
+          200,
+          contentLength: KeeprIntelligenceService.maxCatalogBytes + 1,
+        ),
+      );
+      addTearDown(client.close);
+      expect(await fetchWith(client), isNull);
+    });
+
+    test(
+      'timeout aborts the request and leaves an injected client open',
+      () async {
+        final client = SlowClient(slowBody: true);
+        final result = await KeeprIntelligenceService(
+          client: client,
+          baseUri: Uri.parse('https://example.test'),
+          timeout: const Duration(milliseconds: 20),
+        ).fetchLocations();
+        expect(result, isNull);
+        await Future<void>.delayed(Duration.zero);
+        expect(client.aborted, isTrue);
+        expect(client.closed, isFalse);
+        client.close();
+      },
+    );
+  });
+
   test(
     'timeout configuration cannot silently exceed the interactive deadline',
     () {

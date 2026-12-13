@@ -14,7 +14,9 @@ The API is hosted at https://keepr-intelligence-api.onrender.com.
 The deployed API names its mode `smart_tag` and uses no Beta or Assisted
 badge. It still requires confirmation and keeps confidence secondary. See
 [the mobile contract](backend/SMART_TAG.md) and [current QA](backend/QA_REPORT.md).
-Flutter networking, Smart Tag UI and personal spending warnings are integrated (#11-#14); the Insights sheet remains #15.
+Flutter networking, Smart Tag UI, personal spending warnings and the Insights
+sheet are implemented (#11-#15). #14's Apply & Save fix and #15 pass automated
+tests and an Android build; their physical-device checks are still pending.
 
 ### Flutter networking setup (#11)
 
@@ -96,19 +98,54 @@ Amount entry uses literal pesos: `100` means PHP 100, `120.10` means PHP 120.10,
 and `100.00` also means PHP 100. Fractional digits are optional (at most two),
 editing preserves centavos, and storage/API conversion still uses integer centavos.
 
-After a category is confirmed and the amount is valid, spending checks run after
-500ms without further typing. They use at least five earlier expenses in the
-same wallet and category, excluding the entry being edited. No allowance is
-assumed. Unusual expenses show a warning above Save; unavailable checks and
-pending requests never block saving. Changing inputs clears stale warnings.
+Once a category is confirmed, or Smart Tag shows a suggestion, and the amount is
+valid, a spending check runs after 500ms without further typing. It uses at least
+five strictly earlier expenses in the same wallet and category (the latest 1,000
+at most), excluding the entry being edited. No allowance is assumed. A visible
+suggestion is checked provisionally: the warning says it is based on the suggested
+category, and the suggestion is not confirmed or remembered until you tap it or
+use **Apply & Save**. Confirming the same suggestion reuses the finished check.
+
+A one-line status shows when a check is pending, when the amount is within your
+usual spending, when there is not enough history yet, and when a check did not
+run. Unusual expenses show a warning in the pinned area just above Discard/Save.
+Unavailable checks and pending requests never block saving, and changing inputs
+clears stale results. **Known limit:** Save never waits for the network, so an
+Apply & Save tapped within the 500ms pause saves before any check is sent.
 
 The UI retains Keepr's Quicksand font, indigo/lavender palette and rounded forms.
-The warning uses theme-aware colors and a text/icon cue. All 62 Flutter tests
-pass, including 320px light/dark layouts, cancellation and offline-safe saving.
-Android debug builds and the hosted health probe pass. Infinix testing confirmed
-a PHP 900 warning against five PHP 150 entries, saving with the warning, and
-clearing it by editing to PHP 150. Apple execution and Render memory verification
-remain pending. Insights UI (#15) is not implemented.
+The warning uses theme-aware colors and a text/icon cue. Earlier Infinix testing
+confirmed a PHP 900 warning against five PHP 150 entries, saving with the warning,
+and clearing it by editing to PHP 150; the Apply & Save shortcut fix has automated
+regression tests but has not yet been rechecked on a device. Apple execution and
+Render memory verification remain pending.
+
+### Insights (#15)
+
+On Home, the **Insights** icon in the top bar opens a sheet for the wallet selected
+on Home (or All Wallets). **This month** covers the current device-local calendar
+month to date; **All time** covers every entry. Future-dated entries are left out
+of both. The sheet reloads when wallets, transactions or the Home selection change.
+
+It shows money spent, income and your top category, then your share of spending
+in each category beside PSA FIES 2023 household budget shares (difference in
+percentage points). These are comparisons, not budget limits or warnings. Only
+categories you spent on are listed, as the API returns them. With no expenses in
+the period, the sheet says so and shows PSA shares only; the PSA's largest share
+is never presented as your top category. Group wallets use their recorded totals.
+
+World Bank PH CPI inflation is shown with its year and marked when it is a saved
+figure. The inflation effect and real value apply that annual rate to the amount
+spent as an illustration, not money lost in the period. **Compare with** offers
+every location and income group from `GET /api/ds/locations`; if that list cannot
+load, the national average is used and the list can be retried. If Insights cannot
+load, the sheet shows **Retry**; saved transactions are unaffected.
+
+Verification: 92 Flutter tests pass (including period/wallet scope, month and
+year rollover, stale replies, fallback identity, Retry, catalog validation and
+size limits, and 320px light/dark layouts at 2x text). `flutter analyze
+--no-fatal-infos` reports only Material import deprecation infos, and the Android
+debug APK builds. Device checks are pending.
 
 ### Personalized Smart Tag and faster entry
 
@@ -226,7 +263,8 @@ lib/
   state/      App state and business operations
   theme/      Light and dark themes
   utils/      Formatting, totals, and wallet helpers
-  widgets/    Reusable cards, forms, and history components
+  widgets/    Reusable cards, forms, history and Insights components
+  services/   Keepr API client and on-device category memory
 ```
 
 ## Contributors

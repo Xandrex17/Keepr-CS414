@@ -1,8 +1,9 @@
 # Keepr backend
 
-The Smart Tag prediction API is enabled locally. It requires confirmation for suggested
-categories; confidence is secondary information. The Flutter transaction form is
-not connected yet, and no hosted deployment has happened. See
+The Smart Tag prediction API requires confirmation for suggested categories;
+confidence is secondary information. The Flutter app uses it for Smart Tag,
+spending checks and Insights (#11-#15), and the API is hosted at
+https://keepr-intelligence-api.onrender.com. See
 [SMART_TAG.md](SMART_TAG.md) and [QA_REPORT.md](QA_REPORT.md).
 
 ## Setup and server

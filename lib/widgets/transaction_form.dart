@@ -116,7 +116,14 @@ class _TransactionFormState extends State<TransactionForm> {
   int _spendingRequestId = 0;
   Timer? _spendingTimer;
   String? _spendingAlert;
+  // Shown in the warning card: only for an unavailable check.
   String? _spendingStatus;
+  // Quiet one-line status: pending, usual, not enough history, did not run.
+  String? _spendingNote;
+  // The last completed check, reused when an identical request repeats
+  // (for example confirming the suggestion that was just checked).
+  String? _lastCheckKey;
+  AiPredictionResult? _lastCheckResult;
   bool _manualExpanded = false;
 
   bool get _isEdit => widget.existing != null;
@@ -166,7 +173,14 @@ class _TransactionFormState extends State<TransactionForm> {
     _scheduleSpendingCheck();
   }
 
-  List<int> _categoryHistory() {
+  /// The category a spending check applies to: the confirmed category, or
+  /// otherwise the visible Smart Tag suggestion. A suggestion is only a
+  /// provisional check target; it is never written to [_category].
+  String? get _checkCategory => _category ?? _pendingCategory;
+
+  bool get _checkIsProvisional => _category == null && _pendingCategory != null;
+
+  List<int> _categoryHistory(String category) {
     final cutoff = _when ?? DateTime.now();
     final history =
         widget.transactions
@@ -177,59 +191,142 @@ class _TransactionFormState extends State<TransactionForm> {
                   tx.isExpense &&
                   tx.amount > 0 &&
                   tx.createdAt.isBefore(cutoff) &&
-                  categoryFromName(tx.name) == _category,
+                  categoryFromName(tx.name) == category,
             )
             .toList()
           ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return history.take(1000).map((tx) => tx.amount).toList();
   }
 
+  // Sets the check state for [result]. Callers wrap this in setState.
+  void _applyCheckResult(AiPredictionResult? result, String category) {
+    if (result == null) {
+      _spendingAlert = null;
+      _spendingNote = null;
+      _spendingStatus = 'Spending check unavailable. You can still save.';
+      return;
+    }
+    _spendingStatus = null;
+    if (!result.anomalyDetectionEnabled) {
+      _spendingAlert = null;
+      _spendingNote = 'Spending check did not run for this entry.';
+    } else if (result.isAnomaly) {
+      _spendingAlert = result.alert ?? 'This amount is higher than usual.';
+      _spendingNote = null;
+    } else {
+      _spendingAlert = null;
+      _spendingNote = 'Within your usual $category spending.';
+    }
+  }
+
+  /// Starts (after a 500ms pause) a spending check for the current inputs.
+  /// Any input change calls this again, which cancels and invalidates the
+  /// previous check, so a late reply can never update a newer state.
+  /// Callers are responsible for calling setState.
   void _scheduleSpendingCheck() {
     _spendingTimer?.cancel();
     final id = ++_spendingRequestId;
     _spendingAlert = null;
     _spendingStatus = null;
+    _spendingNote = null;
+    final category = _checkCategory;
     if (!mounted ||
         _closing ||
         _type != TxType.expense ||
-        _category == null ||
+        category == null ||
         _cents <= 0 ||
         stripCategoryTags(_name.text).isEmpty) {
       return;
     }
     final wallets = widget.wallets.where((w) => w.id == _walletId);
     if (wallets.isEmpty) return;
-    final history = _categoryHistory();
-    if (history.length < 5) return;
+    final history = _categoryHistory(category);
+    if (history.length < 5) {
+      _spendingNote =
+          'Spending check starts after 5 earlier $category expenses '
+          'in this wallet.';
+      return;
+    }
     final wallet = wallets.first;
+    final name = stripCategoryTags(_name.text);
+    final cents = _cents;
+    final walletType = wallet.isGroup ? 'group' : 'solo';
+    final key = [
+      name,
+      cents,
+      wallet.id,
+      walletType,
+      category,
+      history.join(','),
+    ].join('|');
+    final previous = _lastCheckResult;
+    if (key == _lastCheckKey && previous != null) {
+      _applyCheckResult(previous, category);
+      return;
+    }
+    _spendingNote = 'Checking against your recent $category expenses…';
     _spendingTimer = Timer(const Duration(milliseconds: 500), () async {
       if (!mounted || _closing || id != _spendingRequestId) return;
-      setState(() => _spendingStatus = 'Checking spending...');
       final result = await _intelligence.analyzeTransaction(
-        name: stripCategoryTags(_name.text),
-        amountCents: _cents,
-        walletType: wallet.isGroup ? 'group' : 'solo',
-        selectedCategory: _category,
+        name: name,
+        amountCents: cents,
+        walletType: walletType,
+        selectedCategory: category,
         historyAmountCents: history,
       );
       if (!mounted || _closing || id != _spendingRequestId) return;
-      setState(() {
-        _spendingStatus = result == null
-            ? 'Spending check unavailable. You can still save.'
-            : null;
-        _spendingAlert = result?.isAnomaly == true ? result?.alert : null;
-      });
+      if (result != null) {
+        _lastCheckKey = key;
+        _lastCheckResult = result;
+      }
+      setState(() => _applyCheckResult(result, category));
     });
   }
 
-  Widget _spendingNotice() {
+  /// Spending feedback, shown in the pinned area just above Save so it stays
+  /// visible on small screens and with the keyboard open.
+  Widget _spendingFeedback() {
+    if (_type != TxType.expense) return const SizedBox.shrink();
+    final note = _spendingNote;
+    final provisional = _checkIsProvisional;
+    final category = _checkCategory;
+    final card = _spendingNotice(
+      provisionalCategory: provisional ? category : null,
+    );
+    if (note == null) return card;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        card,
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Semantics(
+            liveRegion: true,
+            child: Text(
+              provisional && category != null
+                  ? '$note (suggested category)'
+                  : note,
+              key: const ValueKey('spending-status'),
+              style: TextStyle(
+                fontSize: 12,
+                color: context.appColors.secondaryTextColor,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _spendingNotice({String? provisionalCategory}) {
     final alert = _spendingAlert;
     if (_type != TxType.expense || (alert == null && _spendingStatus == null)) {
       return const SizedBox.shrink();
     }
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.only(bottom: 8),
       child: Semantics(
         liveRegion: true,
         child: Container(
@@ -270,6 +367,15 @@ class _TransactionFormState extends State<TransactionForm> {
                         color: scheme.onSecondaryContainer,
                       ),
                     ),
+                    if (alert != null && provisionalCategory != null)
+                      Text(
+                        'Based on the suggested category $provisionalCategory.',
+                        key: const ValueKey('spending-provisional'),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: scheme.onSecondaryContainer,
+                        ),
+                      ),
                     if (alert != null)
                       Text(
                         'You can still save this expense.',
@@ -316,6 +422,9 @@ class _TransactionFormState extends State<TransactionForm> {
       setState(() {
         _localSuggestion = local;
         _tagging = false;
+        // Check the suggested category now, so a warning can appear before
+        // the user confirms it or taps Apply & Save.
+        _scheduleSpendingCheck();
       });
       return;
     }
@@ -330,6 +439,7 @@ class _TransactionFormState extends State<TransactionForm> {
       if (result?.action == PredictionAction.suggest &&
           result?.category != null) {
         _suggestion = result;
+        _scheduleSpendingCheck();
       } else {
         _tagMessage = result == null
             ? 'Smart Tag unavailable. Choose a category or save normally.'
@@ -823,16 +933,24 @@ class _TransactionFormState extends State<TransactionForm> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 20),
-
-                    _spendingNotice(),
                   ],
                 ),
               ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 160),
+              child: ListView(
+                shrinkWrap: true,
+                padding: EdgeInsets.zero,
+                children: [_spendingFeedback()],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
             child: Row(
               children: [
                 Expanded(

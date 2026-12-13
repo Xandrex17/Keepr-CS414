@@ -43,12 +43,13 @@ Mobile presentation and behavior:
 - Do not use age as evidence for ambiguous words such as maintenance. Suggestions
   may be wrong; user correction remains available.
 
-The current Flutter transaction form does not yet call this API. These mobile
-requirements are a handoff for issues #11-#13, not a claim of completed app/API
-integration. A running prediction endpoint can be demonstrated through Swagger;
-call the mobile feature integrated only after its real HTTP flow is implemented
-and tested. No SQLite schema changes are needed for the agreed category-prefix
-approach. No new category names or accuracy claims were introduced.
+The Flutter transaction form calls this API on an explicit Smart Tag tap (#11-#13)
+and for personal spending checks (#14). A visible suggestion can also be checked
+provisionally: that request sends the suggested category as `selected_category`
+with the earlier same-category history, so its `manual_choice` response is a
+category lock for the check, not a sign that the user confirmed the suggestion.
+No SQLite schema changes are needed for the agreed category-prefix approach. No
+new category names or accuracy claims were introduced.
 
 To disable experimental suggestions, set release `enabled` to false and restart.
 With the current saved validation policy, requests then return Choose category.

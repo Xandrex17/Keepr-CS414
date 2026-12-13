@@ -4,6 +4,7 @@ import 'package:keepr/theme/app_theme.dart';
 import 'screens/home_screen.dart';
 import 'screens/wallets_screen.dart';
 
+import 'package:keepr/widgets/insights_sheet.dart';
 import 'package:keepr/widgets/transaction_form.dart';
 import 'package:provider/provider.dart';
 import 'package:keepr/state/keepr_state.dart';
@@ -24,7 +25,18 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_index == 0 ? 'Keepr' : 'Wallets')),
+      appBar: AppBar(
+        title: Text(_index == 0 ? 'Keepr' : 'Wallets'),
+        actions: [
+          if (_index == 0)
+            IconButton(
+              key: const ValueKey('insights-action'),
+              tooltip: 'Insights',
+              icon: const Icon(Icons.insights_outlined),
+              onPressed: () => showInsightsSheet(context),
+            ),
+        ],
+      ),
       body: IndexedStack(index: _index, children: _screens),
       floatingActionButton: FloatingActionButton(
         onPressed: () async {

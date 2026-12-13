@@ -113,11 +113,33 @@ class KeeprIntelligenceService {
     }, InsightsResult.fromJson);
   }
 
+  /// Largest locations catalog body accepted, checked while streaming.
+  static const maxCatalogBytes = 256 * 1024;
+
+  /// PSA FIES locations and income deciles for the Insights comparison.
+  Future<LocationCatalog?> fetchLocations() => _send(
+    'GET',
+    'api/ds/locations',
+    null,
+    LocationCatalog.fromJson,
+    maxBytes: maxCatalogBytes,
+  );
+
   Future<T?> _post<T>(
     String path,
     Map<String, dynamic> body,
     T Function(Map<String, dynamic>) parse,
-  ) async {
+  ) => _send('POST', path, body, parse);
+
+  /// One deadline covers headers and body. With [maxBytes], the body is read
+  /// in chunks and the request is abandoned as soon as it grows too large.
+  Future<T?> _send<T>(
+    String method,
+    String path,
+    Map<String, dynamic>? body,
+    T Function(Map<String, dynamic>) parse, {
+    int? maxBytes,
+  }) async {
     final connection = _client ?? http.Client();
     final abort = Completer<void>();
     try {
@@ -130,20 +152,19 @@ class KeeprIntelligenceService {
       final base = _baseUri.path.endsWith('/')
           ? _baseUri
           : _baseUri.replace(path: '${_baseUri.path}/');
-      final request =
-          http.AbortableRequest(
-              'POST',
-              base.resolve(path),
-              abortTrigger: abort.future,
-            )
-            ..headers.addAll({
-              'Accept': 'application/json',
-              'Content-Type': 'application/json; charset=utf-8',
-            })
-            ..body = jsonEncode(body);
-      final response = await connection
+      final request = http.AbortableRequest(
+        method,
+        base.resolve(path),
+        abortTrigger: abort.future,
+      )..headers['Accept'] = 'application/json';
+      if (body != null) {
+        request
+          ..headers['Content-Type'] = 'application/json; charset=utf-8'
+          ..body = jsonEncode(body);
+      }
+      final (status, bytes) = await connection
           .send(request)
-          .then(http.Response.fromStream)
+          .then((response) => _readBody(response, maxBytes))
           .timeout(
             _timeout,
             onTimeout: () {
@@ -151,8 +172,8 @@ class KeeprIntelligenceService {
               throw TimeoutException('Keepr API request timed out');
             },
           );
-      if (response.statusCode != 200) return null;
-      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (status != 200) return null;
+      final decoded = jsonDecode(utf8.decode(bytes));
       if (decoded is! Map<String, dynamic>) return null;
       return parse(decoded);
     } on Exception {
@@ -161,5 +182,28 @@ class KeeprIntelligenceService {
       if (!abort.isCompleted) abort.complete();
       if (_client == null) connection.close();
     }
+  }
+
+  static Future<(int, List<int>)> _readBody(
+    http.StreamedResponse response,
+    int? maxBytes,
+  ) async {
+    if (maxBytes == null) {
+      final full = await http.Response.fromStream(response);
+      return (full.statusCode, full.bodyBytes);
+    }
+    final declared = response.contentLength;
+    if (declared != null && declared > maxBytes) {
+      throw const FormatException('Response body too large');
+    }
+    final bytes = <int>[];
+    await for (final chunk in response.stream) {
+      bytes.addAll(chunk);
+      // Leaving the loop cancels the stream subscription.
+      if (bytes.length > maxBytes) {
+        throw const FormatException('Response body too large');
+      }
+    }
+    return (response.statusCode, bytes);
   }
 }

@@ -205,6 +205,63 @@ class InsightsResult {
   }
 }
 
+/// PSA FIES locations and income deciles from GET /api/ds/locations.
+/// Values are canonical API identifiers and are sent back unchanged.
+class LocationCatalog {
+  const LocationCatalog({
+    required this.defaultRegion,
+    required this.defaultDecile,
+    required this.locations,
+    required this.incomeDeciles,
+  });
+
+  static const maxLocations = 1000;
+  static const maxDeciles = 32;
+
+  final String defaultRegion;
+  final String defaultDecile;
+  final List<String> locations;
+  final List<String> incomeDeciles;
+
+  factory LocationCatalog.fromJson(Map<String, dynamic> json) {
+    final locations = _uniqueTexts(json, 'locations', maxLocations);
+    final deciles = _uniqueTexts(json, 'income_deciles', maxDeciles);
+    final count = _number(json, 'count');
+    if (count != locations.length) {
+      throw const FormatException('Location count does not match the list');
+    }
+    final region = _text(json, 'default_region');
+    final decile = _text(json, 'default_decile');
+    if (!locations.contains(region) || !deciles.contains(decile)) {
+      throw const FormatException('Catalog defaults are not in their lists');
+    }
+    return LocationCatalog(
+      defaultRegion: region,
+      defaultDecile: decile,
+      locations: List.unmodifiable(locations),
+      incomeDeciles: List.unmodifiable(deciles),
+    );
+  }
+}
+
+List<String> _uniqueTexts(Map<String, dynamic> json, String key, int max) {
+  final value = json[key];
+  if (value is! List || value.isEmpty || value.length > max) {
+    throw FormatException('Invalid $key');
+  }
+  final items = <String>[];
+  for (final item in value) {
+    if (item is! String || item.trim().isEmpty) {
+      throw FormatException('Invalid entry in $key');
+    }
+    items.add(item);
+  }
+  if (items.toSet().length != items.length) {
+    throw FormatException('Duplicate entry in $key');
+  }
+  return items;
+}
+
 String _text(Map<String, dynamic> json, String key) {
   final value = json[key];
   if (value is! String || value.trim().isEmpty) {
