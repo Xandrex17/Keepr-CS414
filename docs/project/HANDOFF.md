@@ -46,7 +46,7 @@ Read directly in the browser on 2026-12-13:
 
 **Verified discussion scope:** both visible Activity sections contained the author's label-addition event and no discussion comments. There are no comment-derived decisions to quote. This is a public browser inspection, not an authenticated API export or a claim about inaccessible activity. Web lookup failed and `gh` was unavailable; browser navigation succeeded. The GitHub connector was discoverable but not installed; nothing was installed for this task.
 
-The remote #14 description predates the more specific personal-history flow and shortcut defect recorded locally. Use [ISSUES.md](ISSUES.md), this handoff and the current source to understand that extension; do not describe it as a GitHub comment agreement. The final sections of [backend/QA_REPORT.md](backend/QA_REPORT.md) supersede earlier readiness statements in that same file.
+The remote #14 description predates the more specific personal-history flow and shortcut defect recorded locally. Use [ISSUES.md](ISSUES.md), this handoff and the current source to understand that extension; do not describe it as a GitHub comment agreement. The final sections of [backend/QA_REPORT.md](../../backend/QA_REPORT.md) supersede earlier readiness statements in that same file.
 
 ## 3. Architecture, dependencies and boundaries
 

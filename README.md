@@ -1,305 +1,213 @@
-# Keepr
+# Keepr Intelligence — Artificial Intelligence Integration
 
-## Current AI Final Project scope
+### *Smart Expense Categorization for Student Budget Tracking*
 
-This repository, `Xandrex17/Keepr`, contains the AI Final Project extension:
-Smart Tag classification, personal spending warnings, model evaluation and the
-Python API (issues #6-#10). The Flutter base originally came from CS-312.
-The Data Science submission is maintained separately in
-[jimcsy/Keepr-Data-Science-CS-412](https://github.com/jimcsy/Keepr-Data-Science-CS-412).
-Shared DS modules remain here as runtime integration dependencies; their presence
-does not merge the two course submissions or transfer authorship.
+Keepr extends the [original Flutter budget tracker](https://github.com/ry6969/Keepr) with **Smart Tag**, a supervised expense-text classifier integrated through FastAPI. Classification uses a fitted scikit-learn pipeline; device-local preferences and statistical spending checks complement its predictions. Users confirm categories before local persistence.
 
-The API is hosted at https://keepr-intelligence-api.onrender.com.
-The deployed API names its mode `smart_tag` and uses no Beta or Assisted
-badge. It still requires confirmation and keeps confidence secondary. See
-[the mobile contract](backend/SMART_TAG.md) and [current QA](backend/QA_REPORT.md).
-Flutter networking, Smart Tag UI, personal spending warnings and the Insights
-sheet are implemented (#11-#15). #14's Apply & Save fix and #15 pass automated
-tests and an Android build; their physical-device checks are still pending.
+## At a Glance
 
-### Flutter networking setup (#11)
+| **Model** | **Categories** | **PH Holdout Result** |
+| :---: | :---: | :---: |
+| Word + character TF-IDF and Logistic Regression | 10 expense categories | 94.59% accepted accuracy at 74% coverage |
 
-`http` is installed, with the Render HTTPS URL in `lib/config/api_config.dart`.
-`checkApiHealth` is a three-second readiness probe that returns false on network,
-timeout or malformed-response failure. It is not called during normal startup
-and does not block local expense entry. The typed client and Smart Tag button are integrated in #12/#13.
-
-```sh
-flutter pub get
-flutter test
-dart run tool/check_api_health.dart
-flutter build apk --debug
-```
-
-The diagnostic tool allows 90 seconds for Render to wake; interactive calls keep
-their three-second timeout. To use an Android emulator's local backend:
-
-```sh
-flutter run --dart-define=KEEPR_API_URL=http://10.0.2.2:8000
-```
-
-Android INTERNET permission applies to release too, while cleartext is allowed
-only by debug/profile overlays. macOS has outgoing-network entitlements in both
-build configurations. iOS uses its existing HTTPS defaults; Apple local HTTP is
-not enabled here. Infinix X6873 runtime checks pass; Apple device execution remains unverified on this Windows workspace.
-
-Verified: seven Flutter tests, real Dart HTTPS health request, Android debug APK,
-and debug/release manifest checks. The existing HomeCard header overflow is fixed
-and tested at narrow/wide widths with long wallet names and larger text.
-Focused networking analysis is clean. Whole-project analysis reports Material
-import deprecation infos; `flutter analyze --no-fatal-infos` passes. AGP was patched
-to 9.1.1 for the current Flutter SDK; broader Gradle/Material migration is deferred.
-
-### Typed intelligence client (#12)
-
-`lib/services/keepr_intelligence_service.dart` exports the typed models in
-`lib/models/intelligence.dart`. It reuses #11's API URL configuration.
-
-```dart
-final service = KeeprIntelligenceService();
-final prediction = await service.analyzeTransaction(
-  name: 'Jollibee chickenjoy',
-  amountCents: 15000,
-  walletType: 'solo',
-);
-```
-
-All monetary inputs are centavos: optional `historyAmountCents` and
-`allowanceCents` are converted to PHP alongside `amountCents`. For an existing
-manual choice, supply `selectedCategory`; a contradictory response fails safely.
-`PredictionAction` distinguishes suggest, chooseCategory and manual. Model scores
-remain informational; suggestions must carry confirmation metadata.
-
-`fetchLiveInsights(transactions: ..., wallets: ...)` resolves each transaction's
-wallet by ID, sends its actual income/expense type and UTC timestamp, and returns
-typed totals, category comparisons and CPI metadata. Empty lists use the same
-POST route's dataset fallback rather than a sample-budget GET response. Missing
-wallets are errors, not assumed solo wallets. No local transaction is mutated.
-
-Requests return null on status/network/deadline/invalid-response failures. A single
-three-second deadline covers headers and body, with per-request abort signals.
-Clients created by the service close after the request; injected clients remain
-owned by the caller. There are no automatic retries or startup requests.
-
-All 20 Flutter tests pass (13 new client tests), focused client/model analysis is
-clean, and real Render checks passed using the actual Flutter client. That live
-diagnostic warms Render separately; normal prediction/insight deadlines remain
-three seconds. Smart Tag and spending-warning UI are integrated and tested on Infinix. Apple device checks remain pending.
-
-### Smart Tag and personal spending warnings (#13-#14)
-
-Enter **Amount**, **Name**, and **Date**, then tap **Smart Tag** and confirm its category.
-Alternatively use **Choose manually**. The selected category can be changed or
-cleared. Saving stores one `[Category]` prefix internally; Home shows the clean
-description with the category beneath Expenses. Income has no Smart Tag.
-
-Amount entry uses literal pesos: `100` means PHP 100, `120.10` means PHP 120.10,
-and `100.00` also means PHP 100. Fractional digits are optional (at most two),
-editing preserves centavos, and storage/API conversion still uses integer centavos.
-
-Once a category is confirmed, or Smart Tag shows a suggestion, and the amount is
-valid, a spending check runs after 500ms without further typing. It uses at least
-five strictly earlier expenses in the same wallet and category (the latest 1,000
-at most), excluding the entry being edited. No allowance is assumed. A visible
-suggestion is checked provisionally: the warning says it is based on the suggested
-category, and the suggestion is not confirmed or remembered until you tap it or
-use **Apply & Save**. Confirming the same suggestion reuses the finished check.
-
-A one-line status shows when a check is pending, when the amount is within your
-usual spending, when there is not enough history yet, and when a check did not
-run. Unusual expenses show a warning in the pinned area just above Discard/Save.
-Unavailable checks and pending requests never block saving, and changing inputs
-clears stale results. **Known limit:** Save never waits for the network, so an
-Apply & Save tapped within the 500ms pause saves before any check is sent.
-
-The UI retains Keepr's Quicksand font, indigo/lavender palette and rounded forms.
-The warning uses theme-aware colors and a text/icon cue. Earlier Infinix testing
-confirmed a PHP 900 warning against five PHP 150 entries, saving with the warning,
-and clearing it by editing to PHP 150; the Apply & Save shortcut fix has automated
-regression tests but has not yet been rechecked on a device. Apple execution and
-Render memory verification remain pending.
-
-### Insights (#15)
-
-On Home, the **Insights** icon in the top bar opens a sheet for the wallet selected
-on Home (or All Wallets). **This month** covers the current device-local calendar
-month to date; **All time** covers every entry. Future-dated entries are left out
-of both. The sheet reloads when wallets, transactions or the Home selection change.
-
-It shows money spent, income and your top category, then your share of spending
-in each category beside PSA FIES 2023 household budget shares (difference in
-percentage points). These are comparisons, not budget limits or warnings. Only
-categories you spent on are listed, as the API returns them. With no expenses in
-the period, the sheet says so and shows PSA shares only; the PSA's largest share
-is never presented as your top category. Group wallets use their recorded totals.
-
-World Bank PH CPI inflation is shown with its year and marked when it is a saved
-figure. The inflation effect and real value apply that annual rate to the amount
-spent as an illustration, not money lost in the period. **Compare with** offers
-every location and income group from `GET /api/ds/locations`; if that list cannot
-load, the national average is used and the list can be retried. If Insights cannot
-load, the sheet shows **Retry**; saved transactions are unaffected.
-
-Verification: 92 Flutter tests pass (including period/wallet scope, month and
-year rollover, stale replies, fallback identity, Retry, catalog validation and
-size limits, and 320px light/dark layouts at 2x text). `flutter analyze
---no-fatal-infos` reports only Material import deprecation infos, and the Android
-debug APK builds. Device checks are pending.
-
-### Personalized Smart Tag and faster entry
-
-Smart Tag first checks your saved manual choices for the same description, then
-clear meal names (Breakfast, Lunch, Dinner, Brunch, Snacks, Almusal, Tanghalian,
-Hapunan and Merienda), then common Philippine expense names (for example
-Meralco bill, Globe load, Beep load, Jeepney, Netflix, Biogesic, Tuition fee,
-Gupit; see `CategoryMemory.commonNames`), then calls the hosted classifier for
-other descriptions. Matching ignores case, extra spaces and trailing sentence
-punctuation; it does not use substring rules such as treating Dinner table as
-Food. Names whose category the team has not settled (water refill, pet food,
-laundry, PhilHealth, SSS, Pag-IBIG, maintenance, a bare "load" or "gas") are
-left to the classifier. Your latest saved manual correction overrides any
-built-in suggestion. Every suggestion still
-needs confirmation: tap its chip or use **Apply & Save** to confirm and save in one tap. Local matches show their source rather than model confidence.
-
-Preferences stay on this device in SharedPreferences (up to 500 descriptions).
-They are recorded only after an expense is successfully saved with an explicit
-manual choice, including corrections while editing. Discarded entries, income,
-failed saves and accepted automatic suggestions do not teach the memory. This
-personalizes Smart Tag without retraining or changing the hosted classifier.
-Built-in meal and expense names do not create fake expenses or affect spending
-history.
-
-New entries use the selected Home wallet, or the last wallet used for a successful
-save when viewing All Wallets; stale preferences fall back to an available wallet.
-Save and Discard stay below the scrolling fields, including with the keyboard
-open. Tapping Smart Tag dismisses the keyboard. Existing wallets/transactions are
-preserved when installing an update.
-
-Keepr is a Flutter personal and group expense-tracking app. Organize your
-money into wallets, record income and expenses, and keep an at-a-glance view
-of each wallet's balance.
-
-> **Course-project build:** This repository contains the course version of
-> Keepr, developed for the Mobile Computing (CS-312) final project. It is a
-> root/beta version for the app's core functionality, not necessarily the
-> future release. A future version may be developed separately in another
-> repository, by a different contributor group or an individual team member.
-> Its code layout may change while retaining Keepr's core functionality.
-
-## Features
-
-- Create and manage multiple wallets, each with a customizable name, icon,
-  and color.
-- Choose between solo wallets and group wallets. Group wallets show the
-  balance per member.
-- Record income and expenses in Philippine pesos (₱), with a name and
-  optional date and time.
-- Review transactions newest first, filter the home view by wallet, and see
-  income, expenses, and balance totals.
-- Edit or delete transactions. A deleted transaction can be restored using
-  the Undo action immediately after deletion.
-- Reset a wallet's transactions while keeping the wallet, or delete the
-  wallet and its transactions.
-- Hide or show the balance on the home card.
-- Use light or dark appearance based on the device's system theme.
-- Keep wallets and transactions in a local SQLite database. The selected
-  wallet and balance-visibility preference are also saved on the device.
-
-## Getting started
-
-### Requirements
-
-- Flutter SDK and Dart SDK versions compatible with the constraints in
-  [`pubspec.yaml`](./pubspec.yaml).
-- A configured Flutter target device or emulator. For Android, install and
-  configure the Android SDK; for iOS, use macOS with Xcode.
-
-### Run the app
-
-From the repository root, install dependencies and launch Keepr on a connected
-device or emulator:
-
-```shell
-flutter pub get
-flutter run
-```
-
-To run the automated tests:
-
-```shell
-flutter test
-```
-
-## How to use Keepr
-
-1. Open **Wallets** in the bottom navigation and tap **+** to create a wallet.
-   Give it a name, choose an icon and color, and select **Solo** or **Group**.
-   Group wallets require at least two members.
-2. Go to **Home** and tap **+** to add a transaction. Choose a wallet, select
-   **Expenses** or **Income**, enter a name and an amount above zero, and
-   optionally set the date and time. Tap **Save**.
-3. Use the wallet selector on the home balance card to show totals and history
-   for one wallet, or choose **All Wallets** to see everything.
-4. Tap a transaction in **Expense History** to edit or delete it. Use the
-   **Undo** action in the confirmation message to restore a deleted
-   transaction.
-5. In **Wallets**, tap a wallet to edit its details. From its edit form, you
-   can reset its transactions or delete the wallet. These actions require
-   confirmation; deleting a wallet also deletes all of its transactions and
-   cannot be undone.
-6. Tap the eye icon on the home balance card to hide or show the balance.
-
-## Built with
-
-- [Flutter](https://flutter.dev/) and Dart
-- [Provider](https://pub.dev/packages/provider) for app state
-- [sqflite](https://pub.dev/packages/sqflite) for local wallet and transaction
-  storage
-- [shared_preferences](https://pub.dev/packages/shared_preferences) for
-  lightweight saved preferences
-
-## Project structure
-
-```text
-lib/
-  data/       Local database access
-  models/     Wallet and transaction models
-  screens/    Home and wallets screens
-  state/      App state and business operations
-  theme/      Light and dark themes
-  utils/      Formatting, totals, and wallet helpers
-  widgets/    Reusable cards, forms, history and Insights components
-  services/   Keepr API client and on-device category memory
-```
-
-## Contributors
-[](https://github.com/ry6969/SwiftConnect#contributors)
-
-Contributor Name | Role / GitHub
---- | ---
-**[Canalita, Harry D.]** | *[Lead Developer / ry6969]*
-**[Gupilan, Shanlee Yvonne T.]** | *[UI Design, Documentation, Experience Testing / Shanleegupilan8]*
-**[Mendoza, Laurence ]** | *[UI Asset Design, Documentation, Presentation / laur0819codes]*
+The holdout contains curated examples, not representative real-user transactions. Its accepted accuracy is below the project's 95% target.
 
 ---
 
-## License
-[](https://github.com/ry6969/SwiftConnect#license)
+## 1. Problem & AI Objectives
 
-This application is created solely for the purpose of the **Final Project in
-Mobile Computing (CS-312)**.
+Given description `d`, predict one category `y` from ten supported labels, or **abstain** when the input does not support a suggestion. The integration must preserve explicit manual choices and local saving during API failure.
 
-- **Project Scope**: The contributions of all project members and contributors
-  conclude with the submission and evaluation of this course project.
-- **Independent Continuation**: If any team member or contributor chooses to
-  continue developing this project beyond CS-312, they must do so in a separate
-  repository. They reserve the right to own and maintain their separate
-  repository independently, which shall operate as a distinct project separate
-  from this original base project repository.
+The learned task is text classification. Exact-description personalization is a lookup mechanism; amount warnings are deterministic statistical rules. Neither mechanism updates classifier parameters at runtime.
 
-Additionally, this version of Keepr exists only to fulfill the course
-requirement. This repository is a root/beta version of Keepr; a future release
-will be developed separately and may have a different contributor group or be
-continued by one developer from this team. The code layout may also change in
-that future repository while retaining Keepr's core functionality.
+---
+
+## 2. Training Data & Preparation
+
+| Data | Purpose |
+| --- | --- |
+| Synthetic US bank transaction descriptions | 34,542 cleaned expenses: 22,106 fitting, 5,527 validation, and 6,909 test rows |
+| Authored Philippine English/Taglish examples | 480 fitting examples, 120 validation inputs, and 100 holdout inputs |
+| Legacy Philippine evaluation examples | 30 previously inspected regression examples |
+
+The synthetic source is `DoDataThings/us-bank-transaction-categories-v2`. Its download URL, hashes, and partition counts are recorded in [training_summary.json](backend/artifacts/training_summary.json).
+
+**Preprocessing:** retain debit expenses, exclude income/transfers, map source labels to Keepr categories, and normalize text. Remove all conflicting-label rows and deduplicate by normalized description before stratified splitting: **64% fitting / 16% validation / 20% test**, seed **42**.
+
+Philippine examples enter fitting only. Validation compares sample weights **1, 10, and 30**; the saved model uses **30**, alongside `class_weight="balanced"`. Weight and threshold selection exclude holdout labels. Exact-description disjointness is checked, but related merchant templates can remain.
+
+---
+
+## 3. How the AI Works
+
+### Integration Flow
+
+```mermaid
+flowchart TD
+    A["Expense description"] --> B{"Local category match?"}
+    B -->|Yes| C["Suggested category"]
+    B -->|No| D["API: TF-IDF + Logistic Regression"]
+    D -->|Passes suggestion policy| C
+    D -->|Uncertain or unavailable| E["Manual category selection"]
+    C --> F["User reviews and confirms"]
+    E --> F
+    F --> G["Save to local SQLite"]
+```
+
+On a **Smart Tag** tap, the app first checks saved manual preferences, then built-in meal/common-name mappings. Only unmatched descriptions go to the hosted classifier.
+
+### Classification Pipeline
+
+1. **Normalize:** the API removes a leading bracketed prefix; the shared normalizer strips debit/credit markers, case-folds text, and collapses whitespace.
+2. **Vectorize:** concatenate two sparse TF-IDF branches using `FeatureUnion`:
+
+| Branch | Configuration | Purpose |
+| --- | --- | --- |
+| Word | `analyzer="word", ngram_range=(1, 2)` | Terms and phrases such as `tuition fee` |
+| Character | `analyzer="char_wb", ngram_range=(2, 4)` | Within-word fragments supporting familiar spelling variants |
+
+Each branch uses smoothed inverse-document frequency and L2 normalization. Conceptually:
+
+```text
+idf(t) = log((1 + N) / (1 + df(t))) + 1
+x = concatenate(L2_normalize(tf_word × idf_word),
+                L2_normalize(tf_char × idf_char))
+P(y=k | x) = exp(w_k·x + b_k) / Σ_j exp(w_j·x + b_j)
+```
+
+Here, `N` is the fitting-document count, `df(t)` counts documents containing feature `t`, and the fitted classifier learns `w` and `b`.
+
+3. **Classify:** `LogisticRegression(class_weight="balanced", max_iter=1000, random_state=42)` selects `argmax predict_proba(x)`. Balanced class weights reduce majority-class dominance; the sparse linear model supports efficient inference but cannot recover missing purchase context.
+4. **Apply policy:** preserve a supplied manual category; otherwise require enabled suggestions, category evidence, and an effective score meeting **0.5262604286304396**. Generic-only text such as `GCash payment` receives score zero and triggers abstention.
+5. **Confirm:** accepted predictions return `requires_confirmation: true`.
+
+
+**Categories:** Food, Utilities & Housing, Transport, Communication, Health, Education, Shopping & Clothing, Entertainment, Personal Care, and Others.
+
+The model uses **description text only**; amount and wallet type are not features. The threshold maximizes validation coverage subject to **at least 30 accepted inputs** and a **95% Wilson lower bound ≥ 0.95** for accepted accuracy. Model scores are not calibrated probabilities of correctness.
+
+### Local Personalization
+
+SharedPreferences stores up to **500 normalized description/category pairs**. Precedence is saved manual preference → meal mapping → common-name mapping → classifier. Only successful manual-category expense saves update preferences. Accepted automatic suggestions do not update memory or retrain the model.
+
+### Personal Spending Warnings
+
+The client supplies the latest **5–1,000 positive expenses** in the same wallet/category, strictly before the candidate timestamp and excluding the edited entry. The server computes pandas quartiles:
+
+```text
+IQR = Q3 - Q1
+Upper fence = Q3 + 1.5 × IQR
+If IQR is zero, upper fence = 1.5 × Q3
+```
+
+Warn when `amount > upper_fence > 0`. Five PHP 150 references yield a PHP 225 fence; PHP 900 is flagged. An optional positive allowance is checked first, but the current form supplies none.
+
+Checks use a **500 ms debounce** and reject stale responses. Saving never waits; a fast save may precede the check. IQR flags unusual amounts, not proven errors or fraud.
+
+---
+
+## 4. Evaluation & Limitations
+
+Saved results are available in [metrics.json](backend/artifacts/metrics.json).
+
+| Evaluation | Result | Meaning |
+| --- | --- | --- |
+| Synthetic test: 6,909 rows | 99.23% accuracy; 99.32% macro F1 | Performance on the synthetic source distribution |
+| Word-only comparison | 98.06% synthetic-test accuracy | Character features improved this controlled comparison |
+| Curated PH holdout: 80 clear inputs | 92.50% top-1 accuracy | Accuracy before suggestion filtering |
+| Full PH holdout: 100 inputs | 70 correct out of 74 suggestions; 74% coverage | Accepted accuracy: 94.59%; 26 inputs received no suggestion |
+| Ambiguous PH subset: 20 inputs | All 20 abstained | Behavior on this small authored ambiguity set |
+
+**Accepted accuracy = correct suggestions / all suggestions**; **coverage = suggestions / all inputs**. Macro F1 averages per-class F1 equally. The PH accepted-accuracy 95% Wilson lower bound is **86.91%**, indicating substantial uncertainty despite the 94.59% point estimate.
+
+Important limits:
+
+- Synthetic and authored examples are not independent real-user validation. The inspected holdout should not be repeatedly reused as a fresh final test.
+- High-confidence errors remain possible. Warning usefulness and user time savings have not been independently established.
+- The saved policy keeps `deployment_enabled: false`. A separate [release configuration](backend/smart_tag_release.json) enables experimental suggestions with mandatory confirmation.
+- The system does not perform receipt OCR, use a generative language model, or learn continuously from API requests.
+
+---
+
+## 5. API & Application Integration
+
+**Route:** `POST /api/ai/predict`
+
+```json
+{
+  "name": "Jollibee chickenjoy",
+  "amount": 150,
+  "wallet_type": "solo"
+}
+```
+
+| Response action | App behavior |
+| --- | --- |
+| `suggest` | Display a category for confirmation |
+| `choose_category` | Offer manual category selection |
+| `manual` | Preserve the supplied `selected_category`; optionally check spending |
+
+Optional fields: `selected_category`, `history_amounts`, `allowance_php`. Pydantic enforces a nonempty name ≤120 characters, finite nonnegative amounts, supported category/wallet values, and ≤1,000 history values. Invalid inputs return **422**; unloaded-model requests return **503**.
+
+Responses include `category`, `confidence`, `confidence_kind`, `requires_confirmation`, `is_anomaly`, and `anomaly_detection_enabled`. Manual responses use `confidence_kind: manual_choice`; their score of 1.0 denotes category preservation, not verified correctness.
+
+The Dart client converts integer **centavos to pesos**, validates typed responses, and enforces a **three-second headers/body deadline**. Network/status/schema failures return null without blocking SQLite saves. Confirmed categories persist as a single `[Category]` name prefix.
+
+Transactions remain in device SQLite; preferences use SharedPreferences. Hosted requests transmit expense details, so local persistence does not mean all processing stays on the device. The shown API has no application authentication or rate limiting.
+
+The companion Insights feature aggregates spending against PSA/CPI references. Those comparisons are separate from classifier inference.
+
+| File | Responsibility |
+| --- | --- |
+| [transaction_form.dart](lib/widgets/transaction_form.dart) | Smart Tag, confirmation, and spending feedback |
+| [category_memory.dart](lib/services/category_memory.dart) | Local mappings and saved manual preferences |
+| [keepr_intelligence_service.dart](lib/services/keepr_intelligence_service.dart) | API calls, deadlines, and money conversion |
+| [main.py](backend/main.py) | Request validation, artifact loading, and prediction |
+| [train_models.py](backend/train_models.py) | Feature pipeline and classifier training |
+| [ai_runtime.py](backend/ai_runtime.py) | Normalization and spending rules |
+| [model_evaluation.py](backend/model_evaluation.py) | Metrics, threshold selection, and evaluation charts |
+
+---
+
+## 6. Quick Start
+
+Use **Python 3.12** and Flutter/Dart compatible with [pubspec.yaml](pubspec.yaml). From the repository root in PowerShell:
+
+```powershell
+py -3.12 -m venv backend/.venv
+backend/.venv/Scripts/python.exe -m pip install -r backend/requirements-dev.txt
+backend/.venv/Scripts/python.exe -m backend.verify_deployment
+backend/.venv/Scripts/python.exe -m uvicorn backend.main:app --host 0.0.0.0 --port 8000
+```
+
+Open `http://127.0.0.1:8000/docs` for Swagger. In another terminal, run the app against the local backend on an Android emulator:
+
+```powershell
+flutter pub get
+flutter run --dart-define=KEEPR_API_URL=http://10.0.2.2:8000
+```
+
+Without an override, the client uses its configured hosted HTTPS URL. A physical phone needs the host's reachable LAN address for local development.
+
+**Checks:**
+
+```powershell
+backend/.venv/Scripts/python.exe -m unittest backend.test_api -v
+flutter test --concurrency=1
+```
+
+Startup loads `classifier.joblib` once, verifies its policy SHA-256 and ten-class contract, and rejects incompatible scikit-learn serialization. No training occurs at startup. See the [backend guide](backend/README.md) for full tests and isolated training; candidate artifacts must use a separate output directory.
+
+---
+
+## 7. Credits & Further Documentation
+
+| Contribution | Members |
+| --- | --- |
+| 4th-year extension team | Genesis Jim C. Cuasay; Keirk Xandrex M. Brual; Ken Patrick Joshua N. Gaa |
+| Original Keepr application | Harry Canalita; Shanlee Yvonne Gupilan; John Laurence Mendoza |
+
+- [Smart Tag API and mobile contract](backend/SMART_TAG.md)
+- [QA evidence and remaining checks](backend/QA_REPORT.md)
+- [Project documentation and submission checklist](docs/README.md)
+- [Original project usage terms](docs/project/BASELINE_TERMS.md)
