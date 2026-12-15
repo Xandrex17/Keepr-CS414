@@ -387,7 +387,7 @@ class _BarsPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final values = [...earlier, current];
-    final top = values.fold<int>(1, math.max).toDouble();
+    final top = values.fold<int>(math.max(1, median ?? 0), math.max).toDouble();
     final count = values.length;
     const gap = 4.0;
     final width = math.max(2.0, (size.width - gap * (count - 1)) / count);
