@@ -10,8 +10,11 @@ class WalletSelector extends StatefulWidget {
     required this.wallets,
     required this.selectedId,
     required this.onChanged,
+    this.foreground,
   });
 
+  /// Color of the label on the card; the popup menu keeps theme colors.
+  final Color? foreground;
   final double scale;
   final List<Wallet> wallets;
   final int? selectedId;
@@ -106,7 +109,9 @@ class WalletSelectorState extends State<WalletSelector> {
                     style: TextStyle(
                       fontSize: 18 * s,
                       fontWeight: FontWeight.bold,
-                      color: context.appColors.primaryTextColor,
+                      color:
+                          widget.foreground ??
+                          context.appColors.primaryTextColor,
                       height: 1.0,
                       leadingDistribution: TextLeadingDistribution.even,
                     ),
@@ -115,7 +120,8 @@ class WalletSelectorState extends State<WalletSelector> {
                 Icon(
                   _open ? Icons.arrow_drop_up : Icons.arrow_drop_down,
                   size: 22 * s,
-                  color: context.appColors.primaryTextColor,
+                  color:
+                      widget.foreground ?? context.appColors.primaryTextColor,
                 ),
               ],
             ),

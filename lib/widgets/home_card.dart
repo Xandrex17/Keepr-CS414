@@ -43,8 +43,23 @@ class HomeCard extends StatelessWidget {
     return null; // "All Wallets"
   }
 
+  // "All Wallets" uses the navy Keepr card; a selected wallet keeps its color.
+  bool get _navy => _selectedWallet == null;
+
+  static const _navyGradient = LinearGradient(
+    colors: [Color(0xFF14246B), Color(0xFF2B45B5)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final navy = _navy;
+    final fg = navy ? Colors.white : colors.primaryTextColor;
+    final negative = navy
+        ? const Color(0xFFFFB4A9)
+        : colors.negativeAmountColor;
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 480),
       child: AspectRatio(
@@ -53,8 +68,18 @@ class HomeCard extends StatelessWidget {
           clipBehavior:
               Clip.antiAlias, // makes the clipping follow the rounded corners
           decoration: BoxDecoration(
-            color: _cardColor(context.appColors),
+            color: navy ? null : _cardColor(colors),
+            gradient: navy ? _navyGradient : null,
             borderRadius: BorderRadius.circular(24),
+            boxShadow: navy
+                ? [
+                    BoxShadow(
+                      color: const Color(0xFF14246B).withValues(alpha: 0.25),
+                      blurRadius: 18,
+                      offset: const Offset(0, 8),
+                    ),
+                  ]
+                : null,
           ),
           child: LayoutBuilder(
             builder: (context, box) {
@@ -83,7 +108,9 @@ class HomeCard extends StatelessWidget {
                       height: circle,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.white.withValues(alpha: 0.28),
+                        color: Colors.white.withValues(
+                          alpha: navy ? 0.07 : 0.28,
+                        ),
                       ),
                     ),
                   ),
@@ -110,8 +137,7 @@ class HomeCard extends StatelessWidget {
                                       style: TextStyle(
                                         fontSize: 18 * s,
                                         fontWeight: FontWeight.w600,
-                                        color:
-                                            context.appColors.primaryTextColor,
+                                        color: fg,
                                       ),
                                     ),
                                   ),
@@ -127,7 +153,7 @@ class HomeCard extends StatelessWidget {
                                       minHeight: 32 * s,
                                     ),
                                     iconSize: 20 * s,
-                                    color: context.appColors.primaryTextColor,
+                                    color: fg,
                                     icon: Icon(
                                       hidden
                                           ? Icons.visibility_off_outlined
@@ -142,6 +168,7 @@ class HomeCard extends StatelessWidget {
                             Flexible(
                               child: WalletSelector(
                                 scale: s,
+                                foreground: fg,
                                 wallets: wallets,
                                 selectedId: selectedId,
                                 onChanged: onChanged,
@@ -171,12 +198,8 @@ class HomeCard extends StatelessWidget {
                                               _balanceSize(balanceText) * s,
                                           fontWeight: FontWeight.w500,
                                           color: totals.balance < 0
-                                              ? context
-                                                    .appColors
-                                                    .negativeAmountColor
-                                              : context
-                                                    .appColors
-                                                    .primaryTextColor,
+                                              ? negative
+                                              : fg,
                                           height: 1.1,
                                         ),
                                     child: Text(balanceText),
@@ -211,7 +234,9 @@ class HomeCard extends StatelessWidget {
                               width: 48 * s,
                               height: 48 * s,
                               decoration: BoxDecoration(
-                                color: context.appColors.surfaceColor,
+                                color: navy
+                                    ? Colors.white.withValues(alpha: 0.14)
+                                    : colors.surfaceColor,
                                 shape: BoxShape.circle,
                               ),
                               child: AnimatedSwitcher(
@@ -228,7 +253,7 @@ class HomeCard extends StatelessWidget {
                                   _icon,
                                   key: ValueKey(selectedId),
                                   size: 32 * s,
-                                  color: context.appColors.primaryTextColor,
+                                  color: fg,
                                 ),
                               ),
                             ),
@@ -242,6 +267,7 @@ class HomeCard extends StatelessWidget {
                                 expenses: expensesText,
                                 income: incomeText,
                                 scale: s,
+                                onNavy: navy,
                               ),
                             ),
                           ],
@@ -265,11 +291,13 @@ class _StatsPair extends StatelessWidget {
     required this.expenses,
     required this.income,
     required this.scale,
+    required this.onNavy,
   });
 
   final String expenses;
   final String income;
   final double scale;
+  final bool onNavy;
 
   // How wide a stat is at full size: its value or its label, whichever is wider.
   double _naturalWidth(
@@ -297,7 +325,7 @@ class _StatsPair extends StatelessWidget {
       value,
       _statValueStyle(scale, context.appColors.primaryTextColor),
     );
-    final l = measure(label, _statLabelStyle(scale, colors));
+    final l = measure(label, _statLabelStyle(scale, colors.primaryTextColor));
     return v > l ? v : l;
   }
 
@@ -345,7 +373,12 @@ class _StatsPair extends StatelessWidget {
               child: _StatItem(
                 value: expenses,
                 label: 'Total Expenses',
-                color: context.appColors.negativeAmountColor,
+                color: onNavy
+                    ? const Color(0xFFFFB4A9)
+                    : context.appColors.negativeAmountColor,
+                labelColor: onNavy
+                    ? Colors.white70
+                    : context.appColors.primaryTextColor,
                 scale: scale,
               ),
             ),
@@ -355,7 +388,12 @@ class _StatsPair extends StatelessWidget {
               child: _StatItem(
                 value: income,
                 label: 'Total Income',
-                color: context.appColors.totalIncomeColor,
+                color: onNavy
+                    ? const Color(0xFFA5E8B0)
+                    : context.appColors.totalIncomeColor,
+                labelColor: onNavy
+                    ? Colors.white70
+                    : context.appColors.primaryTextColor,
                 scale: scale,
               ),
             ),
@@ -371,12 +409,14 @@ class _StatItem extends StatelessWidget {
     required this.value,
     required this.label,
     required this.color,
+    required this.labelColor,
     required this.scale,
   });
 
   final String value;
   final String label;
   final Color color;
+  final Color labelColor;
   final double scale;
 
   @override
@@ -391,7 +431,7 @@ class _StatItem extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Text(value, style: _statValueStyle(scale, color)),
-          Text(label, style: _statLabelStyle(scale, context.appColors)),
+          Text(label, style: _statLabelStyle(scale, labelColor)),
         ],
       ),
     );
@@ -406,10 +446,10 @@ TextStyle _statValueStyle(double scale, Color color) => TextStyle(
   height: 1.1,
 );
 
-TextStyle _statLabelStyle(double scale, AppColors colors) => TextStyle(
+TextStyle _statLabelStyle(double scale, Color color) => TextStyle(
   fontSize: 14 * scale,
   fontWeight: FontWeight.w600,
-  color: colors.primaryTextColor,
+  color: color,
   height: 1.1,
 );
 

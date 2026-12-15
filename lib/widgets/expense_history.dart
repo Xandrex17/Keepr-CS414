@@ -11,45 +11,78 @@ class ExpenseHistory extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: Material(
-        color: context.appColors.surfaceColor,
-        borderRadius: BorderRadius.circular(20),
-        clipBehavior: Clip.antiAlias, // clips rows at the rounded corners
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final colors = context.appColors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
+          child: Row(
             children: [
-                Text(
-                'Expense History',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20, color: context.appColors.primaryTextColor),
-              ),
               Expanded(
-                child: entries.isEmpty
-                    ? const _EmptyState()
-                    : ListView.builder(
-                        physics: BouncingScrollPhysics(
-                          parent: AlwaysScrollableScrollPhysics(),
-                        ),
-                        padding: const EdgeInsets.only(top: 8, bottom: 88),
-                        itemCount: entries.length,
-                        itemBuilder: (context, i) {
-                          final tx = entries[i];
-                          return ExpenseRow(
-                            tx: tx,
-                            onTap: onTapEntry == null
-                                ? null
-                                : () => onTapEntry!(tx),
-                          );
-                        },
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Expense History',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 20,
+                        color: colors.primaryTextColor,
                       ),
+                    ),
+                    if (entries.isNotEmpty)
+                      Text(
+                        'Tap an entry to edit it',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: colors.secondaryTextColor,
+                        ),
+                      ),
+                  ],
+                ),
               ),
+              if (entries.isNotEmpty)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colors.highlightColor,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    '${entries.length}',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: colors.primaryTextColor,
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
-      ),
+        Expanded(
+          child: entries.isEmpty
+              ? const _EmptyState()
+              : ListView.builder(
+                  physics: const BouncingScrollPhysics(
+                    parent: AlwaysScrollableScrollPhysics(),
+                  ),
+                  padding: const EdgeInsets.only(bottom: 88),
+                  itemCount: entries.length,
+                  itemBuilder: (context, i) {
+                    final tx = entries[i];
+                    return ExpenseRow(
+                      tx: tx,
+                      onTap: onTapEntry == null ? null : () => onTapEntry!(tx),
+                    );
+                  },
+                ),
+        ),
+      ],
     );
   }
 }

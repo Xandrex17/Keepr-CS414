@@ -11,17 +11,18 @@ Runtime `/health` reports `deployment_enabled: true`, `release_stage: smart_tag`
 It also reports `runtime.python`, `runtime.scikit_learn` and `classifier_sha256`.
 Use Python 3.12 with the pinned sklearn 1.10.0 runtime; incompatible serialized
 artifact-version warnings block startup instead of being silently accepted.
-The hosted API is live at https://keepr-intelligence-api.onrender.com.
-The Smart Tag metadata rename is a local change until committed and redeployed;
-the existing hosted release still has its previous stage value.
-Ten hosted smoke checks passed, including suggestions, manual override, ambiguous
-inputs, DS endpoints and allowance warnings. This verifies API behavior, not
-independent classifier accuracy or completion of the mobile integration.
+The hosted API is configured at `https://keepr-intelligence-api.onrender.com`.
+Hosted `/health` reported `release_stage: smart_tag` and the bundled classifier
+hash during the December 16 review. Earlier hosted smoke checks cover suggestions,
+manual override, ambiguous inputs, DS endpoints and allowance warnings.
+See the [QA report](QA_REPORT.md) for the scope of each run.
 The user-facing feature name is **Smart Tag**, without a release-stage badge. The internal
 release-stage metadata remains separate from UI wording and evaluation evidence.
 
-On an explicit Smart Tag tap, POST `/api/ai/predict` with `name`, PHP `amount`
-(Flutter centavos divided by 100), and wallet type `solo` or `group`.
+On an explicit Smart Tag tap, Flutter checks the saved manual category and
+built-in exact-name mappings before calling the classifier. For unmatched names,
+it posts to `/api/ai/predict` with `name`, PHP `amount` (Flutter centavos divided
+by 100), and wallet type `solo` or `group`.
 Suggestions return `action: suggest`, `release_stage: smart_tag`, and
 `requires_confirmation: true`. An explicit `selected_category` remains authoritative
 and returns `action: manual`; its confidence kind is `manual_choice`, not a model

@@ -12,6 +12,11 @@ import 'package:keepr/services/keepr_intelligence_service.dart';
 import 'package:keepr/utils/category_tags.dart';
 import 'package:keepr/utils/peso_input.dart';
 import 'package:keepr/services/category_memory.dart';
+import 'package:keepr/utils/category_style.dart';
+import 'package:keepr/widgets/ai_widgets.dart';
+
+/// Which kind of quiet spending-check line is showing.
+enum _NoteKind { pending, usual, collecting, off }
 
 const _quickNames = [
   'Food',
@@ -120,6 +125,9 @@ class _TransactionFormState extends State<TransactionForm> {
   String? _spendingStatus;
   // Quiet one-line status: pending, usual, not enough history, did not run.
   String? _spendingNote;
+  _NoteKind _noteKind = _NoteKind.off;
+  // The real Smart Tag step in progress, shown while tagging.
+  String _tagStage = '';
   // The last completed check, reused when an identical request repeats
   // (for example confirming the suggestion that was just checked).
   String? _lastCheckKey;
@@ -210,12 +218,14 @@ class _TransactionFormState extends State<TransactionForm> {
     if (!result.anomalyDetectionEnabled) {
       _spendingAlert = null;
       _spendingNote = 'Spending check did not run for this entry.';
+      _noteKind = _NoteKind.off;
     } else if (result.isAnomaly) {
       _spendingAlert = result.alert ?? 'This amount is higher than usual.';
       _spendingNote = null;
     } else {
       _spendingAlert = null;
       _spendingNote = 'Within your usual $category spending.';
+      _noteKind = _NoteKind.usual;
     }
   }
 
@@ -245,6 +255,7 @@ class _TransactionFormState extends State<TransactionForm> {
       _spendingNote =
           'Spending check starts after 5 earlier $category expenses '
           'in this wallet.';
+      _noteKind = _NoteKind.collecting;
       return;
     }
     final wallet = wallets.first;
@@ -265,6 +276,7 @@ class _TransactionFormState extends State<TransactionForm> {
       return;
     }
     _spendingNote = 'Checking against your recent $category expenses…';
+    _noteKind = _NoteKind.pending;
     _spendingTimer = Timer(const Duration(milliseconds: 500), () async {
       if (!mounted || _closing || id != _spendingRequestId) return;
       final result = await _intelligence.analyzeTransaction(
@@ -294,28 +306,163 @@ class _TransactionFormState extends State<TransactionForm> {
       provisionalCategory: provisional ? category : null,
     );
     if (note == null) return card;
+    final colors = context.appColors;
+    final text = Semantics(
+      liveRegion: true,
+      child: Text(
+        provisional && category != null ? '$note (suggested category)' : note,
+        key: const ValueKey('spending-status'),
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: _noteKind == _NoteKind.usual
+              ? FontWeight.w600
+              : FontWeight.normal,
+          color: _noteKind == _NoteKind.usual
+              ? colors.primaryTextColor
+              : colors.secondaryTextColor,
+        ),
+      ),
+    );
+    final history = category == null
+        ? const <int>[]
+        : _categoryHistory(category);
+    final Widget body = switch (_noteKind) {
+      _NoteKind.usual => KeeprCard(
+        borderColor: colors.incomeColor.withValues(alpha: 0.35),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.check_circle_rounded,
+                  size: 20,
+                  color: colors.incomeColor,
+                ),
+                const SizedBox(width: 10),
+                Expanded(child: text),
+              ],
+            ),
+            const SizedBox(height: 10),
+            _chartWithRange(history, colors.incomeColor),
+          ],
+        ),
+      ),
+      _NoteKind.collecting => KeeprCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.insights_rounded,
+                  size: 20,
+                  color: colors.primaryColor,
+                ),
+                const SizedBox(width: 10),
+                Expanded(child: text),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: history.length / 5,
+                      minHeight: 6,
+                      color: colors.primaryColor,
+                      backgroundColor: colors.highlightColor,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  '${history.length} of 5',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: colors.secondaryTextColor,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+      _NoteKind.pending => Row(
+        children: [
+          Icon(Icons.radar_rounded, size: 18, color: colors.primaryColor),
+          const SizedBox(width: 8),
+          Expanded(child: text),
+        ],
+      ),
+      _NoteKind.off => text,
+    };
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         card,
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Semantics(
-            liveRegion: true,
-            child: Text(
-              provisional && category != null
-                  ? '$note (suggested category)'
-                  : note,
-              key: const ValueKey('spending-status'),
-              style: TextStyle(
-                fontSize: 12,
-                color: context.appColors.secondaryTextColor,
-              ),
-            ),
-          ),
-        ),
+        Padding(padding: const EdgeInsets.only(bottom: 8), child: body),
       ],
+    );
+  }
+
+  /// Bar chart of recent amounts next to the typical range, from local
+  /// history only.
+  Widget _chartWithRange(List<int> history, Color highlight) {
+    final stats = SpendingStats.of(history);
+    if (stats == null) return const SizedBox.shrink();
+    final colors = context.appColors;
+    final chart = SpendingHistoryChart(
+      newestFirst: history,
+      current: _cents,
+      highlight: highlight,
+      height: 34,
+    );
+    final range = Text(
+      typicalRangeText(stats),
+      style: TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w700,
+        color: colors.primaryTextColor,
+      ),
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Narrow cards and large text: the range goes under the chart.
+        if (box.maxWidth < 300) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              chart,
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [const KeeprLabel('Typical'), range],
+              ),
+            ],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(child: chart),
+            const SizedBox(width: 14),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                const KeeprLabel('Typical'),
+                const SizedBox(height: 2),
+                range,
+              ],
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -324,69 +471,107 @@ class _TransactionFormState extends State<TransactionForm> {
     if (_type != TxType.expense || (alert == null && _spendingStatus == null)) {
       return const SizedBox.shrink();
     }
-    final scheme = Theme.of(context).colorScheme;
+    final colors = context.appColors;
+    const warning = Color(0xFFB45309);
+    final small = TextStyle(fontSize: 12, color: colors.secondaryTextColor);
+    if (alert == null) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Semantics(
+          liveRegion: true,
+          child: KeeprCard(
+            key: const ValueKey('spending-notice'),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.cloud_off_rounded,
+                  size: 20,
+                  color: colors.secondaryTextColor,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    _spendingStatus!,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: colors.primaryTextColor,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    final category = _checkCategory;
+    final history = category == null
+        ? const <int>[]
+        : _categoryHistory(category);
+    final stats = SpendingStats.of(history);
+    final ratio = stats == null || stats.median <= 0
+        ? null
+        : _cents / stats.median;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Semantics(
         liveRegion: true,
-        child: Container(
+        child: KeeprCard(
           key: const ValueKey('spending-notice'),
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: scheme.secondaryContainer,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: scheme.outline),
-          ),
-          child: Row(
+          padding: const EdgeInsets.all(12),
+          borderColor: warning.withValues(alpha: 0.45),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                alert == null
-                    ? Icons.info_outline
-                    : Icons.warning_amber_rounded,
-                color: scheme.onSecondaryContainer,
-                size: 20,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (alert != null)
-                      Text(
-                        'Higher than usual',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: scheme.onSecondaryContainer,
+              Row(
+                children: [
+                  const Icon(
+                    Icons.trending_up_rounded,
+                    size: 20,
+                    color: warning,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        const Text(
+                          'Higher than usual',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: warning,
+                          ),
                         ),
-                      ),
-                    Text(
-                      alert ?? _spendingStatus!,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: scheme.onSecondaryContainer,
-                      ),
+                        if (ratio != null && ratio >= 1.05)
+                          StatusPill(
+                            label: '${ratio.toStringAsFixed(1)}× median',
+                            color: warning,
+                          ),
+                      ],
                     ),
-                    if (alert != null && provisionalCategory != null)
-                      Text(
-                        'Based on the suggested category $provisionalCategory.',
-                        key: const ValueKey('spending-provisional'),
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: scheme.onSecondaryContainer,
-                        ),
-                      ),
-                    if (alert != null)
-                      Text(
-                        'You can still save this expense.',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: scheme.onSecondaryContainer,
-                        ),
-                      ),
-                  ],
-                ),
+                  ),
+                ],
               ),
+              const SizedBox(height: 4),
+              Text(
+                alert,
+                style: TextStyle(fontSize: 13, color: colors.primaryTextColor),
+              ),
+              if (history.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                _chartWithRange(history, warning),
+              ],
+              const SizedBox(height: 8),
+              if (provisionalCategory != null)
+                Text(
+                  'Based on the suggested category $provisionalCategory.',
+                  key: const ValueKey('spending-provisional'),
+                  style: small,
+                ),
+              Text('You can still save this expense.', style: small),
             ],
           ),
         ),
@@ -413,6 +598,7 @@ class _TransactionFormState extends State<TransactionForm> {
     final id = ++_requestId;
     setState(() {
       _tagging = true;
+      _tagStage = 'Checking your saved choices and common names…';
       _suggestion = null;
       _tagMessage = null;
     });
@@ -428,6 +614,7 @@ class _TransactionFormState extends State<TransactionForm> {
       });
       return;
     }
+    setState(() => _tagStage = 'Asking the Keepr classifier…');
     final result = await _intelligence.analyzeTransaction(
       name: stripCategoryTags(_name.text),
       amountCents: _cents,
@@ -448,143 +635,167 @@ class _TransactionFormState extends State<TransactionForm> {
     });
   }
 
-  Widget _categoryControls() => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      FilledButton.icon(
-        key: const ValueKey('smart-tag-button'),
-        style: FilledButton.styleFrom(
-          backgroundColor: context.appColors.primaryColor,
-          foregroundColor: context.appColors.invertedTextColor,
-          disabledBackgroundColor: context.appColors.formFieldColor,
-          disabledForegroundColor: context.appColors.secondaryTextColor,
+  Widget _categoryControls() {
+    final colors = context.appColors;
+    final pending = _localSuggestion?.category ?? _suggestion?.category;
+    final local = _localSuggestion;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FilledButton.icon(
+          key: const ValueKey('smart-tag-button'),
+          style: FilledButton.styleFrom(
+            backgroundColor: colors.primaryColor,
+            foregroundColor: colors.invertedTextColor,
+            disabledBackgroundColor: colors.highlightColor,
+            disabledForegroundColor: colors.secondaryTextColor,
+            minimumSize: const Size.fromHeight(46),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+            textStyle: const TextStyle(
+              fontFamily: 'Quicksand',
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          onPressed: _tagging || _category != null ? null : _smartTag,
+          icon: _tagging
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.sell_outlined, size: 18),
+          label: Text(_tagging ? 'Tagging…' : 'Smart Tag'),
         ),
-        onPressed: _tagging || _category != null ? null : _smartTag,
-        icon: _tagging
-            ? const SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            : const Icon(Icons.auto_awesome, size: 18),
-        label: Text(_tagging ? 'Tagging…' : 'Smart Tag'),
-      ),
-      TextButton(
-        style: TextButton.styleFrom(
-          foregroundColor: context.appColors.primaryColor,
-        ),
-        onPressed: () => setState(() => _manualExpanded = !_manualExpanded),
-        child: Text(
-          _manualExpanded
-              ? 'Hide categories'
-              : _category == null
-              ? 'Choose manually'
-              : 'Change category',
-        ),
-      ),
-      if (!_manualExpanded && _category != null)
-        InputChip(
-          backgroundColor: context.appColors.formFieldColor,
-          labelStyle: TextStyle(color: context.appColors.primaryTextColor),
-          deleteIconColor: context.appColors.primaryTextColor,
-          label: Text(_category!),
-          onPressed: () => _selectCategory(null),
-          onDeleted: () => _selectCategory(null),
-          deleteButtonTooltipMessage: 'Clear category',
-        ),
-      if (_manualExpanded) ...[
         Align(
           alignment: Alignment.centerLeft,
-          child: Text(
-            'Category (optional)',
-            style: TextStyle(
-              fontSize: 13,
-              color: context.appColors.primaryTextColor,
+          child: TextButton(
+            style: TextButton.styleFrom(foregroundColor: colors.primaryColor),
+            onPressed: () => setState(() => _manualExpanded = !_manualExpanded),
+            child: Text(
+              _manualExpanded
+                  ? 'Hide categories'
+                  : _category == null
+                  ? 'Choose manually'
+                  : 'Change category',
             ),
           ),
         ),
-        const SizedBox(height: 4),
-        Wrap(
-          spacing: 6,
-          runSpacing: 4,
-          children: [
-            for (final category in keeprCategories)
-              ChoiceChip(
-                key: ValueKey('category-$category'),
-                label: Text(
-                  category,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                selected: _category == category,
-                backgroundColor: context.appColors.highlightColor,
-                selectedColor: context.appColors.primaryColor,
-                checkmarkColor: context.appColors.invertedTextColor,
-                labelStyle: TextStyle(
-                  fontSize: 12,
-                  color: _category == category
-                      ? context.appColors.invertedTextColor
-                      : context.appColors.primaryTextColor,
-                ),
-                visualDensity: VisualDensity.compact,
-                onSelected: (selected) =>
-                    _selectCategory(selected ? category : null),
+        if (!_manualExpanded && _category != null)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: InputChip(
+              avatar: Icon(
+                categoryStyle(_category).icon,
+                size: 16,
+                color: categoryStyle(_category).color,
               ),
-          ],
+              backgroundColor: colors.highlightColor,
+              side: BorderSide(color: colors.dividerColor),
+              labelStyle: TextStyle(
+                color: colors.primaryTextColor,
+                fontWeight: FontWeight.w600,
+              ),
+              deleteIconColor: colors.primaryTextColor,
+              label: Text(_category!),
+              onPressed: () => _selectCategory(null),
+              onDeleted: () => _selectCategory(null),
+              deleteButtonTooltipMessage: 'Clear category',
+            ),
+          ),
+        if (_manualExpanded) ...[
+          const KeeprLabel('Category (optional)'),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final category in keeprCategories)
+                ChoiceChip(
+                  key: ValueKey('category-$category'),
+                  avatar: _category == category
+                      ? null
+                      : Icon(
+                          categoryStyle(category).icon,
+                          size: 16,
+                          color: categoryStyle(category).color,
+                        ),
+                  label: Text(
+                    category,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  selected: _category == category,
+                  backgroundColor: colors.surfaceColor,
+                  side: BorderSide(color: colors.dividerColor),
+                  selectedColor: colors.primaryColor,
+                  checkmarkColor: colors.invertedTextColor,
+                  labelStyle: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: _category == category
+                        ? colors.invertedTextColor
+                        : colors.primaryTextColor,
+                  ),
+                  visualDensity: VisualDensity.compact,
+                  onSelected: (selected) =>
+                      _selectCategory(selected ? category : null),
+                ),
+            ],
+          ),
+          const SizedBox(height: 4),
+        ],
+        if (_category != null)
+          Text(
+            'Tap the selected category to clear it.',
+            style: TextStyle(fontSize: 12, color: colors.secondaryTextColor),
+          ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 200),
+          alignment: Alignment.topCenter,
+          child: _tagging
+              ? Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: SmartTagProgress(stage: _tagStage),
+                )
+              : pending != null
+              ? Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: SmartTagSuggestionCard(
+                    category: pending,
+                    sourceLabel: local == null
+                        ? 'Keepr classifier'
+                        : local.remembered
+                        ? 'Your saved choice'
+                        : local.meal
+                        ? 'Meal name'
+                        : 'Common PH expense',
+                    modelScore: local == null ? _suggestion!.confidence : null,
+                    caption: local != null
+                        ? (local.remembered
+                              ? 'Your saved category. Tap to apply.'
+                              : local.meal
+                              ? 'Common meal name. Tap to apply.'
+                              : 'Common expense name. Tap to apply.')
+                        : 'Tap suggestion to apply. Confidence ${(_suggestion!.confidence * 100).round()}%',
+                    onApply: () => _selectCategory(pending, manual: false),
+                  ),
+                )
+              : const SizedBox(width: double.infinity),
         ),
-        const SizedBox(height: 4),
+        if (_tagMessage != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              _tagMessage!,
+              style: TextStyle(fontSize: 12, color: colors.secondaryTextColor),
+            ),
+          ),
       ],
-      if (_category != null)
-        Text(
-          'Tap the selected category to clear it.',
-          style: TextStyle(
-            fontSize: 12,
-            color: context.appColors.secondaryTextColor,
-          ),
-        ),
-      if (_localSuggestion != null || _suggestion != null) ...[
-        ActionChip(
-          key: const ValueKey('smart-tag-suggestion'),
-          backgroundColor: context.appColors.highlightColor,
-          labelStyle: TextStyle(color: context.appColors.primaryTextColor),
-          avatar: Icon(
-            Icons.check,
-            size: 16,
-            color: context.appColors.primaryColor,
-          ),
-          label: Text(
-            'Suggested: ${_localSuggestion?.category ?? _suggestion!.category}',
-          ),
-          tooltip: 'Apply this category',
-          onPressed: () => _selectCategory(
-            _localSuggestion?.category ?? _suggestion!.category,
-            manual: false,
-          ),
-        ),
-        Text(
-          _localSuggestion != null
-              ? (_localSuggestion!.remembered
-                    ? 'Your saved category. Tap to apply.'
-                    : _localSuggestion!.meal
-                    ? 'Common meal name. Tap to apply.'
-                    : 'Common expense name. Tap to apply.')
-              : 'Tap suggestion to apply. Confidence ${(_suggestion!.confidence * 100).round()}%',
-          style: TextStyle(
-            fontSize: 12,
-            color: context.appColors.secondaryTextColor,
-          ),
-        ),
-      ],
-      if (_tagMessage != null)
-        Text(
-          _tagMessage!,
-          style: TextStyle(
-            fontSize: 12,
-            color: context.appColors.secondaryTextColor,
-          ),
-        ),
-    ],
-  );
+    );
+  }
 
   @override
   void dispose() {
@@ -716,81 +927,94 @@ class _TransactionFormState extends State<TransactionForm> {
                     ),
                     const SizedBox(height: 20),
 
-                    // Wallet
-                    LabeledRow(
-                      'Wallet:',
-                      DropdownMenu<int>(
-                        initialSelection: _walletId,
-                        expandedInsets: EdgeInsets.zero,
-                        requestFocusOnTap: false,
-                        hintText: 'Choose a wallet',
-                        errorText: _walletError,
-                        textStyle: TextStyle(
-                          fontSize: 14,
-                          color: context.appColors.primaryTextColor,
-                        ),
-                        trailingIcon: Icon(
-                          Icons.arrow_drop_down,
-                          color: context.appColors.primaryTextColor,
-                        ),
-                        inputDecorationTheme: dropdownTheme(context.appColors),
-                        menuStyle: dropdownMenuStyle(context.appColors),
-                        dropdownMenuEntries: [
-                          for (final w in widget.wallets)
-                            DropdownMenuEntry(
-                              value: w.id,
-                              label: w.name,
-                              style: dropdownEntryStyle(context.appColors),
+                    // Wallet and type, side by side
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: LabeledRow(
+                            'Wallet:',
+                            DropdownMenu<int>(
+                              initialSelection: _walletId,
+                              expandedInsets: EdgeInsets.zero,
+                              requestFocusOnTap: false,
+                              hintText: 'Choose a wallet',
+                              errorText: _walletError,
+                              textStyle: TextStyle(
+                                fontSize: 14,
+                                color: context.appColors.primaryTextColor,
+                              ),
+                              trailingIcon: Icon(
+                                Icons.arrow_drop_down,
+                                color: context.appColors.primaryTextColor,
+                              ),
+                              inputDecorationTheme: dropdownTheme(
+                                context.appColors,
+                              ),
+                              menuStyle: dropdownMenuStyle(context.appColors),
+                              dropdownMenuEntries: [
+                                for (final w in widget.wallets)
+                                  DropdownMenuEntry(
+                                    value: w.id,
+                                    label: w.name,
+                                    style: dropdownEntryStyle(
+                                      context.appColors,
+                                    ),
+                                  ),
+                              ],
+                              onSelected: (v) => setState(() {
+                                _walletId = v;
+                                _invalidateSuggestion();
+                                _walletError = null;
+                              }),
                             ),
-                        ],
-                        onSelected: (v) => setState(() {
-                          _walletId = v;
-                          _invalidateSuggestion();
-                          _walletError = null;
-                        }),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-
-                    // Type
-                    LabeledRow(
-                      'Type:',
-                      DropdownMenu<TxType>(
-                        initialSelection: _type,
-                        expandedInsets: EdgeInsets.zero,
-                        requestFocusOnTap: false,
-                        textStyle: TextStyle(
-                          fontSize: 14,
-                          color: context.appColors.primaryTextColor,
-                        ),
-                        trailingIcon: Icon(
-                          Icons.arrow_drop_down,
-                          color: context.appColors.primaryTextColor,
-                        ),
-                        inputDecorationTheme: dropdownTheme(context.appColors),
-                        menuStyle: dropdownMenuStyle(context.appColors),
-                        dropdownMenuEntries: [
-                          DropdownMenuEntry(
-                            value: TxType.expense,
-                            label: 'Expenses',
-                            style: dropdownEntryStyle(context.appColors),
                           ),
-                          DropdownMenuEntry(
-                            value: TxType.income,
-                            label: 'Income',
-                            style: dropdownEntryStyle(context.appColors),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: LabeledRow(
+                            'Type:',
+                            DropdownMenu<TxType>(
+                              initialSelection: _type,
+                              expandedInsets: EdgeInsets.zero,
+                              requestFocusOnTap: false,
+                              textStyle: TextStyle(
+                                fontSize: 14,
+                                color: context.appColors.primaryTextColor,
+                              ),
+                              trailingIcon: Icon(
+                                Icons.arrow_drop_down,
+                                color: context.appColors.primaryTextColor,
+                              ),
+                              inputDecorationTheme: dropdownTheme(
+                                context.appColors,
+                              ),
+                              menuStyle: dropdownMenuStyle(context.appColors),
+                              dropdownMenuEntries: [
+                                DropdownMenuEntry(
+                                  value: TxType.expense,
+                                  label: 'Expenses',
+                                  style: dropdownEntryStyle(context.appColors),
+                                ),
+                                DropdownMenuEntry(
+                                  value: TxType.income,
+                                  label: 'Income',
+                                  style: dropdownEntryStyle(context.appColors),
+                                ),
+                              ],
+                              onSelected: (v) {
+                                _invalidateSuggestion();
+                                setState(() {
+                                  _type = v ?? _type;
+                                  _category = null;
+                                  _rememberCategory = false;
+                                  _scheduleSpendingCheck();
+                                });
+                              },
+                            ),
                           ),
-                        ],
-                        onSelected: (v) {
-                          _invalidateSuggestion();
-                          setState(() {
-                            _type = v ?? _type;
-                            _category = null;
-                            _rememberCategory = false;
-                            _scheduleSpendingCheck();
-                          });
-                        },
-                      ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 16),
 
@@ -943,7 +1167,12 @@ class _TransactionFormState extends State<TransactionForm> {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 160),
+              constraints: BoxConstraints(
+                maxHeight: (MediaQuery.sizeOf(context).height * 0.3).clamp(
+                  140.0,
+                  260.0,
+                ),
+              ),
               child: ListView(
                 shrinkWrap: true,
                 padding: EdgeInsets.zero,
@@ -956,21 +1185,22 @@ class _TransactionFormState extends State<TransactionForm> {
             child: Row(
               children: [
                 Expanded(
-                  child: FilledButton(
+                  child: OutlinedButton(
                     onPressed: () => _close(),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: context.appColors.errorColor,
-                      minimumSize: const Size.fromHeight(44),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: context.appColors.errorColor,
+                      backgroundColor: context.appColors.surfaceColor,
+                      side: BorderSide(color: context.appColors.dividerColor),
+                      minimumSize: const Size.fromHeight(48),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    child: Text(
+                    child: const Text(
                       'Discard',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: context.appColors.invertedTextColor,
                       ),
                     ),
                   ),
@@ -982,7 +1212,7 @@ class _TransactionFormState extends State<TransactionForm> {
                     onPressed: _save,
                     style: FilledButton.styleFrom(
                       backgroundColor: context.appColors.primaryColor,
-                      minimumSize: const Size.fromHeight(44),
+                      minimumSize: const Size.fromHeight(48),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),

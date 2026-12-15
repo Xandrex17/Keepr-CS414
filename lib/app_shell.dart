@@ -29,11 +29,21 @@ class _AppShellState extends State<AppShell> {
         title: Text(_index == 0 ? 'Keepr' : 'Wallets'),
         actions: [
           if (_index == 0)
-            IconButton(
-              key: const ValueKey('insights-action'),
-              tooltip: 'Insights',
-              icon: const Icon(Icons.insights_outlined),
-              onPressed: () => showInsightsSheet(context),
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: IconButton(
+                key: const ValueKey('insights-action'),
+                tooltip: 'Insights',
+                style: IconButton.styleFrom(
+                  backgroundColor: context.appColors.surfaceColor,
+                  side: BorderSide(color: context.appColors.dividerColor),
+                ),
+                icon: Icon(
+                  Icons.insights_outlined,
+                  color: context.appColors.primaryColor,
+                ),
+                onPressed: () => showInsightsSheet(context),
+              ),
             ),
         ],
       ),
@@ -79,38 +89,38 @@ class _AppShellState extends State<AppShell> {
             'Added to ${state.walletName(input.walletId)}',
           );
         },
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         child: const Icon(Icons.add),
       ),
       bottomNavigationBar: NavigationBar(
         backgroundColor: context.appColors.bottomBarColor,
-        indicatorColor: context.appColors.primaryColor,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: context.appColors.highlightColor,
         indicatorShape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(14),
         ),
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
         destinations: [
           NavigationDestination(
             icon: Icon(
-              Icons.home_rounded,
-              color: context.appColors.primaryColor,
+              Icons.home_outlined,
+              color: context.appColors.secondaryTextColor,
             ),
             selectedIcon: Icon(
               Icons.home_rounded,
-              color: context.appColors.surfaceColor,
+              color: context.appColors.primaryColor,
             ),
             label: 'Home',
           ),
           NavigationDestination(
-            icon: Image.asset(
-              'assets/Icons/icon_not_selected.png',
-              width: 24,
-              height: 24,
+            icon: Icon(
+              Icons.account_balance_wallet_outlined,
+              color: context.appColors.secondaryTextColor,
             ),
-            selectedIcon: Image.asset(
-              'assets/Icons/icon_selected.png',
-              width: 24,
-              height: 24,
+            selectedIcon: Icon(
+              Icons.account_balance_wallet_rounded,
+              color: context.appColors.primaryColor,
             ),
             label: 'Wallets',
           ),

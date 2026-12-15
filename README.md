@@ -1,213 +1,139 @@
-# Keepr Intelligence — Artificial Intelligence Integration
+# Keepr Intelligence
 
-### *Smart Expense Categorization for Student Budget Tracking*
+**Keepr uses supervised machine learning to suggest categories for student expenses.** Smart Tag turns short descriptions such as `Jollibee chickenjoy` into one of ten budget categories. A student reviews the suggestion before saving. Confirmed categories also give Keepr the inputs it needs to compare similar expenses over time and show where money goes.
 
-Keepr extends the [original Flutter budget tracker](https://github.com/ry6969/Keepr) with **Smart Tag**, a supervised expense-text classifier integrated through FastAPI. Classification uses a fitted scikit-learn pipeline; device-local preferences and statistical spending checks complement its predictions. Users confirm categories before local persistence.
+This CS-414 project extends the existing Flutter budget tracker with a Python inference API and its in-app integration. The companion CS-412 project provides the household spending benchmarks and inflation context used in Insights. [Original Keepr](https://github.com/ry6969/Keepr) · [Companion Data Science project](https://github.com/jimcsy/Keepr-CS412)
 
-## At a Glance
+## Objective
 
-| **Model** | **Categories** | **PH Holdout Result** |
-| :---: | :---: | :---: |
-| Word + character TF-IDF and Logistic Regression | 10 expense categories | 94.59% accepted accuracy at 74% coverage |
+Make expense categorization easier while keeping the student in control. Transaction descriptions are short, often mix Filipino and English, and sometimes name only a payment method. The classifier ranks ten categories from the description. A decision policy withholds weak suggestions, and the Flutter form lets students choose, correct, or leave a category blank. Entries save to device SQLite even when the API is unavailable.
 
-The holdout contains curated examples, not representative real-user transactions. Its accepted accuracy is below the project's 95% target.
+## AI-related features in the app
 
----
+| Feature | What the student sees | What powers it |
+| --- | --- | --- |
+| **Smart Tag** in the expense form | One editable category suggestion, or a prompt to choose a category when the description is unclear. | On-device exact matches for familiar descriptions and a supervised text classifier for unmatched descriptions. |
+| **Personal spending check** above Save | A warning with the usual upper range in pesos when an expense is unusually high for that wallet and category. | An interquartile range (IQR) rule applied to earlier expenses, using the confirmed category or a provisional Smart Tag suggestion. |
+| **Insights** on Home | A breakdown of recorded spending by category, alongside Philippine household benchmarks and inflation context. | Saved categories, including those confirmed from Smart Tag, feed grouped totals and budget-share comparisons. |
 
-## 1. Problem & AI Objectives
+## Smart Tag algorithm
 
-Given description `d`, predict one category `y` from ten supported labels, or **abstain** when the input does not support a suggestion. The integration must preserve explicit manual choices and local saving during API failure.
+**Word and character TF-IDF with balanced multiclass logistic regression** fits this task because the output is one label from a fixed taxonomy and short descriptions contain useful words, phrases, and spelling fragments. The model operates on sparse features, which keeps inference lightweight, and the team can measure what character features add by training a word-only baseline on the same data.
 
-The learned task is text classification. Exact-description personalization is a lookup mechanism; amount warnings are deterministic statistical rules. Neither mechanism updates classifier parameters at runtime.
-
----
-
-## 2. Training Data & Preparation
-
-| Data | Purpose |
+| Stage | Implementation and purpose |
 | --- | --- |
-| Synthetic US bank transaction descriptions | 34,542 cleaned expenses: 22,106 fitting, 5,527 validation, and 6,909 test rows |
-| Authored Philippine English/Taglish examples | 480 fitting examples, 120 validation inputs, and 100 holdout inputs |
-| Legacy Philippine evaluation examples | 30 previously inspected regression examples |
+| Normalize | Strip the leading transaction tag at the API boundary, case-fold the text, and collapse whitespace. |
+| Represent the description | A scikit-learn `FeatureUnion` joins word unigrams and bigrams with character 2–4-grams inside word boundaries (`char_wb`). Words capture phrases like `tuition fee`. Character fragments preserve partial matches across merchant spelling variants. Both branches use smoothed inverse document frequency and L2 normalization. |
+| Rank ten categories | `LogisticRegression(class_weight="balanced", max_iter=1000, random_state=42)` learns one linear score per class. Softmax converts the scores into a class distribution. Balanced class weights give rarer categories more influence during fitting. |
+| Decide whether to suggest | The API requires at least one word outside its generic transaction vocabulary and a top score at or above **0.5263** (rounded). A description like `GCash payment` goes to manual selection. The score is an uncalibrated estimate from the model. |
 
-The synthetic source is `DoDataThings/us-bank-transaction-categories-v2`. Its download URL, hashes, and partition counts are recorded in [training_summary.json](backend/artifacts/training_summary.json).
+The classifier uses description text as its sole feature. Amount and earlier expenses are used separately to check spending. The ten labels are Food, Utilities & Housing, Transport, Communication, Health, Education, Shopping & Clothing, Entertainment, Personal Care, and Others. [Training pipeline](backend/train_models.py) · [Suggestion policy](backend/artifacts/classification_policy.json) · [scikit-learn TF-IDF](https://scikit-learn.org/stable/modules/feature_extraction.html#tfidf-term-weighting) · [scikit-learn logistic regression](https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression)
 
-**Preprocessing:** retain debit expenses, exclude income/transfers, map source labels to Keepr categories, and normalize text. Remove all conflicting-label rows and deduplicate by normalized description before stratified splitting: **64% fitting / 16% validation / 20% test**, seed **42**.
+### Training and Philippine localization
 
-Philippine examples enter fitting only. Validation compares sample weights **1, 10, and 30**; the saved model uses **30**, alongside `class_weight="balanced"`. Weight and threshold selection exclude holdout labels. Exact-description disjointness is checked, but related merchant templates can remain.
+| Dataset | How Keepr used it |
+| --- | --- |
+| Synthetic US bank transactions | Retained debit expenses, removed income and transfers, mapped source labels to Keepr's categories, discarded conflicting labels, and deduplicated normalized descriptions. The 34,542 cleaned rows were stratified with seed 42 into 22,106 fitting, 5,527 validation, and 6,909 test rows (64% / 16% / 20%). |
+| Curated Philippine English and Taglish descriptions | Augmented fitting with 480 local examples. The team compared sample weights of 1, 10, and 30 on 120 validation inputs, selected 30, and evaluated on a separate 100-input holdout. |
+| Earlier Philippine examples | Kept 30 previously inspected descriptions as a regression set for comparing pre- and post-localization behavior. |
 
----
+The source dataset is published under the **MIT license**. The training summary records its source, hashes and partition counts. The split checks prevent exact normalized descriptions from crossing partitions. Related merchant templates can still occur in multiple partitions. [Hugging Face dataset card](https://huggingface.co/datasets/DoDataThings/us-bank-transaction-categories-v2) · [Philippine corpus](backend/data/ph_localization_corpus.json) · [Training summary](backend/artifacts/training_summary.json)
 
-## 3. How the AI Works
+The threshold was selected on the Philippine validation set to maximize coverage while accepting at least 30 inputs and keeping the lower endpoint of the 95% Wilson interval for accepted accuracy at or above 95%. The holdout supplied the final comparison against that target. [Threshold selection code](backend/model_evaluation.py) · [NIST confidence intervals](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm)
 
-### Integration Flow
+### Measured effects
+
+| Evaluation | Recorded result |
+| --- | --- |
+| Synthetic US test set, 6,909 rows | **99.23% accuracy** and **99.32% macro F1** |
+| Word-only vs. word and character features, same synthetic test | Accuracy rose from 98.06% to 99.23%, a **1.17 percentage-point** gain. Macro F1 rose from 98.47% to 99.32%. |
+| Earlier Philippine regression set, 30 rows | Top-1 accuracy rose from 10/30 (33.33%) to 28/30 (93.33%) after localization. |
+| Philippine validation, 120 inputs | 94 correct among 94 suggestions, at 78.33% coverage. This split was used to select the policy. |
+| Philippine holdout, 100 inputs | **70 correct among 74 suggestions** (94.59% accepted accuracy, **74% coverage**). All 20 authored ambiguous inputs received no suggestion. |
+| Warm API benchmark, 50 sequential local requests | About **3.17 ms mean** and **4.26 ms p95** over loopback in the configured release. |
+
+Accepted accuracy measures correctness among suggestions. Coverage measures how often the model suggests. The curated Philippine holdout fell below the 95% accepted-accuracy target and had a 95% Wilson lower endpoint of 86.91%. These results describe synthetic and authored inputs. Accuracy on independent real-user expenses, time saved in the form, and hosted cold-start performance remain unmeasured here. The experimental release enables editable suggestions with mandatory confirmation while the saved evaluation policy records `deployment_enabled: false`. [Model metrics](backend/artifacts/metrics.json) · [Per-class confusion matrix](backend/artifacts/charts/06_ph_localization_confusion_matrix.png) · [API benchmark](backend/artifacts/api_benchmark.json) · [Release configuration](backend/smart_tag_release.json)
+
+## How the AI is integrated
 
 ```mermaid
-flowchart TD
-    A["Expense description"] --> B{"Local category match?"}
-    B -->|Yes| C["Suggested category"]
-    B -->|No| D["API: TF-IDF + Logistic Regression"]
-    D -->|Passes suggestion policy| C
-    D -->|Uncertain or unavailable| E["Manual category selection"]
-    C --> F["User reviews and confirms"]
-    E --> F
-    F --> G["Save to local SQLite"]
+flowchart LR
+    A["Tap Smart Tag"] --> B{"Exact match on device?"}
+    B -->|Yes| D["Show editable suggestion"]
+    B -->|No| C["FastAPI scores the description"]
+    C -->|Policy passes| D
+    C -->|Abstains or unavailable| E["Choose a category or keep the entry uncategorized"]
+    D --> F["Confirm or correct the category"]
+    E --> G["Save to SQLite"]
+    F --> G
+    G --> H["Use saved categories in Insights"]
 ```
 
-On a **Smart Tag** tap, the app first checks saved manual preferences, then built-in meal/common-name mappings. Only unmatched descriptions go to the hosted classifier.
+1. **Look up known descriptions.** Flutter checks the user's most recent saved manual choice, then exact meal names, then exact common Philippine expense names. For example, `Meralco bill` maps to Utilities & Housing on-device. A local match shows its source and skips model inference.
+2. **Request a model suggestion.** For other descriptions, Flutter calls `POST /api/ai/predict` with the name, amount in pesos and wallet type. The client converts stored integer centavos at the API boundary, validates the response and enforces a three-second total deadline. A failed request leaves manual entry available.
+3. **Review and save.** A student can confirm the suggested category, choose another, or use **Apply & Save** to confirm and save together. A categorized entry is stored with a single prefix such as `[Food] Jollibee chickenjoy`, using the existing SQLite schema. Only successful saves with an explicit manual category update device-local preferences, which hold up to 500 descriptions.
 
-### Classification Pipeline
+Hosted prediction and spending checks process the request fields sent by Flutter. Transactions and category preferences are persisted on the device. [Transaction form](lib/widgets/transaction_form.dart) · [Typed API client](lib/services/keepr_intelligence_service.dart) · [Category memory](lib/services/category_memory.dart) · [API contract](backend/SMART_TAG.md)
 
-1. **Normalize:** the API removes a leading bracketed prefix; the shared normalizer strips debit/credit markers, case-folds text, and collapses whitespace.
-2. **Vectorize:** concatenate two sparse TF-IDF branches using `FeatureUnion`:
+### Personal spending check
 
-| Branch | Configuration | Purpose |
-| --- | --- | --- |
-| Word | `analyzer="word", ngram_range=(1, 2)` | Terms and phrases such as `tuition fee` |
-| Character | `analyzer="char_wb", ngram_range=(2, 4)` | Within-word fragments supporting familiar spelling variants |
+Once an expense has a confirmed or provisional category and valid amount, a separate request checks whether the amount is unusually high for that wallet and category. Flutter selects up to 1,000 positive, strictly earlier expenses and excludes the entry being edited. With at least five eligible values, the API computes `IQR = Q3 − Q1` and warns above `Q3 + 1.5 × IQR`. When IQR is zero, Keepr uses `1.5 × Q3`. Five earlier Food expenses of ₱150 produce a ₱225 fence, so a ₱900 expense triggers a warning.
 
-Each branch uses smoothed inverse-document frequency and L2 normalization. Conceptually:
+Quartiles give a spending reference that is less sensitive to extremes than the mean, can be explained in pesos, and requires no labeled examples. The warning is advisory and its usefulness with real users remains unmeasured. The form waits 500 ms before requesting a check, ignores stale results and keeps Save available. An immediate save can finish before a warning arrives. The API also supports an explicit allowance. The current form supplies none. [Spending rule](backend/ai_runtime.py) · [NIST box plot fences](https://www.itl.nist.gov/div898/handbook/eda/section3/boxplot.htm)
 
-```text
-idf(t) = log((1 + N) / (1 + df(t))) + 1
-x = concatenate(L2_normalize(tf_word × idf_word),
-                L2_normalize(tf_char × idf_char))
-P(y=k | x) = exp(w_k·x + b_k) / Σ_j exp(w_j·x + b_j)
-```
+### From categories to Insights
 
-Here, `N` is the fitting-document count, `df(t)` counts documents containing feature `t`, and the fitted classifier learns `w` and `b`.
+**Insights** on Home reads the saved category tags and aggregates the selected wallet or all wallets for **This month** or **All time**. It shows category shares beside **PSA Family Income and Expenditure Survey 2023** household shares across 138 locations and 11 income-group options. **World Bank Philippine CPI** appears with its reference year as an annual purchasing-power illustration. These figures supply household and economic context. The personal warning derives from the student's own wallet history. [Insights sheet](lib/widgets/insights_sheet.dart) · [Benchmark pipeline](backend/ds_pipeline.py) · [PSA OpenSTAT](https://openstat.psa.gov.ph/) · [World Bank CPI series](https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG?locations=PH)
 
-3. **Classify:** `LogisticRegression(class_weight="balanced", max_iter=1000, random_state=42)` selects `argmax predict_proba(x)`. Balanced class weights reduce majority-class dominance; the sparse linear model supports efficient inference but cannot recover missing purchase context.
-4. **Apply policy:** preserve a supplied manual category; otherwise require enabled suggestions, category evidence, and an effective score meeting **0.5262604286304396**. Generic-only text such as `GCash payment` receives score zero and triggers abstention.
-5. **Confirm:** accepted predictions return `requires_confirmation: true`.
+## Run and verify
 
-
-**Categories:** Food, Utilities & Housing, Transport, Communication, Health, Education, Shopping & Clothing, Entertainment, Personal Care, and Others.
-
-The model uses **description text only**; amount and wallet type are not features. The threshold maximizes validation coverage subject to **at least 30 accepted inputs** and a **95% Wilson lower bound ≥ 0.95** for accepted accuracy. Model scores are not calibrated probabilities of correctness.
-
-### Local Personalization
-
-SharedPreferences stores up to **500 normalized description/category pairs**. Precedence is saved manual preference → meal mapping → common-name mapping → classifier. Only successful manual-category expense saves update preferences. Accepted automatic suggestions do not update memory or retrain the model.
-
-### Personal Spending Warnings
-
-The client supplies the latest **5–1,000 positive expenses** in the same wallet/category, strictly before the candidate timestamp and excluding the edited entry. The server computes pandas quartiles:
-
-```text
-IQR = Q3 - Q1
-Upper fence = Q3 + 1.5 × IQR
-If IQR is zero, upper fence = 1.5 × Q3
-```
-
-Warn when `amount > upper_fence > 0`. Five PHP 150 references yield a PHP 225 fence; PHP 900 is flagged. An optional positive allowance is checked first, but the current form supplies none.
-
-Checks use a **500 ms debounce** and reject stale responses. Saving never waits; a fast save may precede the check. IQR flags unusual amounts, not proven errors or fraud.
-
----
-
-## 4. Evaluation & Limitations
-
-Saved results are available in [metrics.json](backend/artifacts/metrics.json).
-
-| Evaluation | Result | Meaning |
-| --- | --- | --- |
-| Synthetic test: 6,909 rows | 99.23% accuracy; 99.32% macro F1 | Performance on the synthetic source distribution |
-| Word-only comparison | 98.06% synthetic-test accuracy | Character features improved this controlled comparison |
-| Curated PH holdout: 80 clear inputs | 92.50% top-1 accuracy | Accuracy before suggestion filtering |
-| Full PH holdout: 100 inputs | 70 correct out of 74 suggestions; 74% coverage | Accepted accuracy: 94.59%; 26 inputs received no suggestion |
-| Ambiguous PH subset: 20 inputs | All 20 abstained | Behavior on this small authored ambiguity set |
-
-**Accepted accuracy = correct suggestions / all suggestions**; **coverage = suggestions / all inputs**. Macro F1 averages per-class F1 equally. The PH accepted-accuracy 95% Wilson lower bound is **86.91%**, indicating substantial uncertainty despite the 94.59% point estimate.
-
-Important limits:
-
-- Synthetic and authored examples are not independent real-user validation. The inspected holdout should not be repeatedly reused as a fresh final test.
-- High-confidence errors remain possible. Warning usefulness and user time savings have not been independently established.
-- The saved policy keeps `deployment_enabled: false`. A separate [release configuration](backend/smart_tag_release.json) enables experimental suggestions with mandatory confirmation.
-- The system does not perform receipt OCR, use a generative language model, or learn continuously from API requests.
-
----
-
-## 5. API & Application Integration
-
-**Route:** `POST /api/ai/predict`
-
-```json
-{
-  "name": "Jollibee chickenjoy",
-  "amount": 150,
-  "wallet_type": "solo"
-}
-```
-
-| Response action | App behavior |
-| --- | --- |
-| `suggest` | Display a category for confirmation |
-| `choose_category` | Offer manual category selection |
-| `manual` | Preserve the supplied `selected_category`; optionally check spending |
-
-Optional fields: `selected_category`, `history_amounts`, `allowance_php`. Pydantic enforces a nonempty name ≤120 characters, finite nonnegative amounts, supported category/wallet values, and ≤1,000 history values. Invalid inputs return **422**; unloaded-model requests return **503**.
-
-Responses include `category`, `confidence`, `confidence_kind`, `requires_confirmation`, `is_anomaly`, and `anomaly_detection_enabled`. Manual responses use `confidence_kind: manual_choice`; their score of 1.0 denotes category preservation, not verified correctness.
-
-The Dart client converts integer **centavos to pesos**, validates typed responses, and enforces a **three-second headers/body deadline**. Network/status/schema failures return null without blocking SQLite saves. Confirmed categories persist as a single `[Category]` name prefix.
-
-Transactions remain in device SQLite; preferences use SharedPreferences. Hosted requests transmit expense details, so local persistence does not mean all processing stays on the device. The shown API has no application authentication or rate limiting.
-
-The companion Insights feature aggregates spending against PSA/CPI references. Those comparisons are separate from classifier inference.
-
-| File | Responsibility |
-| --- | --- |
-| [transaction_form.dart](lib/widgets/transaction_form.dart) | Smart Tag, confirmation, and spending feedback |
-| [category_memory.dart](lib/services/category_memory.dart) | Local mappings and saved manual preferences |
-| [keepr_intelligence_service.dart](lib/services/keepr_intelligence_service.dart) | API calls, deadlines, and money conversion |
-| [main.py](backend/main.py) | Request validation, artifact loading, and prediction |
-| [train_models.py](backend/train_models.py) | Feature pipeline and classifier training |
-| [ai_runtime.py](backend/ai_runtime.py) | Normalization and spending rules |
-| [model_evaluation.py](backend/model_evaluation.py) | Metrics, threshold selection, and evaluation charts |
-
----
-
-## 6. Quick Start
-
-Use **Python 3.12** and Flutter/Dart compatible with [pubspec.yaml](pubspec.yaml). From the repository root in PowerShell:
+Use Python 3.12 and Flutter with a Dart SDK compatible with [pubspec.yaml](pubspec.yaml). From the repository root in PowerShell:
 
 ```powershell
 py -3.12 -m venv backend/.venv
 backend/.venv/Scripts/python.exe -m pip install -r backend/requirements-dev.txt
 backend/.venv/Scripts/python.exe -m backend.verify_deployment
-backend/.venv/Scripts/python.exe -m uvicorn backend.main:app --host 0.0.0.0 --port 8000
+backend/.venv/Scripts/python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open `http://127.0.0.1:8000/docs` for Swagger. In another terminal, run the app against the local backend on an Android emulator:
+Open `http://127.0.0.1:8000/docs` for the interactive API reference. Start Flutter against that backend from an Android emulator in a second terminal:
 
 ```powershell
 flutter pub get
 flutter run --dart-define=KEEPR_API_URL=http://10.0.2.2:8000
 ```
 
-Without an override, the client uses its configured hosted HTTPS URL. A physical phone needs the host's reachable LAN address for local development.
+Flutter defaults to `https://keepr-intelligence-api.onrender.com`. One `KEEPR_API_URL` serves both prediction and Insights, so use this project's unified backend for the app. The companion DS service serves the benchmarking routes. To try a local backend from a physical Android device, bind Uvicorn to a reachable LAN interface and set the same URL override to that address.
 
-**Checks:**
+With the local API running, send a sample expense directly to the classifier.
 
 ```powershell
-backend/.venv/Scripts/python.exe -m unittest backend.test_api -v
-flutter test --concurrency=1
+$expense = @{ name = 'Jollibee chickenjoy'; amount = 150; wallet_type = 'solo' } | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:8000/api/ai/predict' -ContentType 'application/json' -Body $expense
 ```
 
-Startup loads `classifier.joblib` once, verifies its policy SHA-256 and ten-class contract, and rejects incompatible scikit-learn serialization. No training occurs at startup. See the [backend guide](backend/README.md) for full tests and isolated training; candidate artifacts must use a separate output directory.
+The response carries an action, a category when one is available, and confirmation metadata. Try `GCash payment` to see `choose_category` instead of a suggestion.
 
----
+```powershell
+flutter test --concurrency=1
+backend/.venv/Scripts/python.exe -m unittest backend.test_api backend.test_training backend.test_localization backend.test_evaluation backend.test_independent backend.test_ds_pipeline backend.test_ds_validation -v
+```
 
-## 7. Credits & Further Documentation
+To reproduce training and evaluation with isolated artifacts, use the following command. The standalone evaluator accepts a separate labeled input file using the [independent evaluation protocol](backend/evaluate_independent.py).
 
-| Contribution | Members |
+```powershell
+backend/.venv/Scripts/python.exe -m backend.train_models --localize --classifier-only --output-dir backend/candidate_artifacts
+```
+
+## Credits and project records
+
+| Contribution | Team |
 | --- | --- |
-| 4th-year extension team | Genesis Jim C. Cuasay; Keirk Xandrex M. Brual; Ken Patrick Joshua N. Gaa |
-| Original Keepr application | Harry Canalita; Shanlee Yvonne Gupilan; John Laurence Mendoza |
+| CS-414 AI extension | Genesis Jim C. Cuasay, Keirk Xandrex M. Brual, and Ken Patrick Joshua N. Gaa |
+| Original Keepr application | Harry Canalita, Shanlee Yvonne Gupilan, and John Laurence Mendoza |
 
-- [Smart Tag API and mobile contract](backend/SMART_TAG.md)
-- [QA evidence and remaining checks](backend/QA_REPORT.md)
+- [Backend setup and reproducibility](backend/README.md)
+- [Smart Tag API and mobile integration contract](backend/SMART_TAG.md)
+- [Verification history and open checks](backend/QA_REPORT.md)
 - [Project documentation and submission checklist](docs/README.md)
 - [Original project usage terms](docs/project/BASELINE_TERMS.md)

@@ -57,7 +57,7 @@ the three final PH JSON corpora, metrics, summary, confusion charts and tests:
 issues #6/#8 require them even though they are not API startup code.
 
 ```powershell
-python -m backend.train_models --localize --classifier-only
+python -m backend.train_models --localize --classifier-only --output-dir backend/candidate_artifacts
 python -m backend.evaluate_independent --input path/to/new_descriptions.txt
 ```
 
@@ -67,13 +67,15 @@ duplicates/conflicts are removed before fixed source partitions; PH examples
 enter fitting only. Current PH fitting count is 480. Existing PH validation and
 regression partitions stay separate. Weight and threshold selection use validation.
 
-Current old PH regression accepted accuracy is 94.59%; user-round training-exposed
-accuracy is 97.96%. The latter is learned-example regression, not independent
-deployment evidence. Runtime Smart Tag approval is separate from the saved disabled
-validated-deployment flag. Historical original evaluation is under
+The curated Philippine holdout produced 70 correct suggestions out of 74 at 74%
+coverage (94.59% accepted accuracy). The later user-round result of 48/49
+(97.96%) is regression evidence from examples exposed during training. Runtime
+Smart Tag approval is separate from the saved disabled validated-deployment flag.
+Historical evaluation is under
 `artifacts/evaluation_baseline_v1/`; round-two evidence is in
 `round2_retraining.json` and `round2_results.txt`.
-Retraining replaces model/evaluation artifacts: rerun release QA afterward.
+The explicit output directory keeps training results separate from the bundled
+model and policy. Rerun release QA before adopting a new artifact pair.
 
 ## Personal anomaly reference and DS caveats
 
